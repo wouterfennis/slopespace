@@ -14,10 +14,10 @@ module.exports = function ({ cfg, model, addPage }) {
         [OX0, -18, OZ0],
         [OX1, OYF, OZ1],
       ],
-      200,
-      200,
-      1130,
-      670,
+      190,
+      170,
+      1020,
+      560,
     );
     // plafondprofiel inbouwruimte op rechter zijvlak (stippel)
     const prof = [

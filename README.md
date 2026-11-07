@@ -24,6 +24,18 @@ Geen afhankelijkheden om te draaien: alleen [Node.js](https://nodejs.org) (versi
 Een kant-en-klaar voorbeeld met de standaardmaten staat in [voorbeeld/](voorbeeld/); open
 [voorbeeld/tekeningenboek.html](voorbeeld/tekeningenboek.html) in een browser.
 
+## Voorbeeld
+
+Uit de standaardmaten (inbouwruimte 1600 × 700 × 800 mm):
+
+![Isometrisch overzicht van het ladeblok](voorbeeld/01-overzicht.svg)
+
+![Explosietekening van de kast](voorbeeld/04-explosietekening-kast.svg)
+
+![Plaatindeling van de eerste plaat 18 mm](voorbeeld/13-plaatindeling-1-5-18-mm.svg)
+
+De andere bladen (aanzichten, doorsneden, de zestien onderdelen met gaten en maatvoering, montagestappen) staan in [voorbeeld/](voorbeeld/).
+
 ## Snel starten
 
 ```bash
