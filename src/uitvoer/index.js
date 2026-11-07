@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { Svg } = require('../svg');
 const { PW, PH, frame } = require('../pagina');
-const { zaaglijstRijen, plaatindelingRijen, schrijfCsv } = require('./csv');
+const { zaaglijstRijen, plaatindelingRijen, zaagsnedenRijen, schrijfCsv } = require('./csv');
 const { gewichten } = require('./gewicht');
 const { maakStuklijst } = require('./stuklijst');
 const { maakMontage } = require('./montage');
@@ -33,6 +33,7 @@ function schrijfUitvoer({ cfg, model, pages, nesting, uitvoerMap, verbose }) {
   const montage = maakMontage({ cfg, model, gewicht });
   schrijfCsv(uitvoerMap, 'zaaglijst.csv', zaaglijstRijen(model.parts));
   schrijfCsv(uitvoerMap, 'plaatindeling.csv', plaatindelingRijen(nesting.allSheets));
+  schrijfCsv(uitvoerMap, 'zaagsneden.csv', zaagsnedenRijen(nesting.allSheets));
   schrijfCsv(uitvoerMap, 'stuklijst.csv', stuklijst);
   fs.writeFileSync(
     path.join(uitvoerMap, 'tekeningenboek.html'),

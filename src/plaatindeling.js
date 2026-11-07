@@ -1,109 +1,17 @@
 'use strict';
-const { area } = require('./util');
 const { dim } = require('./svg');
+const { maakItems, pack } = require('./nesting');
 
 // ================= nesting =================
 
 // Deelt de onderdelen over platen en registreert de bladen. Geeft { sheets18, sheets9, allSheets } terug.
 module.exports = function maakPlaatindeling({ cfg, model, addPage }) {
   const { PLAAT_LENGTE, PLAAT_BREEDTE, ZAAGBREEDTE } = cfg;
-  const { parts, nr } = model;
+  const { parts } = model;
 
-  function pair(poly, i, j) {
-    const sx = poly[i][0] + poly[j][0],
-      sy = poly[i][1] + poly[j][1];
-    let B = poly.map((p) => [sx - p[0], sy - p[1]]);
-    const dx = poly[j][0] - poly[i][0],
-      dy = poly[j][1] - poly[i][1],
-      l = Math.hypot(dx, dy);
-    let nx = dy / l,
-      ny = -dx / l;
-    const cen = (pts) => [
-      pts.reduce((a, p) => a + p[0], 0) / pts.length,
-      pts.reduce((a, p) => a + p[1], 0) / pts.length,
-    ];
-    const cA = cen(poly),
-      cB = cen(B);
-    if (nx * (cB[0] - cA[0]) + ny * (cB[1] - cA[1]) < 0) {
-      nx = -nx;
-      ny = -ny;
-    }
-    B = B.map((p) => [p[0] + nx * ZAAGBREEDTE, p[1] + ny * ZAAGBREEDTE]);
-    const all = [...poly, ...B];
-    const mx = Math.min(...all.map((p) => p[0])),
-      my = Math.min(...all.map((p) => p[1]));
-    const sh = (a) => a.map((p) => [p[0] - mx, p[1] - my]);
-    const w = Math.max(...all.map((p) => p[0])) - mx,
-      h = Math.max(...all.map((p) => p[1])) - my;
-    return { w: Math.ceil(w), h: Math.ceil(h), shapes: [sh(poly), sh(B)] };
-  }
-  function items(mat) {
-    const r = [];
-    parts
-      .filter((p) => p.mat === mat)
-      .forEach((p) => {
-        if (p.paar) {
-          const pr = pair(p.poly, p.paar[0], p.paar[1]);
-          r.push({
-            n: p.n,
-            name: p.name + ' (2×, paar)',
-            w: pr.w,
-            h: pr.h,
-            noRot: true,
-            shapes: pr.shapes,
-            area: 2 * area(p.poly),
-          });
-        } else
-          for (let i = 0; i < p.qty; i++)
-            r.push({ n: p.n, name: p.name, w: p.L, h: p.W, noRot: !!p.noRot, area: p.L * p.W });
-      });
-    return r;
-  }
-  function pack(its) {
-    const sheets = [];
-    const place = (s, it) => {
-      let best = null;
-      s.free.forEach((f, i) => {
-        for (const rot of [false, true]) {
-          if (rot && it.noRot) continue;
-          const w = (rot ? it.h : it.w) + ZAAGBREEDTE,
-            h = (rot ? it.w : it.h) + ZAAGBREEDTE;
-          if (w <= f.w && h <= f.h) {
-            const score = Math.min(f.w - w, f.h - h) + (rot ? 40 : 0);
-            if (!best || score < best.score) best = { i, rot, w, h, score };
-          }
-        }
-      });
-      if (!best) return false;
-      const f = s.free.splice(best.i, 1)[0];
-      s.placed.push({ ...it, x: f.x, y: f.y, pw: best.w - ZAAGBREEDTE, ph: best.h - ZAAGBREEDTE, rot: best.rot });
-      const rw = f.w - best.w,
-        rh = f.h - best.h;
-      let r, b;
-      if (rw < rh) {
-        r = { x: f.x + best.w, y: f.y, w: rw, h: best.h };
-        b = { x: f.x, y: f.y + best.h, w: f.w, h: rh };
-      } else {
-        r = { x: f.x + best.w, y: f.y, w: rw, h: f.h };
-        b = { x: f.x, y: f.y + best.h, w: best.w, h: rh };
-      }
-      [r, b].forEach((q) => {
-        if (q.w > 0 && q.h > 0) s.free.push(q);
-      });
-      return true;
-    };
-    [...its]
-      .sort((a, b) => b.w * b.h - a.w * a.h)
-      .forEach((it) => {
-        for (const s of sheets) if (place(s, it)) return;
-        const s = { free: [{ x: 0, y: 0, w: PLAAT_LENGTE + ZAAGBREEDTE, h: PLAAT_BREEDTE + ZAAGBREEDTE }], placed: [] };
-        sheets.push(s);
-        if (!place(s, it)) throw new Error('past niet: ' + it.name);
-      });
-    return sheets;
-  }
-  const sheets18 = pack(items('multiplex 18')),
-    sheets9 = pack(items('multiplex 9'));
+  const opties = { lengte: PLAAT_LENGTE, breedte: PLAAT_BREEDTE, kerf: ZAAGBREEDTE };
+  const sheets18 = pack(maakItems(parts, 'multiplex 18', ZAAGBREEDTE), opties),
+    sheets9 = pack(maakItems(parts, 'multiplex 9', ZAAGBREEDTE), opties);
   const allSheets = [...sheets18.map((s) => ({ s, mat: '18 mm' })), ...sheets9.map((s) => ({ s, mat: '9 mm' }))];
   const palette = [
     '#e9b8b8',
@@ -166,7 +74,19 @@ module.exports = function maakPlaatindeling({ cfg, model, addPage }) {
       svg.text(
         ox,
         oy + PLAAT_BREEDTE * sc + 92,
-        `Nerf: onderdelen met "(gedraaid)" hebben nerf dwars; voorpanelen (${nr('voorpaneelOnder')}, ${nr('voorpaneelBoven')}) en trapeziumparen zijn niet gedraaid. Trapeziumparen: eerst de schuine lijn zagen.`,
+        `Nerf loopt langs de lengte (${PLAAT_LENGTE} mm) van de plaat. Alleen onderdelen met vrije nerf (${parts
+          .filter((p) => p.nerf === 'vrij')
+          .map((p) => p.n)
+          .join(', ')}) mogen gedraaid zijn. Paren (${parts
+          .filter((p) => p.paar)
+          .map((p) => p.n)
+          .join(', ')}): eerst de schuine lijn zagen.`,
+        { anchor: 'start', size: 13, halo: false },
+      );
+      svg.text(
+        ox,
+        oy + PLAAT_BREEDTE * sc + 114,
+        'Zaagvolgorde: zie zaagsneden.csv (grote sneden eerst; elke snede loopt door tot de rand van het deelstuk).',
         { anchor: 'start', size: 13, halo: false },
       );
     });

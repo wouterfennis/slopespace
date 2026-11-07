@@ -1,5 +1,6 @@
 'use strict';
 const { esc } = require('../svg');
+const { nerfTekst } = require('./csv');
 
 const tbl = (head, rows) =>
   `<table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -20,8 +21,8 @@ th,td{border:1px solid #999;padding:3px 7px;text-align:left}th{background:#eee}o
 @media print{body{background:#fff}.page{margin:0}}</style></head><body>
 <div class="page txt"><h1>Ladeblok knieschot — zaaglijst en stuklijst</h1>
 <h2>Zaaglijst</h2>${tbl(
-    ['Nr', 'Onderdeel', 'Aantal', 'Lengte', 'Breedte', 'Dikte', 'Materiaal', 'Opmerking'],
-    parts.map((p) => [p.n, p.name, p.qty, p.L, p.W, p.t, p.mat, p.note]),
+    ['Nr', 'Onderdeel', 'Aantal', 'Lengte', 'Breedte', 'Dikte', 'Materiaal', 'Nerf', 'Opmerking'],
+    parts.map((p) => [p.n, p.name, p.qty, p.L, p.W, p.t, p.mat, nerfTekst(p), p.note]),
   )}
 <h2>Beslag en materiaal</h2>${tbl(hw[0], hw.slice(1))}
 <h2>Plaatverbruik</h2><p>${n18} platen 18 mm en ${n9} platen 9 mm (${PLAAT_LENGTE} × ${PLAAT_BREEDTE}). Benutting: ${allSheets.map((s, i) => `plaat ${i + 1}: ${s.pct}%`).join(', ')}.</p></div>

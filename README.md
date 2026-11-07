@@ -9,7 +9,7 @@ onderdelentekeningen met gaten, zaaglijst, plaatindeling, stuklijst en montagest
 2. Pas `maten.json` aan (alle maten in mm, zie hieronder).
 3. Dubbelklik `genereer.cmd`, of draai in een terminal: `npm run genereer` (of `node genereer.js maten.json uitvoer`)
 4. Open `uitvoer/tekeningenboek.html` in een browser. Afdrukken (A3 liggend, geen marges) geeft het hele boek.
-   Losse bladen staan als `.svg` in `uitvoer/`; `zaaglijst.csv`, `plaatindeling.csv` en `stuklijst.csv` openen in Excel.
+   Losse bladen staan als `.svg` in `uitvoer/`; `zaaglijst.csv`, `plaatindeling.csv`, `zaagsneden.csv` en `stuklijst.csv` openen in Excel.
 
 `uitvoer/` wordt gegenereerd en staat niet in git. Een kant-en-klaar voorbeeld met de standaardmaten staat in `voorbeeld/` (opnieuw maken met `npm run voorbeeld`).
 
@@ -53,11 +53,18 @@ Geen enkele module schrijft iets of leest argumenten bij het inladen: alles is e
 | `src/svg.js` | SVG-tekenhulp: maatlijnen, isometrie, explosies, legenda |
 | `src/pagina.js` | Paginakader en bladenregister (`maakRegister`) |
 | `src/bladen/` | Eén bestand per soort blad; elk exporteert `function ({ cfg, model, addPage })` |
-| `src/plaatindeling.js` | Plaatindeling (nesting) en de bladen daarvan |
+| `src/nesting.js` | Plaatindeling zonder tekenwerk: stukken, paren, plaatsen, zaagsneden |
+| `src/plaatindeling.js` | De bladen met de plaatindeling |
 | `src/uitvoer/` | `csv.js`, `gewicht.js`, `stuklijst.js`, `montage.js` (stappen en aandachtspunten), `html.js`, `index.js` |
 
 Onderdelen worden aangeroepen met een sleutel (`onderdeel('zijwand')`); het nummer op de tekeningen volgt de volgorde in `model.js` (`nr('zijwand')`).
 De volgorde van de bladen is het rijtje `bladen` in `genereer.js`, daarna de plaatindeling.
+
+## Plaatindeling en nerf
+
+- De indeling is guillotine: elke snede loopt door tot de rand van het deelstuk, dus alles is met een tafelzaag te zagen. `zaagsneden.csv` geeft per plaat de sneden in uitvoerbare volgorde (grote sneden eerst).
+- Nerf loopt langs de lengte van de plaat. Onderdelen mogen alleen gedraaid worden als ze vrije nerf hebben (`nerf` in `model.js`: achterwand, ladebodems, latten en de voor- en achterpanelen binnen in de lade). De kolom Nerf in de zaaglijst laat dat zien.
+- De indeling probeert vier plaatsingsvolgordes en kiest die met de minste platen.
 
 ## Controles
 

@@ -9,7 +9,7 @@ if (r.status !== 0) {
   console.error(r.stderr);
   process.exit(1);
 }
-for (const f of ['zaaglijst.csv', 'stuklijst.csv', 'plaatindeling.csv']) {
+for (const f of ['zaaglijst.csv', 'stuklijst.csv', 'plaatindeling.csv', 'zaagsneden.csv']) {
   fs.copyFileSync(path.join(r.map, f), path.join(__dirname, 'snapshot', f));
   console.log('bijgewerkt: test/snapshot/' + f);
 }

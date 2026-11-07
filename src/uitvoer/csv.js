@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { zaagsneden } = require('../nesting');
 
 // Rijen -> CSV-tekst (puntkomma, BOM voor Excel, aanhalingstekens waar nodig).
 const csv = (rows) =>
@@ -17,9 +18,11 @@ const csv = (rows) =>
     .join('\r\n') +
   '\r\n';
 
+const nerfTekst = (p) => (p.nerf === 'vrij' ? 'vrij' : 'langs lengte');
+
 const zaaglijstRijen = (parts) => [
-  ['Nr', 'Onderdeel', 'Aantal', 'Lengte (mm)', 'Breedte (mm)', 'Dikte (mm)', 'Materiaal', 'Opmerking'],
-  ...parts.map((p) => [p.n, p.name, p.qty, p.L, p.W, p.t, p.mat, p.note]),
+  ['Nr', 'Onderdeel', 'Aantal', 'Lengte (mm)', 'Breedte (mm)', 'Dikte (mm)', 'Materiaal', 'Nerf', 'Opmerking'],
+  ...parts.map((p) => [p.n, p.name, p.qty, p.L, p.W, p.t, p.mat, nerfTekst(p), p.note]),
 ];
 
 const plaatindelingRijen = (allSheets) => {
@@ -34,6 +37,17 @@ const plaatindelingRijen = (allSheets) => {
   return rijen;
 };
 
+// Zaagsneden per plaat in uitvoerbare volgorde. 'dwars' = over de breedte van de plaat (op x), 'langs' = over de lengte (op y).
+const zaagsnedenRijen = (allSheets) => {
+  const rijen = [['Plaat', 'Dikte', 'Volgorde', 'Snede', 'Positie (mm)', 'Van (mm)', 'Tot (mm)']];
+  allSheets.forEach((sh, si) =>
+    zaagsneden(sh.s).forEach((c, i) =>
+      rijen.push([si + 1, sh.mat, i + 1, c.dir === 'x' ? 'dwars (op x)' : 'langs (op y)', c.pos, c.van, c.tot]),
+    ),
+  );
+  return rijen;
+};
+
 const schrijfCsv = (map, naam, rijen) => fs.writeFileSync(path.join(map, naam), csv(rijen));
 
-module.exports = { csv, zaaglijstRijen, plaatindelingRijen, schrijfCsv };
+module.exports = { csv, zaaglijstRijen, plaatindelingRijen, zaagsnedenRijen, schrijfCsv, nerfTekst };

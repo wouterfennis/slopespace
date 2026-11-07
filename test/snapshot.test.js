@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { maten, genereer } = require('./hulp');
 
-for (const f of ['zaaglijst.csv', 'stuklijst.csv', 'plaatindeling.csv']) {
+for (const f of ['zaaglijst.csv', 'stuklijst.csv', 'plaatindeling.csv', 'zaagsneden.csv']) {
   test('snapshot ' + f, () => {
     const r = genereer(maten());
     try {

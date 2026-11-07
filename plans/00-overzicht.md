@@ -20,3 +20,9 @@ Bron: code review van de hele repo (2026-11-07). Elk punt uit de review staat in
 ## Werkwijze per plan
 - Eén commit (of PR) per plan, met Prettier toegepast: `npx prettier --write genereer.js src`.
 - Controle na elke wijziging: `node genereer.js maten.json <tijdelijke map>` en vergelijk met de huidige `uitvoer/` (moet identiek zijn, behalve waar het plan een wijziging beoogt).
+
+## Status (2026-11-07)
+Plan 01 t/m 06 zijn uitgevoerd.
+- 1.2: `rowsAt` met negatieve gaatposities wordt niet apart afgevangen (alleen de ladebreedte).
+- 5.5: `kast.W/H/inW/boxW/clr` zijn niet hernoemd.
+- 6: besluiten van de gebruiker: nerf standaard behouden (alleen vrije nerf mag draaien) en een iets lagere benutting is acceptabel. Ladezijde onder (8) wordt bewust niet gepaard (geen plaat minder, laatste plaat 28% i.p.v. 19%). Plaatindeling probeert vier volgordes; `zaagsneden.csv` is toegevoegd. Standaardmaten blijven op 3 + 2 platen.

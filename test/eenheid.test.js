@@ -109,3 +109,64 @@ test('modules schrijven niets bij het inladen: model is te herberekenen met ande
   assert.notStrictEqual(a.model.kast.up.D, b.model.kast.up.D);
   assert.strictEqual(b.model.kast.up.D, 300);
 });
+
+test('pair: beide vormen binnen het vak en samen niet groter dan het vak', () => {
+  const { pair } = require('../src/nesting');
+  const driehoek = [
+    [0, 0],
+    [100, 0],
+    [0, 60],
+  ];
+  const r = pair(driehoek, 1, 2, 3);
+  assert.strictEqual(r.shapes.length, 2);
+  r.shapes.forEach((vorm) =>
+    vorm.forEach(([x, y]) => assert.ok(x >= -1e-9 && y >= -1e-9 && x <= r.w + 1e-9 && y <= r.h + 1e-9)),
+  );
+  assert.ok(r.w * r.h >= 2 * area(driehoek));
+});
+
+test('plaatindeling: alleen onderdelen met vrije nerf zijn gedraaid', () => {
+  const { cfg, model } = bouw();
+  const { addPage } = maakRegister();
+  const { allSheets } = maakPlaatindeling({ cfg, model, addPage });
+  allSheets.forEach((sh) =>
+    sh.s.placed
+      .filter((q) => q.rot)
+      .forEach((q) => assert.strictEqual(model.parts.find((p) => p.n === q.n).nerf, 'vrij', `onderdeel ${q.n}`)),
+  );
+});
+
+test('plaatindeling: standaardmaten gebruiken niet meer dan 3 + 2 platen', () => {
+  const { cfg, model } = bouw();
+  const { addPage } = maakRegister();
+  const { sheets18, sheets9 } = maakPlaatindeling({ cfg, model, addPage });
+  assert.ok(sheets18.length <= 3, 'platen 18 mm: ' + sheets18.length);
+  assert.ok(sheets9.length <= 2, 'platen 9 mm: ' + sheets9.length);
+});
+
+test('zaagsneden: elke snede blijft op de plaat en kruist geen stuk', () => {
+  const { cfg, model } = bouw();
+  const { addPage } = maakRegister();
+  const { allSheets } = maakPlaatindeling({ cfg, model, addPage });
+  const { zaagsneden } = require('../src/nesting');
+  const kerf = cfg.ZAAGBREEDTE;
+  allSheets.forEach((sh, si) => {
+    const sneden = zaagsneden(sh.s);
+    assert.ok(sneden.length > 0, `plaat ${si + 1}: geen sneden`);
+    sneden.forEach((c, i) => {
+      assert.ok(c.van < c.tot, `plaat ${si + 1} snede ${i + 1}: lege snede`);
+      const grens = c.dir === 'x' ? cfg.PLAAT_LENGTE : cfg.PLAAT_BREEDTE;
+      const grens2 = c.dir === 'x' ? cfg.PLAAT_BREEDTE : cfg.PLAAT_LENGTE;
+      assert.ok(c.pos >= 0 && c.pos + kerf <= grens + kerf, `plaat ${si + 1}: snede buiten plaat`);
+      assert.ok(c.van >= 0 && c.tot <= grens2, `plaat ${si + 1}: snede langer dan plaat`);
+      sh.s.placed.forEach((q) => {
+        // blad beslaat [pos, pos+kerf] loodrecht op de snede, [van, tot] langs de snede
+        const [q0, q1, r0, r1] =
+          c.dir === 'x' ? [q.x, q.x + q.pw, q.y, q.y + q.ph] : [q.y, q.y + q.ph, q.x, q.x + q.pw];
+        const kruist = q0 < c.pos + kerf && c.pos < q1 && r0 < c.tot && c.van < r1;
+        assert.ok(!kruist, `plaat ${si + 1}: snede ${i + 1} snijdt onderdeel ${q.n}`);
+      });
+    });
+    for (let i = 1; i < sneden.length; i++) assert.ok(sneden[i].depth >= sneden[i - 1].depth, 'volgorde');
+  });
+});

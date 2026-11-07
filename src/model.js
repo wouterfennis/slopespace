@@ -186,7 +186,6 @@ function maakModel(cfg) {
       t: 18,
       mat: 'multiplex 18',
       note: 'Nerf horizontaal',
-      noRot: true,
     },
     {
       id: 'voorpaneelBoven',
@@ -197,7 +196,6 @@ function maakModel(cfg) {
       t: 18,
       mat: 'multiplex 18',
       note: 'Nerf horizontaal',
-      noRot: true,
     },
     {
       id: 'achterwand',
@@ -211,6 +209,8 @@ function maakModel(cfg) {
     },
     {
       id: 'ladezijdeOnder',
+      // Bewust geen paar: paarsgewijs nesten geeft hier geen plaat minder (3 platen 18 mm, laatste plaat 28% i.p.v. 19%)
+      // en vraagt een extra schuine zaagsnede.
       name: 'Ladezijde onder',
       qty: 2,
       L: kast.low.D,
@@ -303,6 +303,19 @@ function maakModel(cfg) {
       note: kast.low.batt.length + ' in onderste lade, ' + kast.up.batt.length + ' in bovenste; op de kant',
     },
   ];
+  // Nerf: standaard loopt die langs de lengte van de plaat (onderdeel mag niet gedraaid worden).
+  // Alleen onderdelen die niet in het zicht zitten of waar het niet uitmaakt hebben vrije nerf.
+  const VRIJE_NERF = [
+    'achterwand',
+    'ladevoorOnder',
+    'ladeachterOnder',
+    'ladevoorBoven',
+    'ladeachterBoven',
+    'ladebodemOnder',
+    'ladebodemBoven',
+    'lat',
+  ];
+  parts.forEach((p) => (p.nerf = VRIJE_NERF.includes(p.id) ? 'vrij' : 'lengte'));
   parts.forEach((p, i) => (p.n = i + 1)); // volgnummer op tekeningen en lijsten
   const onderdeel = (id) => {
     const p = parts.find((q) => q.id === id);
