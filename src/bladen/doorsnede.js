@@ -1,7 +1,7 @@
 'use strict';
 const { IN, VLAK } = require('../config');
 const { DIKTE, DIKTE_9, ANG, OZ0, OYF, OYT, OZ1, yo, yi, kast, fmt } = require('../model');
-const { arrow, dim } = require('../svg');
+const { dim } = require('../svg');
 const { addPage, COL } = require('../pagina');
 
 // ================= PAGE 3: zijdoorsnede =================

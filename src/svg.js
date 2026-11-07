@@ -2,7 +2,7 @@
 const { fmt, onderdeel } = require('./model');
 
 // ================= svg helpers =================
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 class Svg {
   static n = 0;
   constructor(w, h) {

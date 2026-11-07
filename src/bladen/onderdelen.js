@@ -124,8 +124,7 @@ function pdef(n) {
     ];
   }
   if (n === 9 || n === 12 || n === 10 || n === 13) {
-    const d = n === 9 || n === 10 ? kast.low : kast.up,
-      front = n === 9 || n === 12;
+    const front = n === 9 || n === 12;
     crow(p.W).forEach((v) => {
       H(0, v, 1.5);
       H(p.L, v, 1.5);

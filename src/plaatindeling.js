@@ -1,6 +1,6 @@
 'use strict';
 const { SWd, SHt, KERF } = require('./config');
-const { area, parts, onderdeel } = require('./model');
+const { area, parts } = require('./model');
 const { dim } = require('./svg');
 const { addPage } = require('./pagina');
 

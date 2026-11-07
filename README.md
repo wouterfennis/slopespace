@@ -54,4 +54,4 @@ Zie `notities.md` voor achtergrond en open punten.
 | `src/uitvoer.js` | CSV's, stuklijst, montagestappen en `tekeningenboek.html` |
 
 De volgorde van de bladen volgt de volgorde van de `require`-regels in `genereer.js`.
-Opmaak: `npm run format` (instellingen in `.prettierrc.json`).
+Opmaak: `npm run format`. Controles: `npm test` (rook-, gevoeligheids- en snapshottests), `npm run lint`, of alles samen met `npm run check`. Is een wijziging in de zaaglijst of plaatindeling bewust, werk dan de snapshots bij met `npm run test:update`. (instellingen in `.prettierrc.json`).
