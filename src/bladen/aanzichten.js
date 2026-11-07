@@ -1,6 +1,6 @@
 'use strict';
 const { IN, VLAK } = require('../config');
-const { DIKTE, ANG, OX0, OZ0, OX1, OZ1, roofY, yi, kast, hx, fmt } = require('../model');
+const { DIKTE, PHk, ANG, OX0, OZ0, OX1, OZ1, roofY, yi, kast, hx, fmt } = require('../model');
 const { dim } = require('../svg');
 const { addPage, COL } = require('../pagina');
 
@@ -52,7 +52,7 @@ addPage('Vooraanzicht en horizontale doorsnede', '1:2,2', (svg) => {
   const h = { fill: 'url(#hatch)', sw: 1 };
   svg.rect(X(0), Y(0), DIKTE * sc2, dBack * sc2, h);
   svg.rect(X(kast.W - DIKTE), Y(0), DIKTE * sc2, dBack * sc2, h);
-  svg.rect(X(0), Y(dBack), kast.W * sc2, 13 * sc2, h);
+  svg.rect(X(0), Y(dBack), kast.W * sc2, PHk * sc2, h);
   svg.rect(X(0), Y(-18), kast.W * sc2, 18 * sc2, { fill: COL.front, sw: 1 });
   const b = kast.low,
     bx0 = DIKTE + kast.clr;
@@ -95,7 +95,7 @@ addPage('Vooraanzicht en horizontale doorsnede', '1:2,2', (svg) => {
     kast.inW + ' − 2 × ' + kast.clr + ' mm (geleider, ' + fmt(kast.clr) + ' mm per zijde) = ladebak ' + kast.boxW,
     'Inbouwruimte H ' + IN.H + ' − 2 mm = kast ' + kast.H + ' (18+' + kast.compLow + '+18+' + kast.compUp + '+18)',
     'Plafond: ' + VLAK + ' mm vlak, dan ' + fmt(ANG) + '° schuin naar de vloer (' + IN.D + ' mm)',
-    'Achterwand schuin, 3 mm onder het plafond; 13 mm dik in doorsnede',
+    'Achterwand schuin, 3 mm onder het plafond; ' + PHk + ' mm dik in doorsnede',
     'Zijwanden: ' + Math.round(yi(0)) + ' diep onder, ' + Math.round(yi(kast.H)) + ' diep boven',
     'Ladebak onder: ' +
       kast.low.D +

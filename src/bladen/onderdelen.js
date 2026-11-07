@@ -1,5 +1,19 @@
 'use strict';
-const { DIKTE, helling, yi, kast, hx, boxFrontU, rowsAt, jointZ, crow, fmt, backLen, onderdeel } = require('../model');
+const {
+  DIKTE,
+  BEVEL,
+  helling,
+  yi,
+  kast,
+  hx,
+  boxFrontU,
+  rowsAt,
+  jointZ,
+  crow,
+  fmt,
+  backLen,
+  onderdeel,
+} = require('../model');
 const { dim, chain, callout } = require('../svg');
 const { addPage, COL } = require('../pagina');
 
@@ -61,7 +75,7 @@ function pdef(n) {
       'Kopse gaten Ø3,5, 40 mm diep, aan beide uiteinden',
       'Zelfde posities als in de zijwand',
       'Voorkant = bovenkant van de tekening',
-      'Achterkant: kantel zaagblad 46°, lange zijde onder',
+      'Achterkant: kantel zaagblad ' + fmt(BEVEL) + '°, lange zijde onder',
     ];
     if (n === 4) o.notes.push('Onderkant tussenschot ' + kast.shelf0 + ' mm boven onderkant kast');
   }

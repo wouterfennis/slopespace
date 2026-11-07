@@ -1,5 +1,5 @@
 'use strict';
-const { config, IN, VLAK, SLOW, SUP, GCLR } = require('./config');
+const { config, IN, VLAK, SLOW, SUP, GCLR, SWd, SHt } = require('./config');
 
 // Afkortingen in dit bestand:
 //   kast        - afgeleide maten van de kast en de twee laden (W breedte, H hoogte, inW binnenbreedte, boxW ladebak)
@@ -12,6 +12,10 @@ const DIKTE = 18,
   DIKTE_9 = 9;
 const helling = (IN.D - VLAK) / IN.H; // dy per dz van de dakschuin
 const ANG = (Math.atan(1 / helling) * 180) / Math.PI;
+const BEVEL = 90 - ANG; // kantelhoek zaagblad voor de afgeschuinde achterkanten (bodem, schot, bovenblad)
+const DICHTHEID = 680; // kg/m³ multiplex
+const AANGENOMEN_INHOUD_KG = [10, 20]; // aangenomen gewicht kleding in een lade (laag, hoog)
+const GELEIDER_HOOGTE = 45;
 const OX0 = -2,
   OZ0 = -1,
   OYF = IN.D - 18,
@@ -33,17 +37,32 @@ kast.compLow = config.indeling.hoogteOnderVak;
 kast.compUp = kast.H - 3 * DIKTE - kast.compLow;
 kast.shelf0 = DIKTE + kast.compLow;
 kast.shelf1 = kast.shelf0 + DIKTE;
+// Langste geleider (mm) waarbij de achterkant van de lade nog minstens GELEIDER_HOOGTE hoog is.
+const maxGeleiderLengte = (zs) => Math.floor((OZ1 - zs - GELEIDER_HOOGTE) * helling - 10 + yi(OZ1));
 function mkDrawer(D, z, comp, name) {
+  const cfgVeld = name === 'onder' ? 'geleiders.lengteOnder' : 'geleiders.lengteBoven';
   const d = { D, z, comp, name };
   d.tot = comp - LADE_HOOGTEVERLIES;
   d.Hf = d.tot - DIKTE_9;
   d.zs = z + DIKTE_9;
-  d.zt = d.zs + 45;
+  d.zt = d.zs + GELEIDER_HOOGTE;
+  if (d.Hf < GELEIDER_HOOGTE)
+    throw new Error(
+      `maten.json: het ${name}ste vak (${comp} mm) is te laag voor een lade met geleider ` +
+        `(ladevoorkant ${d.Hf} mm, minimaal ${GELEIDER_HOOGTE} mm); vergroot de inbouwhoogte of pas indeling.hoogteOnderVak aan`,
+    );
   const hbRaw = zlim(D) - d.zs;
   d.hb = Math.floor(hbRaw / 5) * 5;
-  if (d.hb < 45) throw new Error('geleider te lang voor ' + name + ' (achterhoogte ' + hbRaw.toFixed(1) + ')');
+  if (d.hb < GELEIDER_HOOGTE)
+    throw new Error(
+      `maten.json: "${cfgVeld}" (${D} mm) is te lang voor de ${name}ste lade; ` +
+        `door de dakhelling is maximaal ${maxGeleiderLengte(d.zs)} mm mogelijk (achterhoogte ${hbRaw.toFixed(1)} mm)`,
+    );
   d.u1 = D - (d.Hf - d.hb) * helling;
-  if (d.u1 < 0) throw new Error('u1<0');
+  if (d.u1 < 0)
+    throw new Error(
+      `maten.json: de ${name}ste lade krijgt een ongeldige vorm (schuine zijde komt ${(-d.u1).toFixed(1)} mm voor de voorkant uit); verkort "${cfgVeld}" of vergroot het vak`,
+    );
   d.batt =
     d.D > 500
       ? [1, 2].map((i) => Math.round((DIKTE + ((D - 2 * DIKTE) * i) / 3) / 5) * 5)
@@ -55,11 +74,19 @@ kast.up = mkDrawer(SUP, kast.shelf1 + 10, kast.compUp, 'boven');
 const fh = Math.round((kast.shelf0 + kast.shelf1) / 2 - 1.5 + 0.5);
 kast.fLow = { z0: 0, h: fh };
 kast.fUp = { z0: fh + 3, h: kast.H - fh - 3 };
-if (kast.fLow.h + 3 + kast.fUp.h !== kast.H) throw new Error('fronts');
-if (Math.abs(kast.fLow.h + 1.5 - (kast.shelf0 + kast.shelf1) / 2) > 1) throw new Error('voeg niet op schot');
+if (kast.fLow.h + 3 + kast.fUp.h !== kast.H)
+  throw new Error(
+    `interne controle: voorpanelen (${kast.fLow.h} + 3 + ${kast.fUp.h}) vullen de kasthoogte ${kast.H} niet; controleer indeling.hoogteOnderVak`,
+  );
+if (Math.abs(kast.fLow.h + 1.5 - (kast.shelf0 + kast.shelf1) / 2) > 1)
+  throw new Error(
+    `interne controle: de voeg tussen de voorpanelen (op ${kast.fLow.h + 1.5} mm) ligt niet op het midden van het tussenschot (${(kast.shelf0 + kast.shelf1) / 2} mm)`,
+  );
 const hx = [kast.W / 4, (kast.W * 3) / 4];
 const BFL = kast.boxW - 2 * DIKTE,
   BFP = Math.min(185, (BFL - 200) / 7);
+if (BFL <= 200 || BFP <= 0)
+  throw new Error('maten.json: inbouwruimte.breedte is te klein voor de ladebak (binnenbreedte ' + BFL + ' mm)');
 const boxFrontU = Array.from({ length: 8 }, (_, i) => (BFL - 7 * BFP) / 2 + BFP * i);
 const rowsAt = (zm) => {
   const d = yi(zm);
@@ -70,7 +97,7 @@ const rowsAt = (zm) => {
 const jointZ = [9, (kast.shelf0 + kast.shelf1) / 2, kast.H - 9];
 const crow = (H) => {
   if (H <= 70) return [Math.round(H * 0.25), Math.round(H * 0.75)];
-  const n = Math.round((H - 50) / 90) + 1;
+  const n = Math.max(2, Math.round((H - 50) / 90) + 1); // minstens 2 rijen: anders deling door nul
   return Array.from({ length: n }, (_, i) => 25 + (i * (H - 50)) / (n - 1));
 };
 const fmt = (n) => {
@@ -129,7 +156,7 @@ const parts = [
     W: Math.round(yi(kast.H - DIKTE)),
     t: 18,
     mat: 'multiplex 18',
-    note: 'Achterkant onder 46° afgeschuind; bovenzijde ' + Math.round(yi(kast.H)) + ' diep',
+    note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(kast.H)) + ' diep',
   },
   {
     n: 3,
@@ -139,7 +166,7 @@ const parts = [
     W: Math.round(yi(0)),
     t: 18,
     mat: 'multiplex 18',
-    note: 'Achterkant onder 46° afgeschuind; bovenzijde ' + Math.round(yi(18)) + ' diep',
+    note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(18)) + ' diep',
   },
   {
     n: 4,
@@ -149,7 +176,7 @@ const parts = [
     W: Math.round(yi(kast.shelf0)),
     t: 18,
     mat: 'multiplex 18',
-    note: 'Achterkant onder 46° afgeschuind; bovenzijde ' + Math.round(yi(kast.shelf1)) + ' diep',
+    note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(kast.shelf1)) + ' diep',
   },
   {
     n: 5,
@@ -278,11 +305,26 @@ const parts = [
 ];
 const onderdeel = (n) => parts.find((p) => p.n === n);
 
+// Past elk onderdeel op de plaat? (bounding box; trapezium-paren worden in plaatindeling.js apart gecontroleerd)
+parts.forEach((p) => {
+  const [kort, lang] = [SHt, SWd].sort((a, b) => a - b);
+  const [pk, pl] = [p.L, p.W].sort((a, b) => a - b);
+  if (pk > kort || pl > lang)
+    throw new Error(
+      `maten.json: onderdeel ${p.n} (${p.name}, ${fmt(p.L)} × ${fmt(p.W)} mm) past niet op een plaat van ${SWd} × ${SHt} mm`,
+    );
+});
+
 module.exports = {
   DIKTE,
   DIKTE_9,
   helling,
   ANG,
+  BEVEL,
+  DICHTHEID,
+  AANGENOMEN_INHOUD_KG,
+  GELEIDER_HOOGTE,
+  maxGeleiderLengte,
   OX0,
   OZ0,
   OYF,

@@ -2,14 +2,30 @@
 const fs = require('fs');
 const path = require('path');
 const { OUT, IN, VLAK, SWd, SHt } = require('./config');
-const { ANG, kast, boxFrontU, rowsAt, jointZ, crow, fmt, area, backLen, parts, onderdeel } = require('./model');
+const {
+  ANG,
+  BEVEL,
+  DICHTHEID,
+  AANGENOMEN_INHOUD_KG,
+  maxGeleiderLengte,
+  kast,
+  boxFrontU,
+  rowsAt,
+  jointZ,
+  crow,
+  fmt,
+  area,
+  backLen,
+  parts,
+  onderdeel,
+} = require('./model');
 const { esc, Svg } = require('./svg');
 const { PW, PH, pages, frame } = require('./pagina');
 const { sheets18, sheets9, allSheets } = require('./plaatindeling');
 
 // ================= gewichten =================
-const kg18 = 12.2,
-  kg9 = 6.1;
+const kg18 = (DICHTHEID * 18) / 1000,
+  kg9 = (DICHTHEID * 9) / 1000; // kg per m²
 const A = (n) => (onderdeel(n).poly ? area(onderdeel(n).poly) : onderdeel(n).L * onderdeel(n).W) / 1e6;
 const wLow = (2 * A(8) + A(9) + A(10) + kast.low.batt.length * A(16) + A(5)) * kg18 + A(14) * kg9;
 const wUp = (2 * A(11) + A(12) + A(13) + kast.up.batt.length * A(16) + A(6)) * kg18 + A(15) * kg9;
@@ -107,7 +123,9 @@ const diagCar = Math.hypot(kast.W, kast.H),
 const c1 = (x) => fmt(x);
 const steps = [
   'Zagen: volg de plaatindeling. De zijwanden (1) en bovenste ladezijden (11) zijn trapezia/vijfhoeken die als paar uit één rechthoek komen: zaag eerst de rechte lijnen, dan de schuine lijn tussen de twee stukken. Schrijf het onderdeelnummer op elk stuk.',
-  'Afschuinen: zaag de achterkant van bodem (3), tussenschot (4) en bovenblad (2) met het zaagblad 46° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt hier straks vlak tegenaan.',
+  'Afschuinen: zaag de achterkant van bodem (3), tussenschot (4) en bovenblad (2) met het zaagblad ' +
+    fmt(BEVEL) +
+    '° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt hier straks vlak tegenaan.',
   'Voorboren: boor alle gaten voor (zie onderdelentekeningen). Kopse gaten Ø3,5 / Ø3,0, doorgangsgaten Ø4,5 / Ø5,5 met verzinkboor.',
   'Kast: leg de bodem (3) plat op een vlakke vloer, afschuining naar achteren. Zet de zijwanden (1) rechtop aan weerszijden: onderkanten gelijk, voorkanten gelijk, de schuine kant naar achteren. Schroef 5×60 (' +
     rowsAt(9).length +
@@ -164,14 +182,26 @@ const notes = [
     wLow.toFixed(0) +
     ' kg, de bovenste ca. ' +
     wUp.toFixed(0) +
-    ' kg (multiplex ca. 680 kg/m³). Met kleding komt de onderste op 30 tot 40 kg. Gebruik geleiders met een draagvermogen van minimaal 60 kg per paar.',
+    ' kg (multiplex ca. ' +
+    DICHTHEID +
+    ' kg/m³). Met ' +
+    AANGENOMEN_INHOUD_KG[0] +
+    ' tot ' +
+    AANGENOMEN_INHOUD_KG[1] +
+    ' kg kleding komt de onderste op ' +
+    Math.round(wLow + AANGENOMEN_INHOUD_KG[0]) +
+    ' tot ' +
+    Math.round(wLow + AANGENOMEN_INHOUD_KG[1]) +
+    ' kg. Gebruik geleiders met een draagvermogen van minimaal 60 kg per paar.',
   'Geleiderlengte: ' +
     kast.low.D +
-    ' mm en ' +
+    ' mm (onder) en ' +
     kast.up.D +
-    ' mm zijn niet bij elke leverancier leverbaar. Is 600 resp. 350 mm de grootste maat, geef dat door; de tekeningen worden aangepast. Een langere geleider dan ' +
-    kast.up.D +
-    ' mm past boven niet.',
+    ' mm (boven) zijn niet bij elke leverancier leverbaar. Pas dan geleiders.lengteOnder en geleiders.lengteBoven in maten.json aan en genereer opnieuw. Langer dan ' +
+    maxGeleiderLengte(kast.up.zs) +
+    ' mm past er boven niet in (onder maximaal ' +
+    maxGeleiderLengte(kast.low.zs) +
+    ' mm).',
   'De bovenste lade is een wig: voorin ' +
     kast.up.Hf +
     ' mm hoog, achterin ' +

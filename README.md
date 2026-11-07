@@ -21,7 +21,7 @@ Eigen configuratiebestand of uitvoermap: `node genereer.js mijn-maten.json mijn-
 | `plafond.vlakDiepte` | Hoe ver het plafond vanaf de voorkant recht (horizontaal) naar achteren loopt, daarna schuin naar de vloer. |
 | `indeling.hoogteOnderVak` | Hoogte van het onderste laadvak (binnenmaat). Het bovenste vak is de rest. |
 | `geleiders.lengteOnder / lengteBoven` | Lengte kogelgeleiders per lade. De bovenste kan door de helling niet langer dan het script toestaat (foutmelding). |
-| `geleiders.speling` | Ruimte per zijde tussen ladebak en kast (13 mm voor 45 mm kogelgeleiders). |
+| `geleiders.speling` | Ruimte per zijde tussen ladebak en kast (standaard 13 mm, geschikt voor 45 mm kogelgeleiders). |
 | `plaat.lengte / breedte / zaagbreedte` | Plaatformaat en zaagbreedte voor de plaatindeling. |
 
 ## Aannames in het ontwerp (vast in de code)
@@ -31,7 +31,8 @@ Eigen configuratiebestand of uitvoermap: `node genereer.js mijn-maten.json mijn-
 - Achterwand schuin, 3 mm onder het plafond, in twee helften.
 - Laden: wigvorm, zijkanten volgen de dakhelling met 10 mm speling; kogelgeleiders 45 mm hoog, onderkant gelijk met onderkant ladezijde.
 - Voorpanelen opliggend met 3 mm voeg, voeg op het midden van het tussenschot; 2 greepstangen per lade, 160 mm hartafstand.
-- Gewichten gerekend met multiplex 680 kg/m³.
+- Gewichten gerekend met multiplex 680 kg/m³ en een aangenomen inhoud van 10 tot 20 kg kleding per lade.
+- Afgeleid uit de maten (dus niet vast): afschuinhoek van bodem/schot/bovenblad, dikte van de schuine achterwand en de maximale geleiderlengte.
 
 Zie `notities.md` voor achtergrond en open punten.
 

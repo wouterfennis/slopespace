@@ -1,5 +1,5 @@
 'use strict';
-const { DIKTE, helling, yo, yi, kast, sidePoly } = require('../model');
+const { DIKTE, BEVEL, fmt, helling, yo, yi, kast, sidePoly } = require('../model');
 const { fitIso, explode, legend } = require('../svg');
 const { addPage, COL } = require('../pagina');
 
@@ -92,7 +92,7 @@ addPage('Explosietekening kast', '≈ 1:3 (isometrisch)', (svg) => {
   [
     'Verbindingen: schroeven 5×60 vanuit de buitenzijde van de zijwand',
     'in de kopse kant van bodem, tussenschot en bovenblad (5, 3 en 2 per hoek, voorboren).',
-    'Achterkanten van bodem, tussenschot en bovenblad 46° afgeschuind,',
+    'Achterkanten van bodem, tussenschot en bovenblad ' + fmt(BEVEL) + '° afgeschuind,',
     'zodat de schuine achterwand er vlak tegenaan ligt.',
     'Achterwand: schroeven 4×30, ca. elke 150 mm, op alle randen.',
   ].forEach((l, i) => svg.text(960, 360 + i * 22, l, { anchor: 'start', size: 13, halo: false }));
