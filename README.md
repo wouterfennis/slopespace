@@ -34,3 +34,20 @@ Eigen configuratiebestand of uitvoermap: `node genereer.js mijn-maten.json mijn-
 - Gewichten gerekend met multiplex 680 kg/m³.
 
 Zie `notities.md` voor achtergrond en open punten.
+
+## Code-indeling
+
+`genereer.js` is alleen het startpunt; de rest staat in `src/`:
+
+| Bestand | Inhoud |
+|---|---|
+| `src/config.js` | `maten.json` inlezen en controleren |
+| `src/model.js` | Geometrie van kast en laden, lijst van onderdelen |
+| `src/svg.js` | SVG-tekenhulp: maatlijnen, isometrie, explosies, legenda |
+| `src/pagina.js` | Paginakader en bladenregister |
+| `src/bladen/` | Eén bestand per soort blad (overzicht, aanzichten, doorsnede, explosies, onderdelen) |
+| `src/plaatindeling.js` | Plaatindeling (nesting) en de bladen daarvan |
+| `src/uitvoer.js` | CSV's, stuklijst, montagestappen en `tekeningenboek.html` |
+
+De volgorde van de bladen volgt de volgorde van de `require`-regels in `genereer.js`.
+Opmaak: `npx prettier --write genereer.js src` (instellingen in `.prettierrc.json`).
