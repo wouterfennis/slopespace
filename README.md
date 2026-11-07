@@ -41,17 +41,25 @@ Zie `notities.md` voor achtergrond en open punten.
 
 ## Code-indeling
 
-`genereer.js` is alleen het startpunt; de rest staat in `src/`:
+`genereer.js` is het startpunt (argumenten lezen, alles aan elkaar knopen, fouten tonen); de rest staat in `src/`.
+Geen enkele module schrijft iets of leest argumenten bij het inladen: alles is een functie van de invoermaten.
 
 | Bestand | Inhoud |
 |---|---|
-| `src/config.js` | `maten.json` inlezen en controleren |
-| `src/model.js` | Geometrie van kast en laden, lijst van onderdelen |
+| `src/config.js` | `laadConfig` (inlezen en controleren van `maten.json`) en `maakCfg` (afgeleide invoer) |
+| `src/constanten.js` | Vaste ontwerpkeuzes: plaatdikte, spelingen, geleiderhoogte, schroefsteek, dichtheid, ... |
+| `src/model.js` | `maakModel(cfg)`: geometrie van kast en laden en de lijst van onderdelen |
+| `src/util.js` | `fmt` en `area` |
 | `src/svg.js` | SVG-tekenhulp: maatlijnen, isometrie, explosies, legenda |
-| `src/pagina.js` | Paginakader en bladenregister |
-| `src/bladen/` | Eén bestand per soort blad (overzicht, aanzichten, doorsnede, explosies, onderdelen) |
+| `src/pagina.js` | Paginakader en bladenregister (`maakRegister`) |
+| `src/bladen/` | Eén bestand per soort blad; elk exporteert `function ({ cfg, model, addPage })` |
 | `src/plaatindeling.js` | Plaatindeling (nesting) en de bladen daarvan |
-| `src/uitvoer.js` | CSV's, stuklijst, montagestappen en `tekeningenboek.html` |
+| `src/uitvoer/` | `csv.js`, `gewicht.js`, `stuklijst.js`, `montage.js` (stappen en aandachtspunten), `html.js`, `index.js` |
 
-De volgorde van de bladen volgt de volgorde van de `require`-regels in `genereer.js`.
-Opmaak: `npm run format`. Controles: `npm test` (rook-, gevoeligheids- en snapshottests), `npm run lint`, of alles samen met `npm run check`. Is een wijziging in de zaaglijst of plaatindeling bewust, werk dan de snapshots bij met `npm run test:update`. (instellingen in `.prettierrc.json`).
+Onderdelen worden aangeroepen met een sleutel (`onderdeel('zijwand')`); het nummer op de tekeningen volgt de volgorde in `model.js` (`nr('zijwand')`).
+De volgorde van de bladen is het rijtje `bladen` in `genereer.js`, daarna de plaatindeling.
+
+## Controles
+
+Opmaak: `npm run format` (instellingen in `.prettierrc.json`). Tests: `npm test` (eenheids-, rook-, gevoeligheids- en snapshottests), lint: `npm run lint`, alles samen: `npm run check`.
+Is een wijziging in de zaaglijst of plaatindeling bewust, werk dan de snapshots bij met `npm run test:update`.

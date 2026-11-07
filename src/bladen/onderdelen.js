@@ -1,261 +1,253 @@
 'use strict';
-const {
-  DIKTE,
-  BEVEL,
-  helling,
-  yi,
-  kast,
-  hx,
-  boxFrontU,
-  rowsAt,
-  jointZ,
-  crow,
-  fmt,
-  backLen,
-  onderdeel,
-} = require('../model');
 const { dim, chain, callout } = require('../svg');
-const { addPage, COL } = require('../pagina');
+const { fmt } = require('../util');
+const { COL } = require('../pagina');
 
-// ================= onderdelen =================
-function pdef(n) {
-  const p = onderdeel(n);
-  const o = { holes: [], dash: [], notes: [], extra: [], chU: null, chV: null, vLeft: true };
-  const H = (u, v, r, extra) => o.holes.push({ u, v, r, ...extra });
-  if (n === 1) {
-    o.poly = p.poly;
-    jointZ.forEach((zm) => rowsAt(zm).forEach((u) => H(u, kast.H - zm, 2.75)));
-    o.dash.push({
-      u: 0,
-      v: kast.H - kast.low.zt,
-      w: kast.low.D,
-      h: 45,
-      label: 'geleider onder (onderkant op ' + kast.low.zs + ' van onder)',
-      col: '#c0392b',
-    });
-    o.dash.push({
-      u: 0,
-      v: kast.H - kast.up.zt,
-      w: kast.up.D,
-      h: 45,
-      label: 'geleider boven (onderkant op ' + kast.up.zs + ' van onder)',
-      col: '#c0392b',
-    });
-    [
-      [kast.H - DIKTE, yi(kast.H)],
-      [kast.shelf0, yi(kast.shelf1)],
-      [0, yi(18)],
-    ].forEach(([z0, w]) => o.dash.push({ u: 0, v: kast.H - z0 - 18, w, h: 18, col: '#555' }));
-    o.chV = [0, 18, kast.H - kast.shelf1, kast.H - kast.shelf0, kast.H - DIKTE, kast.H];
-    o.vLeft = false;
-    o.extra = [{ a: [0, 0], b: [yi(kast.H), 0], off: -26, label: fmt(yi(kast.H)) }];
-    o.notes = [
-      'Gaten Ø5,5 verzonken aan de buitenzijde',
-      'Rijen: onder ' +
-        rowsAt(9).length +
-        ', schot ' +
-        rowsAt((kast.shelf0 + kast.shelf1) / 2).length +
-        ', boven ' +
-        rowsAt(kast.H - 9).length +
-        ' gaten',
-      'Voorkant = linkerkant (verticale rand ' + kast.H + ')',
-      'Gestippeld: panelen en geleiders (binnenzijde)',
-      'Links/rechts gespiegeld',
-    ];
-  }
-  if (n === 2 || n === 3 || n === 4) {
-    const zm = n === 2 ? kast.H - 9 : n === 3 ? 9 : (kast.shelf0 + kast.shelf1) / 2;
-    rowsAt(zm).forEach((v) => {
-      H(0, v, 1.75);
-      H(p.L, v, 1.75);
-    });
-    o.chV = [0, ...rowsAt(zm), p.W];
-    o.vLeft = true;
-    o.notes = [
-      'Kopse gaten Ø3,5, 40 mm diep, aan beide uiteinden',
-      'Zelfde posities als in de zijwand',
-      'Voorkant = bovenkant van de tekening',
-      'Achterkant: kantel zaagblad ' + fmt(BEVEL) + '°, lange zijde onder',
-    ];
-    if (n === 4) o.notes.push('Onderkant tussenschot ' + kast.shelf0 + ' mm boven onderkant kast');
-  }
-  if (n === 5 || n === 6) {
-    const fr = n === 5 ? kast.fLow : kast.fUp,
-      d = n === 5 ? kast.low : kast.up;
-    const top = fr.z0 + fr.h - (d.z + d.tot),
-      bot = d.z - fr.z0;
-    hx.forEach((c) => [-80, 80].forEach((dd) => H(c + dd, p.W / 2, 2.25)));
-    o.dash.push({ u: DIKTE + kast.clr, v: top, w: kast.boxW, h: d.tot, label: 'ladebak erachter', col: '#c0392b' });
-    const vm = fr.z0 + fr.h - (d.zs + d.Hf / 2);
-    boxFrontU.forEach((u) => H(2 * DIKTE + kast.clr + u, vm, 1.5, { cross: true }));
-    o.chU = [0, hx[0] - 80, hx[0] + 80, hx[1] - 80, hx[1] + 80, kast.W];
-    o.chV = [0, top, p.W - bot, p.W];
-    o.vLeft = true;
-    o.notes = [
-      'Gaten Ø4,5 voor greepstang, 160 mm hart',
-      'Hart op ' + fmt(hx[0]) + ' en ' + fmt(hx[1]) + ' mm, hartlijn op halve hoogte',
-      'Kruisjes: 8 schroeven 4×30 van binnenuit',
-      'Onderkant voorpaneel ligt ' + bot + ' mm onder onderkant ladebak',
-    ];
-  }
-  if (n === 8 || n === 11) {
-    const d = n === 8 ? kast.low : kast.up;
-    o.poly = p.poly;
-    crow(d.Hf).forEach((h) => H(9, d.Hf - h, 2.25));
-    crow(d.hb).forEach((h) => H(d.D - 9, d.Hf - h, 2.25));
-    o.dash.push({
-      u: 0,
-      v: d.Hf - 45,
-      w: d.D,
-      h: 45,
-      label: 'geleider (buitenzijde), voorkant en onderkant gelijk',
-      col: '#c0392b',
-    });
-    o.chU = [0, d.u1, d.D];
-    o.extra = [{ a: [d.D, d.Hf - d.hb], b: [d.D, d.Hf], off: -28, label: String(d.hb) }];
-    o.vLeft = true;
-    o.chV = null;
-    o.notes = [
-      'Gaten Ø4,5 verzonken aan de buitenzijde',
-      'Hoekpunten (diepte; hoogte van onder):',
-      `(0;0) (${d.D};0) (${d.D};${d.hb}) (${fmt(d.u1)};${d.Hf}) (0;${d.Hf})`,
-      'Schuine zijde loopt parallel aan het plafond',
-      'Links/rechts gespiegeld; voorkant = linkerkant',
-    ];
-  }
-  if (n === 9 || n === 12 || n === 10 || n === 13) {
-    const front = n === 9 || n === 12;
-    crow(p.W).forEach((v) => {
-      H(0, v, 1.5);
-      H(p.L, v, 1.5);
-    });
-    if (front) boxFrontU.forEach((u) => H(u, p.W / 2, 2));
-    o.chV = [0, ...crow(p.W), p.W];
-    o.vLeft = true;
-    o.chU = front ? [0, ...boxFrontU, p.L] : null;
-    o.notes = [
-      'Kopse gaten Ø3,0, 30 mm diep (uiteinden)',
-      front ? '8 gaten Ø4 door het paneel voor het voorpaneel' : 'Zonder gaten voor voorpaneel',
-    ];
-  }
-  if (n === 14 || n === 15) {
-    const d = n === 14 ? kast.low : kast.up;
-    const nx = Math.round(p.L / 150),
-      ny = Math.round(p.W / 150);
-    for (let i = 0; i < nx; i++) {
-      const u = ((i + 0.5) * p.L) / nx;
-      H(u, 9, 2);
-      H(u, p.W - 9, 2);
-    }
-    for (let i = 0; i < ny; i++) {
-      const v = ((i + 0.5) * p.W) / ny;
-      H(9, v, 2);
-      H(p.L - 9, v, 2);
-    }
-    d.batt.forEach((c) => {
-      o.dash.push({ u: DIKTE, v: c - 9, w: p.L - 2 * DIKTE, h: 18, col: '#555' });
-      boxFrontU.forEach((u) => H(DIKTE + u, c, 2));
-    });
-    o.chV = [0, ...d.batt, p.W];
-    o.vLeft = true;
-    o.notes = [
-      'Schroeven 4×25 verzonken, 9 mm van de rand',
-      'Gestippeld: latten op ' + d.batt.join(' en ') + ' mm',
-      'Bovenkant tekening = voorkant lade',
-    ];
-  }
-  if (n === 7) {
-    const pitch = (len) => {
-      const k = Math.round(len / 150);
-      return Array.from({ length: k }, (_, i) => ((i + 0.5) * len) / k);
-    };
-    const f = Math.hypot(1, helling),
-      LS = backLen;
-    const bands = [
-      [0, 18 * f],
-      [(kast.H - kast.shelf1) * f, (kast.H - kast.shelf0) * f],
-      [LS - 18 * f, LS],
-    ];
-    bands.forEach(([a, b]) => {
-      o.dash.push({ u: 0, v: a, w: p.L, h: b - a, col: '#555' });
-      pitch(p.L).forEach((u) => H(u, (a + b) / 2, 1.5));
-    });
-    o.dash.push({ u: 0, v: 0, w: 18, h: p.W, col: '#555' });
-    pitch(LS).forEach((v) => H(9, v, 1.5));
-    o.chV = [0, bands[0][1], bands[1][0], bands[1][1], bands[2][0], p.W].map((v) => Math.round(v * 10) / 10);
-    o.vLeft = false;
-    o.notes = [
-      'Gaten Ø3 voorboren, schroef 4×30',
-      'Tekening = linker helft; rechter gespiegeld',
-      'Gestippeld: onderliggende randen van de kast',
-      'Bovenkant tekening = bovenkant kast (schuin)',
-      'Centrale naad 1 mm open; gelijk zagen met vloer na montage',
-    ];
-  }
-  if (n === 16) {
-    boxFrontU.forEach((u) => H(u, 20, 1.2));
-    o.chU = [0, ...boxFrontU, p.L];
-    o.notes = [
-      'Lijmen en van onderaf schroeven (4×25)',
-      'door de ladebodem: 8 per lat',
-      'Op de kant plaatsen (40 mm hoog)',
-      'Onderste lade: 2 stuks, bovenste lade: 1 stuk',
-    ];
-  }
-  return o;
-}
-function drawPart(svg, ox, oy, p, maxW, maxH) {
-  const d = pdef(p.n);
-  const sc = Math.min(maxW / p.L, maxH / p.W, 1.0);
-  const X = (u) => ox + u * sc,
-    Y = (v) => oy + v * sc;
-  if (d.poly)
-    svg.poly(
-      d.poly.map((q) => [X(q[0]), Y(q[1])]),
-      { fill: COL.ply, sw: 1.6 },
-    );
-  else svg.rect(X(0), Y(0), p.L * sc, p.W * sc, { fill: p.t === 9 ? COL.back : COL.ply, sw: 1.6 });
-  d.dash.forEach((r) => {
-    svg.rect(X(r.u), Y(r.v), r.w * sc, r.h * sc, { dash: '6,4', stroke: r.col || '#555', sw: 1 });
-    if (r.label)
-      svg.text(X(r.u) + 6, Y(r.v) - 4, r.label, { anchor: 'start', size: 11, fill: r.col || '#555', halo: false });
-  });
-  d.holes.forEach((h) => {
-    if (h.cross) {
-      svg.line(X(h.u) - 4, Y(h.v), X(h.u) + 4, Y(h.v), { sw: 1 });
-      svg.line(X(h.u), Y(h.v) - 4, X(h.u), Y(h.v) + 4, { sw: 1 });
-    } else svg.circle(X(h.u), Y(h.v), Math.max(2.4, h.r * sc), { fill: '#fff', sw: 1 });
-  });
-  dim(svg, X(0), Y(p.W), X(p.L), Y(p.W), d.chU ? 54 : 26, fmt(p.L));
-  if (d.chU) chain(svg, d.chU, 26, X, Y, true, Y(p.W), { size: 10 });
-  dim(svg, X(p.L), Y(0), X(p.L), Y(p.W), -28, fmt(p.W));
-  if (d.chV) {
-    if (d.vLeft) chain(svg, d.chV, 28, X, Y, false, X(0), { size: 10 });
-    else chain(svg, d.chV, -62, X, Y, false, X(p.L), { size: 10 });
-  }
-  d.extra.forEach((e) => dim(svg, X(e.a[0]), Y(e.a[1]), X(e.b[0]), Y(e.b[1]), e.off, e.label, { size: 10 }));
-  return { d, sc };
-}
-const partPages = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12], [13, 14, 15], [16]];
-partPages.forEach((grp, gi) => {
-  addPage('Onderdelen ' + (gi + 1) + '/' + partPages.length, 'getekend, zie maatlijnen', (svg) => {
-    let y = 70;
-    grp.forEach((n) => {
-      const p = onderdeel(n);
-      const r = drawPart(svg, 110, y + 6, p, 760, 200);
-      const tx = 1030;
-      callout(svg, [tx, y + 16], n);
-      svg.text(tx + 20, y + 21, p.name, { anchor: 'start', size: 17, weight: 'bold', halo: false });
-      svg.text(tx, y + 50, `Aantal: ${p.qty}×   Materiaal: ${p.mat}`, { anchor: 'start', size: 14, halo: false });
-      svg.text(tx, y + 72, `Maat: ${fmt(p.L)} × ${fmt(p.W)} × ${p.t} mm${p.poly ? ' (omhullende)' : ''}`, {
-        anchor: 'start',
-        size: 14,
-        halo: false,
+module.exports = function ({ cfg, model, addPage }) {
+  const { DIKTE, BEVEL, helling, yi, kast, hx, boxFrontU, rowsAt, jointZ, crow, backLen, onderdeel, parts } = model;
+
+  // ================= onderdelen =================
+  function pdef(id) {
+    const p = onderdeel(id);
+    const o = { holes: [], dash: [], notes: [], extra: [], chU: null, chV: null, vLeft: true };
+    const H = (u, v, r, extra) => o.holes.push({ u, v, r, ...extra });
+    if (id === 'zijwand') {
+      o.poly = p.poly;
+      jointZ.forEach((zm) => rowsAt(zm).forEach((u) => H(u, kast.H - zm, 2.75)));
+      o.dash.push({
+        u: 0,
+        v: kast.H - kast.low.zt,
+        w: kast.low.D,
+        h: 45,
+        label: 'geleider onder (onderkant op ' + kast.low.zs + ' van onder)',
+        col: '#c0392b',
       });
-      r.d.notes
-        .filter(Boolean)
-        .forEach((l, i) => svg.text(tx, y + 100 + i * 20, '• ' + l, { anchor: 'start', size: 13, halo: false }));
-      y += 310;
+      o.dash.push({
+        u: 0,
+        v: kast.H - kast.up.zt,
+        w: kast.up.D,
+        h: 45,
+        label: 'geleider boven (onderkant op ' + kast.up.zs + ' van onder)',
+        col: '#c0392b',
+      });
+      [
+        [kast.H - DIKTE, yi(kast.H)],
+        [kast.shelf0, yi(kast.shelf1)],
+        [0, yi(18)],
+      ].forEach(([z0, w]) => o.dash.push({ u: 0, v: kast.H - z0 - 18, w, h: 18, col: '#555' }));
+      o.chV = [0, 18, kast.H - kast.shelf1, kast.H - kast.shelf0, kast.H - DIKTE, kast.H];
+      o.vLeft = false;
+      o.extra = [{ a: [0, 0], b: [yi(kast.H), 0], off: -26, label: fmt(yi(kast.H)) }];
+      o.notes = [
+        'Gaten Ø5,5 verzonken aan de buitenzijde',
+        'Rijen: onder ' +
+          rowsAt(9).length +
+          ', schot ' +
+          rowsAt((kast.shelf0 + kast.shelf1) / 2).length +
+          ', boven ' +
+          rowsAt(kast.H - 9).length +
+          ' gaten',
+        'Voorkant = linkerkant (verticale rand ' + kast.H + ')',
+        'Gestippeld: panelen en geleiders (binnenzijde)',
+        'Links/rechts gespiegeld',
+      ];
+    }
+    if (id === 'bovenblad' || id === 'bodem' || id === 'tussenschot') {
+      const zm = id === 'bovenblad' ? kast.H - 9 : id === 'bodem' ? 9 : (kast.shelf0 + kast.shelf1) / 2;
+      rowsAt(zm).forEach((v) => {
+        H(0, v, 1.75);
+        H(p.L, v, 1.75);
+      });
+      o.chV = [0, ...rowsAt(zm), p.W];
+      o.vLeft = true;
+      o.notes = [
+        'Kopse gaten Ø3,5, 40 mm diep, aan beide uiteinden',
+        'Zelfde posities als in de zijwand',
+        'Voorkant = bovenkant van de tekening',
+        'Achterkant: kantel zaagblad ' + fmt(BEVEL) + '°, lange zijde onder',
+      ];
+      if (id === 'tussenschot') o.notes.push('Onderkant tussenschot ' + kast.shelf0 + ' mm boven onderkant kast');
+    }
+    if (id === 'voorpaneelOnder' || id === 'voorpaneelBoven') {
+      const fr = id === 'voorpaneelOnder' ? kast.fLow : kast.fUp,
+        d = id === 'voorpaneelOnder' ? kast.low : kast.up;
+      const top = fr.z0 + fr.h - (d.z + d.tot),
+        bot = d.z - fr.z0;
+      hx.forEach((c) => [-80, 80].forEach((dd) => H(c + dd, p.W / 2, 2.25)));
+      o.dash.push({ u: DIKTE + kast.clr, v: top, w: kast.boxW, h: d.tot, label: 'ladebak erachter', col: '#c0392b' });
+      const vm = fr.z0 + fr.h - (d.zs + d.Hf / 2);
+      boxFrontU.forEach((u) => H(2 * DIKTE + kast.clr + u, vm, 1.5, { cross: true }));
+      o.chU = [0, hx[0] - 80, hx[0] + 80, hx[1] - 80, hx[1] + 80, kast.W];
+      o.chV = [0, top, p.W - bot, p.W];
+      o.vLeft = true;
+      o.notes = [
+        'Gaten Ø4,5 voor greepstang, 160 mm hart',
+        'Hart op ' + fmt(hx[0]) + ' en ' + fmt(hx[1]) + ' mm, hartlijn op halve hoogte',
+        'Kruisjes: 8 schroeven 4×30 van binnenuit',
+        'Onderkant voorpaneel ligt ' + bot + ' mm onder onderkant ladebak',
+      ];
+    }
+    if (id === 'ladezijdeOnder' || id === 'ladezijdeBoven') {
+      const d = id === 'ladezijdeOnder' ? kast.low : kast.up;
+      o.poly = p.poly;
+      crow(d.Hf).forEach((h) => H(9, d.Hf - h, 2.25));
+      crow(d.hb).forEach((h) => H(d.D - 9, d.Hf - h, 2.25));
+      o.dash.push({
+        u: 0,
+        v: d.Hf - 45,
+        w: d.D,
+        h: 45,
+        label: 'geleider (buitenzijde), voorkant en onderkant gelijk',
+        col: '#c0392b',
+      });
+      o.chU = [0, d.u1, d.D];
+      o.extra = [{ a: [d.D, d.Hf - d.hb], b: [d.D, d.Hf], off: -28, label: String(d.hb) }];
+      o.vLeft = true;
+      o.chV = null;
+      o.notes = [
+        'Gaten Ø4,5 verzonken aan de buitenzijde',
+        'Hoekpunten (diepte; hoogte van onder):',
+        `(0;0) (${d.D};0) (${d.D};${d.hb}) (${fmt(d.u1)};${d.Hf}) (0;${d.Hf})`,
+        'Schuine zijde loopt parallel aan het plafond',
+        'Links/rechts gespiegeld; voorkant = linkerkant',
+      ];
+    }
+    if (id === 'ladevoorOnder' || id === 'ladevoorBoven' || id === 'ladeachterOnder' || id === 'ladeachterBoven') {
+      const front = id === 'ladevoorOnder' || id === 'ladevoorBoven';
+      crow(p.W).forEach((v) => {
+        H(0, v, 1.5);
+        H(p.L, v, 1.5);
+      });
+      if (front) boxFrontU.forEach((u) => H(u, p.W / 2, 2));
+      o.chV = [0, ...crow(p.W), p.W];
+      o.vLeft = true;
+      o.chU = front ? [0, ...boxFrontU, p.L] : null;
+      o.notes = [
+        'Kopse gaten Ø3,0, 30 mm diep (uiteinden)',
+        front ? '8 gaten Ø4 door het paneel voor het voorpaneel' : 'Zonder gaten voor voorpaneel',
+      ];
+    }
+    if (id === 'ladebodemOnder' || id === 'ladebodemBoven') {
+      const d = id === 'ladebodemOnder' ? kast.low : kast.up;
+      const nx = Math.round(p.L / 150),
+        ny = Math.round(p.W / 150);
+      for (let i = 0; i < nx; i++) {
+        const u = ((i + 0.5) * p.L) / nx;
+        H(u, 9, 2);
+        H(u, p.W - 9, 2);
+      }
+      for (let i = 0; i < ny; i++) {
+        const v = ((i + 0.5) * p.W) / ny;
+        H(9, v, 2);
+        H(p.L - 9, v, 2);
+      }
+      d.batt.forEach((c) => {
+        o.dash.push({ u: DIKTE, v: c - 9, w: p.L - 2 * DIKTE, h: 18, col: '#555' });
+        boxFrontU.forEach((u) => H(DIKTE + u, c, 2));
+      });
+      o.chV = [0, ...d.batt, p.W];
+      o.vLeft = true;
+      o.notes = [
+        'Schroeven 4×25 verzonken, 9 mm van de rand',
+        'Gestippeld: latten op ' + d.batt.join(' en ') + ' mm',
+        'Bovenkant tekening = voorkant lade',
+      ];
+    }
+    if (id === 'achterwand') {
+      const pitch = (len) => {
+        const k = Math.round(len / 150);
+        return Array.from({ length: k }, (_, i) => ((i + 0.5) * len) / k);
+      };
+      const f = Math.hypot(1, helling),
+        LS = backLen;
+      const bands = [
+        [0, 18 * f],
+        [(kast.H - kast.shelf1) * f, (kast.H - kast.shelf0) * f],
+        [LS - 18 * f, LS],
+      ];
+      bands.forEach(([a, b]) => {
+        o.dash.push({ u: 0, v: a, w: p.L, h: b - a, col: '#555' });
+        pitch(p.L).forEach((u) => H(u, (a + b) / 2, 1.5));
+      });
+      o.dash.push({ u: 0, v: 0, w: 18, h: p.W, col: '#555' });
+      pitch(LS).forEach((v) => H(9, v, 1.5));
+      o.chV = [0, bands[0][1], bands[1][0], bands[1][1], bands[2][0], p.W].map((v) => Math.round(v * 10) / 10);
+      o.vLeft = false;
+      o.notes = [
+        'Gaten Ø3 voorboren, schroef 4×30',
+        'Tekening = linker helft; rechter gespiegeld',
+        'Gestippeld: onderliggende randen van de kast',
+        'Bovenkant tekening = bovenkant kast (schuin)',
+        'Centrale naad 1 mm open; gelijk zagen met vloer na montage',
+      ];
+    }
+    if (id === 'lat') {
+      boxFrontU.forEach((u) => H(u, 20, 1.2));
+      o.chU = [0, ...boxFrontU, p.L];
+      o.notes = [
+        'Lijmen en van onderaf schroeven (4×25)',
+        'door de ladebodem: 8 per lat',
+        'Op de kant plaatsen (40 mm hoog)',
+        'Onderste lade: 2 stuks, bovenste lade: 1 stuk',
+      ];
+    }
+    return o;
+  }
+  function drawPart(svg, ox, oy, p, maxW, maxH) {
+    const d = pdef(p.id);
+    const sc = Math.min(maxW / p.L, maxH / p.W, 1.0);
+    const X = (u) => ox + u * sc,
+      Y = (v) => oy + v * sc;
+    if (d.poly)
+      svg.poly(
+        d.poly.map((q) => [X(q[0]), Y(q[1])]),
+        { fill: COL.ply, sw: 1.6 },
+      );
+    else svg.rect(X(0), Y(0), p.L * sc, p.W * sc, { fill: p.t === 9 ? COL.back : COL.ply, sw: 1.6 });
+    d.dash.forEach((r) => {
+      svg.rect(X(r.u), Y(r.v), r.w * sc, r.h * sc, { dash: '6,4', stroke: r.col || '#555', sw: 1 });
+      if (r.label)
+        svg.text(X(r.u) + 6, Y(r.v) - 4, r.label, { anchor: 'start', size: 11, fill: r.col || '#555', halo: false });
+    });
+    d.holes.forEach((h) => {
+      if (h.cross) {
+        svg.line(X(h.u) - 4, Y(h.v), X(h.u) + 4, Y(h.v), { sw: 1 });
+        svg.line(X(h.u), Y(h.v) - 4, X(h.u), Y(h.v) + 4, { sw: 1 });
+      } else svg.circle(X(h.u), Y(h.v), Math.max(2.4, h.r * sc), { fill: '#fff', sw: 1 });
+    });
+    dim(svg, X(0), Y(p.W), X(p.L), Y(p.W), d.chU ? 54 : 26, fmt(p.L));
+    if (d.chU) chain(svg, d.chU, 26, X, Y, true, Y(p.W), { size: 10 });
+    dim(svg, X(p.L), Y(0), X(p.L), Y(p.W), -28, fmt(p.W));
+    if (d.chV) {
+      if (d.vLeft) chain(svg, d.chV, 28, X, Y, false, X(0), { size: 10 });
+      else chain(svg, d.chV, -62, X, Y, false, X(p.L), { size: 10 });
+    }
+    d.extra.forEach((e) => dim(svg, X(e.a[0]), Y(e.a[1]), X(e.b[0]), Y(e.b[1]), e.off, e.label, { size: 10 }));
+    return { d, sc };
+  }
+  const partPages = Array.from({ length: Math.ceil(parts.length / 3) }, (_, i) =>
+    parts.slice(i * 3, i * 3 + 3).map((p) => p.id),
+  );
+  partPages.forEach((grp, gi) => {
+    addPage('Onderdelen ' + (gi + 1) + '/' + partPages.length, 'getekend, zie maatlijnen', (svg) => {
+      let y = 70;
+      grp.forEach((id) => {
+        const p = onderdeel(id);
+        const r = drawPart(svg, 110, y + 6, p, 760, 200);
+        const tx = 1030;
+        callout(svg, [tx, y + 16], p.n);
+        svg.text(tx + 20, y + 21, p.name, { anchor: 'start', size: 17, weight: 'bold', halo: false });
+        svg.text(tx, y + 50, `Aantal: ${p.qty}×   Materiaal: ${p.mat}`, { anchor: 'start', size: 14, halo: false });
+        svg.text(tx, y + 72, `Maat: ${fmt(p.L)} × ${fmt(p.W)} × ${p.t} mm${p.poly ? ' (omhullende)' : ''}`, {
+          anchor: 'start',
+          size: 14,
+          halo: false,
+        });
+        r.d.notes
+          .filter(Boolean)
+          .forEach((l, i) => svg.text(tx, y + 100 + i * 20, '• ' + l, { anchor: 'start', size: 13, halo: false }));
+        y += 310;
+      });
     });
   });
-});
+};

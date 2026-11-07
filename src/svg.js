@@ -1,5 +1,5 @@
 'use strict';
-const { fmt, onderdeel } = require('./model');
+const { fmt } = require('./util');
 
 // ================= svg helpers =================
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -198,11 +198,12 @@ function explode(svg, I, items, calls = true) {
     });
 }
 
-const legend = (svg, x, y, nums) => {
+// ids: sleutels van de onderdelen die in de legenda komen
+const legend = (svg, x, y, ids, onderdeel) => {
   svg.text(x, y, 'ONDERDELEN', { anchor: 'start', size: 15, weight: 'bold', halo: false });
-  nums.forEach((n, i) => {
-    callout(svg, [x + 10, y + 28 + i * 28], n);
-    const p = onderdeel(n);
+  ids.forEach((id, i) => {
+    const p = onderdeel(id);
+    callout(svg, [x + 10, y + 28 + i * 28], p.n);
     svg.text(x + 30, y + 33 + i * 28, `${p.qty}× ${p.name} — ${p.L} × ${p.W} × ${p.t}`, {
       anchor: 'start',
       size: 14,

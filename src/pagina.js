@@ -1,12 +1,14 @@
 'use strict';
-const { DATUM } = require('./config');
-
 // ================= page frame =================
 const PW = 1485,
   PH = 1050;
-const pages = [];
-const addPage = (title, scale, draw) => pages.push({ title, scale, draw });
-function frame(svg, title, scale, idx, total) {
+// Register van bladen: elke bladmodule roept addPage aan, de volgorde van aanroepen is de volgorde in het boek.
+function maakRegister() {
+  const pages = [];
+  const addPage = (title, scale, draw) => pages.push({ title, scale, draw });
+  return { pages, addPage };
+}
+function frame(svg, title, scale, idx, total, datum) {
   svg.rect(12, 12, PW - 24, PH - 24, { sw: 1.5 });
   const bw = 440,
     bh = 66,
@@ -25,7 +27,7 @@ function frame(svg, title, scale, idx, total) {
     size: 11.5,
     halo: false,
   });
-  svg.text(bx + 8, by + 59, 'Schaal ' + scale + ' · ' + DATUM, {
+  svg.text(bx + 8, by + 59, 'Schaal ' + scale + ' · ' + datum, {
     anchor: 'start',
     size: 11.5,
     halo: false,
@@ -34,4 +36,4 @@ function frame(svg, title, scale, idx, total) {
 }
 const COL = { ply: '#e6cf9f', ply2: '#d9bd86', front: '#c9a46a', back: '#d8c9a8' };
 
-module.exports = { PW, PH, pages, addPage, frame, COL };
+module.exports = { PW, PH, maakRegister, frame, COL };
