@@ -233,7 +233,16 @@ const parts = [
     poly: dsPoly(kast.low),
     note: 'Vijfhoek, zie tekening',
   },
-  { n: 9, name: 'Lade voorpaneel onder', qty: 1, L: kast.boxW - 2 * DIKTE, W: kast.low.Hf, t: 18, mat: 'multiplex 18', note: '' },
+  {
+    n: 9,
+    name: 'Lade voorpaneel onder',
+    qty: 1,
+    L: kast.boxW - 2 * DIKTE,
+    W: kast.low.Hf,
+    t: 18,
+    mat: 'multiplex 18',
+    note: '',
+  },
   {
     n: 10,
     name: 'Lade achterpaneel onder',
@@ -255,7 +264,16 @@ const parts = [
     poly: dsPoly(kast.up),
     note: 'Vijfhoek, zie tekening',
   },
-  { n: 12, name: 'Lade voorpaneel boven', qty: 1, L: kast.boxW - 2 * DIKTE, W: kast.up.Hf, t: 18, mat: 'multiplex 18', note: '' },
+  {
+    n: 12,
+    name: 'Lade voorpaneel boven',
+    qty: 1,
+    L: kast.boxW - 2 * DIKTE,
+    W: kast.up.Hf,
+    t: 18,
+    mat: 'multiplex 18',
+    note: '',
+  },
   {
     n: 13,
     name: 'Lade achterpaneel boven',
@@ -694,10 +712,15 @@ addPage('Vooraanzicht en horizontale doorsnede', '1:2,2', (svg) => {
   svg.rect(X(bx0 + DIKTE), Y(b.D - DIKTE), (kast.boxW - 2 * DIKTE) * sc2, DIKTE * sc2, h);
   svg.rect(X(DIKTE), Y(0), kast.clr * sc2, b.D * sc2, { fill: '#999', sw: 0.6 });
   svg.rect(X(kast.W - DIKTE - kast.clr), Y(0), kast.clr * sc2, b.D * sc2, { fill: '#999', sw: 0.6 });
-  svg.text(X(kast.W / 2), Y(300), 'ladebak onderste lade (binnenmaat ' + (kast.boxW - 2 * DIKTE) + ' × ' + (b.D - 2 * DIKTE) + ')', {
-    size: 14,
-    halo: false,
-  });
+  svg.text(
+    X(kast.W / 2),
+    Y(300),
+    'ladebak onderste lade (binnenmaat ' + (kast.boxW - 2 * DIKTE) + ' × ' + (b.D - 2 * DIKTE) + ')',
+    {
+      size: 14,
+      halo: false,
+    },
+  );
   const yb = Y(dRoof);
   dim(svg, X(0), yb, X(kast.W), yb, 22, String(kast.W));
   dim(svg, X(DIKTE), yb, X(kast.W - DIKTE), yb, 46, kast.inW + ' (binnenmaat kast)');
@@ -814,8 +837,16 @@ addPage('Zijdoorsnede (profiel)', '1:1,2', (svg) => {
   });
   svg.text(Y(200), Z(kast.low.zs + 150) + 4, 'ladebak onder', { size: 14, halo: false });
   svg.text(Y(120), Z(kast.up.zs + 220) + 4, 'ladebak boven', { size: 14, halo: false });
-  svg.text(Y(kast.low.D / 2), Z(kast.low.zs + 45) + 15, 'geleider ' + kast.low.D, { size: 11, fill: '#c0392b', halo: false });
-  svg.text(Y(kast.up.D / 2), Z(kast.up.zs + 45) + 15, 'geleider ' + kast.up.D, { size: 11, fill: '#c0392b', halo: false });
+  svg.text(Y(kast.low.D / 2), Z(kast.low.zs + 45) + 15, 'geleider ' + kast.low.D, {
+    size: 11,
+    fill: '#c0392b',
+    halo: false,
+  });
+  svg.text(Y(kast.up.D / 2), Z(kast.up.zs + 45) + 15, 'geleider ' + kast.up.D, {
+    size: 11,
+    fill: '#c0392b',
+    halo: false,
+  });
   // geleidelijnen + maatketen rechts
   const xr = Y(OYF + 18);
   [DIKTE, kast.shelf0, kast.shelf1, kast.H - DIKTE].forEach((z) =>
@@ -1032,8 +1063,20 @@ function drawerExplode(svg, d, nums) {
     })),
     { n: nums.side, x: [0, DIKTE], poly: sideP, off: [-220, 0, 0], col: COL.ply },
     { n: nums.side, x: [bw - DIKTE, bw], poly: sideP, off: [220, 0, 0], col: COL.ply },
-    { n: nums.front, x: [DIKTE, bw - DIKTE], poly: rectYZ(0, DIKTE_9, DIKTE, DIKTE_9 + d.Hf), off: [0, -170, 0], col: COL.ply },
-    { n: nums.back, x: [DIKTE, bw - DIKTE], poly: rectYZ(bd - DIKTE, DIKTE_9, bd, DIKTE_9 + d.hb), off: [0, 170, 0], col: COL.ply },
+    {
+      n: nums.front,
+      x: [DIKTE, bw - DIKTE],
+      poly: rectYZ(0, DIKTE_9, DIKTE, DIKTE_9 + d.Hf),
+      off: [0, -170, 0],
+      col: COL.ply,
+    },
+    {
+      n: nums.back,
+      x: [DIKTE, bw - DIKTE],
+      poly: rectYZ(bd - DIKTE, DIKTE_9, bd, DIKTE_9 + d.hb),
+      off: [0, 170, 0],
+      col: COL.ply,
+    },
     {
       n: nums.panel,
       x: [-31, bw + 31],
