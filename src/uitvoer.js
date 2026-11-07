@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { OUT, IN, VLAK, SWd, SHt } = require('./config');
+const { VERBOSE, OUT, IN, VLAK, SWd, SHt } = require('./config');
 const {
   ANG,
   BEVEL,
@@ -48,7 +48,7 @@ const pageSvgs = pages.map((pg, i) => {
   return { fn, svg: svg.toString(), title: pg.title };
 });
 const csv = (rows) =>
-  '﻿' +
+  '\uFEFF' +
   rows
     .map((r) =>
       r
@@ -227,19 +227,11 @@ th,td{border:1px solid #999;padding:3px 7px;text-align:left}th{background:#eee}o
 ${pageSvgs.map((p) => `<div class="page">${p.svg}</div>`).join('\n')}
 </body></html>`;
 fs.writeFileSync(path.join(OUT, 'tekeningenboek.html'), html);
-console.log(
-  'pages',
-  total,
-  'sheets18',
-  n18,
-  'sheets9',
-  n9,
-  'weights',
-  wLow.toFixed(1),
-  wUp.toFixed(1),
-  'ang',
-  ANG.toFixed(1),
-);
-console.log('low', JSON.stringify(kast.low), '\nup', JSON.stringify(kast.up));
-allSheets.forEach((s, i) => console.log('sheet', i + 1, s.mat, s.pct + '%', s.s.placed.map((q) => q.n).join(',')));
-console.log(pageSvgs.map((p) => p.fn).join('\n'));
+console.log(`Klaar: ${total} bladen, ${n18} platen 18 mm en ${n9} platen 9 mm.`);
+console.log('Open ' + path.join(OUT, 'tekeningenboek.html'));
+if (VERBOSE) {
+  console.log('gewicht lade onder/boven (kg)', wLow.toFixed(1), wUp.toFixed(1), 'hoek', ANG.toFixed(1));
+  console.log('low', JSON.stringify(kast.low), '\nup', JSON.stringify(kast.up));
+  allSheets.forEach((s, i) => console.log('plaat', i + 1, s.mat, s.pct + '%', s.s.placed.map((q) => q.n).join(',')));
+  console.log(pageSvgs.map((p) => p.fn).join('\n'));
+}

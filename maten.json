@@ -1,6 +1,7 @@
 {
   "_uitleg": "Alle maten in mm. Pas aan en draai genereer.cmd (of: node genereer.js).",
   "inbouwruimte": { "breedte": 1600, "hoogte": 700, "diepte": 800 },
+  "project": { "datum": "2026-11-07" },
   "plafond": { "vlakDiepte": 70 },
   "indeling": { "hoogteOnderVak": 288 },
   "geleiders": { "lengteOnder": 650, "lengteBoven": 350, "speling": 13 },

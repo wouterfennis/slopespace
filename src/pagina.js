@@ -1,4 +1,5 @@
 'use strict';
+const { DATUM } = require('./config');
 
 // ================= page frame =================
 const PW = 1485,
@@ -24,7 +25,7 @@ function frame(svg, title, scale, idx, total) {
     size: 11.5,
     halo: false,
   });
-  svg.text(bx + 8, by + 59, 'Schaal ' + scale + ' · ' + new Date().toISOString().slice(0, 10), {
+  svg.text(bx + 8, by + 59, 'Schaal ' + scale + ' · ' + DATUM, {
     anchor: 'start',
     size: 11.5,
     halo: false,

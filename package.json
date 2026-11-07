@@ -1,0 +1,16 @@
+{
+  "name": "ladeblok-knieschot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generator voor werktekeningen van een ladeblok onder een knieschot",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "genereer": "node genereer.js maten.json uitvoer",
+    "voorbeeld": "node genereer.js maten.json voorbeeld",
+    "format": "prettier --write genereer.js src",
+    "format:check": "prettier --check genereer.js src"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10"
+  }
+}

@@ -5,13 +5,15 @@ onderdelentekeningen met gaten, zaaglijst, plaatindeling, stuklijst en montagest
 
 ## Gebruik
 
-1. Installeer [Node.js](https://nodejs.org) (versie 18 of nieuwer).
+1. Installeer [Node.js](https://nodejs.org) (versie 18 of nieuwer). Voor het opmaken van de code (optioneel): `npm install`.
 2. Pas `maten.json` aan (alle maten in mm, zie hieronder).
-3. Dubbelklik `genereer.cmd`, of draai in een terminal: `node genereer.js`
+3. Dubbelklik `genereer.cmd`, of draai in een terminal: `npm run genereer` (of `node genereer.js maten.json uitvoer`)
 4. Open `uitvoer/tekeningenboek.html` in een browser. Afdrukken (A3 liggend, geen marges) geeft het hele boek.
    Losse bladen staan als `.svg` in `uitvoer/`; `zaaglijst.csv`, `plaatindeling.csv` en `stuklijst.csv` openen in Excel.
 
-Eigen configuratiebestand of uitvoermap: `node genereer.js mijn-maten.json mijn-uitvoer`
+`uitvoer/` wordt gegenereerd en staat niet in git. Een kant-en-klaar voorbeeld met de standaardmaten staat in `voorbeeld/` (opnieuw maken met `npm run voorbeeld`).
+
+Eigen configuratiebestand of uitvoermap: `node genereer.js mijn-maten.json mijn-uitvoer`. Met `--verbose` toont het script ook de berekende ladematen en de benutting per plaat.
 
 ## maten.json
 
@@ -22,6 +24,7 @@ Eigen configuratiebestand of uitvoermap: `node genereer.js mijn-maten.json mijn-
 | `indeling.hoogteOnderVak` | Hoogte van het onderste laadvak (binnenmaat). Het bovenste vak is de rest. |
 | `geleiders.lengteOnder / lengteBoven` | Lengte kogelgeleiders per lade. De bovenste kan door de helling niet langer dan het script toestaat (foutmelding). |
 | `geleiders.speling` | Ruimte per zijde tussen ladebak en kast (standaard 13 mm, geschikt voor 45 mm kogelgeleiders). |
+| `project.datum` | Optioneel, `JJJJ-MM-DD`. Datum in het bladkader; zonder dit veld de datum van vandaag. |
 | `plaat.lengte / breedte / zaagbreedte` | Plaatformaat en zaagbreedte voor de plaatindeling. |
 
 ## Aannames in het ontwerp (vast in de code)
@@ -51,4 +54,4 @@ Zie `notities.md` voor achtergrond en open punten.
 | `src/uitvoer.js` | CSV's, stuklijst, montagestappen en `tekeningenboek.html` |
 
 De volgorde van de bladen volgt de volgorde van de `require`-regels in `genereer.js`.
-Opmaak: `npx prettier --write genereer.js src` (instellingen in `.prettierrc.json`).
+Opmaak: `npm run format` (instellingen in `.prettierrc.json`).
