@@ -31,3 +31,6 @@ Doel: tekeningen om vanuit te zagen en te monteren.
 - Middenschot en vier laden.
 - Greepvormen of grepenloos.
 - Exporteer DXF voor CNC/zaagservice.
+
+## Status code (2026-11-07)
+De generator is opgeschoond volgens de plannen in `plans/` (bugs en validatie, afgeleide teksten, repo-hygiëne, tests, refactor, plaatindeling). Zie `README.md` voor de huidige opzet. Open punten hierboven (leverbaarheid van geleiders, nameten, proefbouw, middenschot) zijn nog niet opgelost.

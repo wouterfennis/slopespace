@@ -4,20 +4,32 @@
   "private": true,
   "description": "Generator voor werktekeningen van een ladeblok onder een knieschot",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "scripts": {
     "genereer": "node genereer.js maten.json uitvoer",
     "voorbeeld": "node genereer.js maten.json voorbeeld",
-    "format": "prettier --write genereer.js src",
-    "format:check": "prettier --check genereer.js src test eslint.config.js",
+    "format": "prettier --write genereer.js src test scripts eslint.config.js",
+    "format:check": "prettier --check genereer.js src test scripts eslint.config.js",
     "lint": "eslint .",
-    "test": "node --test test/",
-    "test:update": "node test/bijwerken.js",
+    "test": "node --test \"test/*.test.js\"",
+    "test:update": "node scripts/snapshots-bijwerken.js",
     "check": "npm run format:check && npm run lint && npm test"
   },
   "devDependencies": {
     "eslint": "^9.39.5",
     "prettier": "^3.9.10"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wouterfennis/ladeblok-knieschot.git"
+  },
+  "keywords": [
+    "woodworking",
+    "multiplex",
+    "drawers",
+    "svg",
+    "generator"
+  ]
 }

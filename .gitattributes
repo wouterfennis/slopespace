@@ -1,0 +1,5 @@
+# Regeleinden: broncode en tekst met LF, Windows-scripts met CRLF.
+* text=auto eol=lf
+*.cmd text eol=crlf
+# CSV-uitvoer heeft bewust CRLF en een BOM (Excel); niet omzetten, anders falen de snapshottests op andere systemen.
+*.csv -text

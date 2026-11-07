@@ -1,51 +1,110 @@
-# Ladeblok onder knieschot – generator voor werktekeningen
+# Ladeblok knieschot
 
-Genereert uit een paar maten: isometrisch overzicht, voor- en zijaanzichten, doorsneden, explosietekeningen,
-onderdelentekeningen met gaten, zaaglijst, plaatindeling, stuklijst en montagestappen.
+[![CI](https://github.com/wouterfennis/ladeblok-knieschot/actions/workflows/ci.yml/badge.svg)](https://github.com/wouterfennis/ladeblok-knieschot/actions/workflows/ci.yml)
+[![Licentie: MIT](https://img.shields.io/badge/licentie-MIT-blue.svg)](LICENSE)
 
-## Gebruik
+Een generator voor werktekeningen van een ladeblok met twee laden onder een knieschot (schuine kapconstructie),
+gemaakt van multiplex en kogelgeleiders. Je geeft een paar maten op in `maten.json` en krijgt een compleet
+tekeningenboek om vanuit te zagen en te monteren. Alles wordt berekend uit je maten, dus ook voor een andere
+inbouwruimte kloppen de schuine maten, de zaaglijst en de plaatindeling.
 
-1. Installeer [Node.js](https://nodejs.org) (versie 18 of nieuwer). Voor het opmaken van de code (optioneel): `npm install`.
-2. Pas `maten.json` aan (alle maten in mm, zie hieronder).
-3. Dubbelklik `genereer.cmd`, of draai in een terminal: `npm run genereer` (of `node genereer.js maten.json uitvoer`)
-4. Open `uitvoer/tekeningenboek.html` in een browser. Afdrukken (A3 liggend, geen marges) geeft het hele boek.
-   Losse bladen staan als `.svg` in `uitvoer/`; `zaaglijst.csv`, `plaatindeling.csv`, `zaagsneden.csv` en `stuklijst.csv` openen in Excel.
+Geen afhankelijkheden om te draaien: alleen [Node.js](https://nodejs.org) (versie 22 of nieuwer).
 
-`uitvoer/` wordt gegenereerd en staat niet in git. Een kant-en-klaar voorbeeld met de standaardmaten staat in `voorbeeld/` (opnieuw maken met `npm run voorbeeld`).
+## Wat je krijgt
 
-Eigen configuratiebestand of uitvoermap: `node genereer.js mijn-maten.json mijn-uitvoer`. Met `--verbose` toont het script ook de berekende ladematen en de benutting per plaat.
+| Uitvoer | Inhoud |
+| --- | --- |
+| `tekeningenboek.html` | Het hele boek in één bestand, afdrukbaar op A3 liggend: zaag- en stuklijst, montagestappen, alle tekeningen |
+| `*.svg` (17 bladen) | Isometrisch overzicht, voor- en zijaanzicht, doorsneden, explosietekeningen, onderdelen met gaten en maatvoering, plaatindelingen |
+| `zaaglijst.csv` | Alle onderdelen met maten, aantal, materiaal en nerf |
+| `plaatindeling.csv` | Positie van elk onderdeel op elke plaat |
+| `zaagsneden.csv` | Zaagsneden per plaat in uitvoerbare volgorde |
+| `stuklijst.csv` | Platen, geleiders, schroeven en overig beslag |
+
+Een kant-en-klaar voorbeeld met de standaardmaten staat in [voorbeeld/](voorbeeld/); open
+[voorbeeld/tekeningenboek.html](voorbeeld/tekeningenboek.html) in een browser.
+
+## Snel starten
+
+```bash
+git clone https://github.com/wouterfennis/ladeblok-knieschot.git
+cd ladeblok-knieschot
+node genereer.js
+```
+
+Open daarna `uitvoer/tekeningenboek.html`. Op Windows kan ook dubbelklikken op `genereer.cmd`.
+
+Eigen maten of een andere uitvoermap: `node genereer.js mijn-maten.json mijn-uitvoer`.
+Met `--verbose` toont het script ook de berekende ladematen en de benutting per plaat.
+
+Bij onbruikbare maten stopt het script met een duidelijke melding, bijvoorbeeld:
+
+```text
+Fout: maten.json: "geleiders.lengteBoven" (360 mm) is te lang voor de bovenste lade; door de dakhelling is maximaal 350 mm mogelijk
+```
 
 ## maten.json
 
+Alle maten in mm.
+
 | Veld | Betekenis |
-|---|---|
+| --- | --- |
 | `inbouwruimte.breedte / hoogte / diepte` | Maten van de ruimte. Diepte is gemeten op de vloer, vanaf de voorkant. |
 | `plafond.vlakDiepte` | Hoe ver het plafond vanaf de voorkant recht (horizontaal) naar achteren loopt, daarna schuin naar de vloer. |
 | `indeling.hoogteOnderVak` | Hoogte van het onderste laadvak (binnenmaat). Het bovenste vak is de rest. |
-| `geleiders.lengteOnder / lengteBoven` | Lengte kogelgeleiders per lade. De bovenste kan door de helling niet langer dan het script toestaat (foutmelding). |
+| `geleiders.lengteOnder / lengteBoven` | Lengte van de kogelgeleiders per lade. De bovenste kan door de helling niet langer dan het script toestaat (foutmelding). |
 | `geleiders.speling` | Ruimte per zijde tussen ladebak en kast (standaard 13 mm, geschikt voor 45 mm kogelgeleiders). |
-| `project.datum` | Optioneel, `JJJJ-MM-DD`. Datum in het bladkader; zonder dit veld de datum van vandaag. |
 | `plaat.lengte / breedte / zaagbreedte` | Plaatformaat en zaagbreedte voor de plaatindeling. |
+| `project.datum` | Optioneel, `JJJJ-MM-DD`. Datum in het bladkader; zonder dit veld de datum van vandaag. |
 
-## Aannames in het ontwerp (vast in de code)
+## Het ontwerp en de beperkingen
 
-- 2 mm speling aan elke zijkant en bovenaan/onderaan, 2 mm achter; voorpanelen liggen 18 mm voor de kast.
-- Kast 18 mm multiplex; achterwand en ladebodems 9 mm; schroefverbindingen (geen frees).
+> **Let op:** de tekeningen zijn niet fysiek getest. Bouw eerst één ladebak als proef, meet de inbouwruimte
+> (profiel, wand en plint) na vóór je zaagt, en controleer het draagvermogen van de geleiders. Gebruik op eigen
+> risico; zie de [licentie](LICENSE).
+
+Vaste aannames in de code (zie [src/constanten.js](src/constanten.js)):
+
+- 2 mm speling aan elke zijkant en 2 mm in de hoogte; voorpanelen liggen 18 mm voor de kast.
+- Kast van 18 mm multiplex; achterwand en ladebodems van 9 mm; schroefverbindingen, geen frees.
 - Achterwand schuin, 3 mm onder het plafond, in twee helften.
-- Laden: wigvorm, zijkanten volgen de dakhelling met 10 mm speling; kogelgeleiders 45 mm hoog, onderkant gelijk met onderkant ladezijde.
-- Voorpanelen opliggend met 3 mm voeg, voeg op het midden van het tussenschot; 2 greepstangen per lade, 160 mm hartafstand.
-- Gewichten gerekend met multiplex 680 kg/m³ en een aangenomen inhoud van 10 tot 20 kg kleding per lade.
-- Afgeleid uit de maten (dus niet vast): afschuinhoek van bodem/schot/bovenblad, dikte van de schuine achterwand en de maximale geleiderlengte.
+- Laden in wigvorm: de zijkanten volgen de dakhelling met 10 mm speling; kogelgeleiders van 45 mm hoog.
+- Voorpanelen opliggend met 3 mm voeg, voeg op het midden van het tussenschot; twee greepstangen per lade, 160 mm hartafstand.
+- Gewichten gerekend met multiplex van 680 kg/m³ en 10 tot 20 kg kleding per lade.
 
-Zie `notities.md` voor achtergrond en open punten.
+Afgeleid uit je maten (dus niet vast): de afschuinhoek van bodem, schot en bovenblad, de dikte van de schuine
+achterwand en de maximale geleiderlengte.
 
-## Code-indeling
+Bekende beperkingen:
+
+- Eén brede kast over de volle breedte, geen middenschot. Brede laden zijn zwaar: kies geleiders van minimaal 60 kg per paar.
+- Geleiders van 650 mm zijn niet overal leverbaar.
+- Alleen deze constructie (twee laden boven elkaar, schuin plafond aan de achterkant).
+
+Achtergrond, beslissingen en open punten staan in [notities.md](notities.md).
+
+## Plaatindeling en nerf
+
+- De indeling is guillotine: elke snede loopt door tot de rand van het deelstuk, dus alles is met een tafelzaag te zagen. `zaagsneden.csv` geeft per plaat de sneden in uitvoerbare volgorde (grote sneden eerst).
+- Nerf loopt langs de lengte van de plaat. Onderdelen mogen alleen gedraaid worden als ze vrije nerf hebben (`nerf` in `src/model.js`: achterwand, ladebodems, latten en de voor- en achterpanelen binnen in de lade). De kolom Nerf in de zaaglijst laat dat zien.
+- De indeling probeert vier plaatsingsvolgordes en kiest die met de minste platen.
+
+## Ontwikkelen
+
+```bash
+npm install
+npm run check        # opmaak, lint en tests
+npm test             # alleen de tests
+npm run format       # Prettier
+npm run voorbeeld    # voorbeeld/ opnieuw maken
+npm run test:update  # snapshots bijwerken na een bewuste wijziging
+```
 
 `genereer.js` is het startpunt (argumenten lezen, alles aan elkaar knopen, fouten tonen); de rest staat in `src/`.
 Geen enkele module schrijft iets of leest argumenten bij het inladen: alles is een functie van de invoermaten.
 
 | Bestand | Inhoud |
-|---|---|
+| --- | --- |
 | `src/config.js` | `laadConfig` (inlezen en controleren van `maten.json`) en `maakCfg` (afgeleide invoer) |
 | `src/constanten.js` | Vaste ontwerpkeuzes: plaatdikte, spelingen, geleiderhoogte, schroefsteek, dichtheid, ... |
 | `src/model.js` | `maakModel(cfg)`: geometrie van kast en laden en de lijst van onderdelen |
@@ -56,17 +115,19 @@ Geen enkele module schrijft iets of leest argumenten bij het inladen: alles is e
 | `src/nesting.js` | Plaatindeling zonder tekenwerk: stukken, paren, plaatsen, zaagsneden |
 | `src/plaatindeling.js` | De bladen met de plaatindeling |
 | `src/uitvoer/` | `csv.js`, `gewicht.js`, `stuklijst.js`, `montage.js` (stappen en aandachtspunten), `html.js`, `index.js` |
+| `test/` | Eenheids-, rook-, gevoeligheids- en snapshottests (`node:test`) |
 
-Onderdelen worden aangeroepen met een sleutel (`onderdeel('zijwand')`); het nummer op de tekeningen volgt de volgorde in `model.js` (`nr('zijwand')`).
+Onderdelen worden aangeroepen met een sleutel (`onderdeel('zijwand')`); het nummer op de tekeningen volgt de volgorde in `src/model.js` (`nr('zijwand')`).
 De volgorde van de bladen is het rijtje `bladen` in `genereer.js`, daarna de plaatindeling.
 
-## Plaatindeling en nerf
+## Bijdragen
 
-- De indeling is guillotine: elke snede loopt door tot de rand van het deelstuk, dus alles is met een tafelzaag te zagen. `zaagsneden.csv` geeft per plaat de sneden in uitvoerbare volgorde (grote sneden eerst).
-- Nerf loopt langs de lengte van de plaat. Onderdelen mogen alleen gedraaid worden als ze vrije nerf hebben (`nerf` in `model.js`: achterwand, ladebodems, latten en de voor- en achterpanelen binnen in de lade). De kolom Nerf in de zaaglijst laat dat zien.
-- De indeling probeert vier plaatsingsvolgordes en kiest die met de minste platen.
+Issues en pull requests zijn welkom. Lees eerst [CONTRIBUTING.md](CONTRIBUTING.md). De plannen waarmee de
+code is opgeschoond staan in [plans/](plans/) (afgerond).
 
-## Controles
+Ideeën voor uitbreidingen: middenschot met vier laden, andere greepvormen of grepenloos, DXF-export voor CNC of
+een zaagservice.
 
-Opmaak: `npm run format` (instellingen in `.prettierrc.json`). Tests: `npm test` (eenheids-, rook-, gevoeligheids- en snapshottests), lint: `npm run lint`, alles samen: `npm run check`.
-Is een wijziging in de zaaglijst of plaatindeling bewust, werk dan de snapshots bij met `npm run test:update`.
+## Licentie
+
+[MIT](LICENSE)
