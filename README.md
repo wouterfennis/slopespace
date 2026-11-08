@@ -2,7 +2,7 @@
 
 **Drawers that fit under your roof.** Measure once, get the full build plan.
 
-[![CI](https://github.com/wouterfennis/ladeblok-knieschot/actions/workflows/ci.yml/badge.svg)](https://github.com/wouterfennis/ladeblok-knieschot/actions/workflows/ci.yml)
+[![CI](https://github.com/wouterfennis/slopespace/actions/workflows/ci.yml/badge.svg)](https://github.com/wouterfennis/slopespace/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A generator for working drawings of a two-drawer unit under a sloped roof ("knieschot", a knee wall), made of
@@ -45,8 +45,8 @@ The other sheets (views, sections, the sixteen parts with holes and dimensions, 
 ## Quick start
 
 ```bash
-git clone https://github.com/wouterfennis/ladeblok-knieschot.git
-cd ladeblok-knieschot
+git clone https://github.com/wouterfennis/slopespace.git
+cd slopespace
 node generate.js
 ```
 
