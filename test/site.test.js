@@ -50,6 +50,19 @@ test('fromAcceptLanguage picks the first supported language', () => {
   assert.strictEqual(fromAcceptLanguage(undefined), null);
 });
 
+test('form lists the fixed design values from constants, in both languages', async () => {
+  const C = require('../src/constants');
+  await withServer(async ({ get }) => {
+    const en = await (await get('/')).text();
+    assert.match(en, /Fixed design values/);
+    assert.match(en, new RegExp(`Thick plywood[^<]*</td><td>${C.THICKNESS} mm`));
+    assert.match(en, new RegExp(`ball-bearing slide[^<]*</td><td>${C.SLIDE_HEIGHT} mm`));
+    const nl = await (await get('/?lang=nl')).text();
+    assert.match(nl, /Vaste ontwerpwaarden/);
+    assert.match(nl, new RegExp(`Dun multiplex[^<]*</td><td>${C.THICKNESS_9} mm`));
+  });
+});
+
 test('form: English by default, dropdown with both languages, nonce-based CSP', async () => {
   await withServer(async ({ get }) => {
     const res = await get('/');

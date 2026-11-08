@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { generate } = require('../generate');
+const C = require('../src/constants');
 const { createTranslator, LOCALES, DEFAULT_LOCALE } = require('../src/i18n');
 const { renderPdf: defaultRenderPdf, findChromium } = require('../src/output/pdf');
 const { pdfFileName, bookFile } = require('../src/output/files');
@@ -53,6 +54,24 @@ const FIELDS = [
       ['sheet.kerf', 'site.field.kerf', null],
     ],
   ],
+];
+
+// Fixed design values shown (read-only) under the form: [label key, value with unit]. Read from src/constants.js.
+const FIXED = [
+  ['site.fixed.thick', `${C.THICKNESS} mm`],
+  ['site.fixed.thin', `${C.THICKNESS_9} mm`],
+  ['site.fixed.sideClearance', `${C.SIDE_CLEARANCE} mm`],
+  ['site.fixed.heightClearance', `${C.HEIGHT_CLEARANCE} mm`],
+  ['site.fixed.backPanel', `${C.BACK_PANEL_CLEARANCE} mm`],
+  ['site.fixed.frontGap', `${C.GAP} mm`],
+  ['site.fixed.slideHeight', `${C.SLIDE_HEIGHT} mm`],
+  ['site.fixed.drawerBottom', `${C.DRAWER_CLEARANCE_BOTTOM} mm`],
+  ['site.fixed.drawerTop', `${C.DRAWER_CLEARANCE_TOP} mm`],
+  ['site.fixed.drawerSide', `${C.DRAWER_SIDE_CLEARANCE} mm`],
+  ['site.fixed.handle', `${C.HANDLE_SPACING} mm`],
+  ['site.fixed.screws', `${C.SCREW_PITCH} mm`],
+  ['site.fixed.density', `${C.DENSITY} kg/m³`],
+  ['site.fixed.contents', `${C.ASSUMED_CONTENTS_KG.join(' / ')} kg`],
 ];
 
 const getPath = (obj, keyPath) => keyPath.split('.').reduce((o, k) => o?.[k], obj);
@@ -112,6 +131,9 @@ const STYLE = `
   button, a.button { font:inherit; background:var(--acc); color:#fff; border:0; border-radius:6px; padding:.6rem 1.2rem; cursor:pointer; text-decoration:none; display:inline-block }
   .error { border:1px solid var(--err); color:var(--err); border-radius:8px; padding:.8rem 1rem; margin-bottom:1rem }
   ul.files { columns:2; padding-left:1.1rem } a { color:var(--acc) } a.button { color:#fff }
+  table { width:100%; border-collapse:collapse } td { padding:.25rem 0; border-top:1px solid var(--line) }
+  td + td { text-align:right; white-space:nowrap; padding-left:1rem }
+  fieldset.fixed p.lead { margin:0 0 .6rem; font-size:.9rem }
   footer { color:var(--muted); font-size:.85rem; margin-top:2rem }
   @media (max-width:30rem) { .row { grid-template-columns:1fr 6rem } ul.files { columns:1 } }
 `;
@@ -146,6 +168,10 @@ function formPage(t, nonce, values, errorMessage) {
       .join('');
     return `<fieldset><h2>${esc(t(groupKey))}</h2>${rows}</fieldset>`;
   }).join('');
+  const fixedRows = FIXED.map(
+    ([labelKey, value]) => `<tr><td>${esc(t(labelKey))}</td><td>${esc(value)}</td></tr>`,
+  ).join('');
+  const fixed = `<fieldset class="fixed"><h2>${esc(t('site.group.fixed'))}</h2><p class="lead">${esc(t('site.fixed.intro'))}</p><table>${fixedRows}</table></fieldset>`;
   return page(
     t,
     nonce,
@@ -154,7 +180,7 @@ function formPage(t, nonce, values, errorMessage) {
     <h1>${esc(t('site.title'))}</h1>
     <p class="lead">${esc(t('site.intro'))}</p>
     ${errorMessage ? `<div class="error" role="alert">${esc(errorMessage)}</div>` : ''}
-    <form method="post" action="/generate">${groups}<button type="submit">${esc(t('site.submit'))}</button></form>`,
+    <form method="post" action="/generate">${groups}${fixed}<button type="submit">${esc(t('site.submit'))}</button></form>`,
     '/',
   );
 }
