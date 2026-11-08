@@ -1,9 +1,9 @@
 'use strict';
 const { DENSITY, ASSUMED_CONTENTS_KG, SCREW_PITCH, GAP } = require('../constants');
-const { fmt } = require('../util');
 
 // Assembly steps and points of attention as lines of text. Part numbers come from the model (nr).
-function makeAssembly({ cfg, model, weight }) {
+function makeAssembly({ cfg, model, weight, t }) {
+  const { fmt } = t;
   const { IN, FLAT_DEPTH } = cfg;
   const { ANG, BEVEL, maxSlideLength, cabinet, rowsAt, nr } = model;
   const { wLow, wUp } = weight;
@@ -12,26 +12,68 @@ function makeAssembly({ cfg, model, weight }) {
     diagLow = Math.hypot(cabinet.boxW, cabinet.low.D),
     diagUp = Math.hypot(cabinet.boxW, cabinet.up.D);
   const steps = [
-    `Zagen: volg de plaatindeling. De zijwanden (${n('sideWall')}) en bovenste ladezijden (${n('drawerSideUpper')}) zijn trapezia/vijfhoeken die als paar uit één rechthoek komen: zaag eerst de rechte lijnen, dan de schuine lijn tussen de twee stukken. Schrijf het onderdeelnummer op elk stuk.`,
-    `Afschuinen: zaag de achterkant van bodem (${n('base')}), tussenschot (${n('divider')}) en bovenblad (${n('top')}) met het zaagblad ${fmt(BEVEL)}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt hier straks vlak tegenaan.`,
-    'Voorboren: boor alle gaten voor (zie onderdelentekeningen). Kopse gaten Ø3,5 / Ø3,0, doorgangsgaten Ø4,5 / Ø5,5 met verzinkboor.',
-    `Kast: leg de bodem (${n('base')}) plat op een vlakke vloer, afschuining naar achteren. Zet de zijwanden (${n('sideWall')}) rechtop aan weerszijden: onderkanten gelijk, voorkanten gelijk, de schuine kant naar achteren. Schroef 5×60 (${rowsAt(9).length} per hoek). Laat een helper ondersteunen.`,
-    `Zet het tussenschot (${n('divider')}) op een afstandsblok van ${cabinet.compLow} mm boven de bodem, voorkanten gelijk, en schroef vast (${rowsAt((cabinet.shelf0 + cabinet.shelf1) / 2).length} per hoek). Zet daarna het bovenblad (${n('top')}) op een blok van ${cabinet.compUp} mm boven het tussenschot en schroef vast (${rowsAt(cabinet.H - 9).length} per hoek).`,
-    `Haaksheid: meet de diagonalen aan de voorzijde (${fmt(diagCar)} mm bij ${cabinet.W} × ${cabinet.H}), verschil maximaal 1 mm. Schroef daarna de twee achterwand-helften (${n('backPanel')}) vast op de schuine randen (4×30, ca. elke ${SCREW_PITCH} mm). Zaag de achterwand daarna onderaan gelijk met de onderkant van de bodem.`,
-    `Ladebakken: leg de zijkanten, schroef voorpaneel en achterpaneel ertussen (4,5×50). Let op: het achterpaneel is laag, de zijkant loopt schuin naar beneden. Meet de diagonalen (${fmt(diagLow)} mm onder, ${fmt(diagUp)} mm boven).`,
-    `Leg de ladebodem (${n('drawerBottomLower')} of ${n('drawerBottomUpper')}) onder de bak en schroef 4×25 rondom, ca. elke ${SCREW_PITCH} mm. Lijm en schroef de verstijvingslatten (${n('batten')}) van onderaf vast op ${cabinet.low.batt.join(' en ')} mm (onder) en ${cabinet.up.batt.join(' en ')} mm (boven) van de voorkant.`,
-    `Geleiders: monteer de kastdelen op de zijwanden. Onderkant onderste geleider op ${cabinet.low.zs} mm, bovenste op ${cabinet.up.zs} mm boven de onderkant van de kast, voorkant gelijk met de voorkant van de kast. Gebruik een mal. Onderste geleider ${cabinet.low.D} mm, bovenste ${cabinet.up.D} mm.`,
-    'Monteer de ladedelen op de buitenzijde van de ladebakken: onderkant gelijk aan onderkant ladezijde, voorkant gelijk met de voorkant. Schuif de bakken in en controleer: loopt licht, zonder zwaaien, de schuine zijde raakt het plafond of de achterwand niet.',
-    `Voorpanelen: ${GAP} mm afstandsplaatjes tussen de twee panelen. Klem eerst het onderste voorpaneel (${n('frontPanelLower')}) op de ladebak: onderkant gelijk met onderkant kast, zijkanten gelijk. Schroef van binnenuit 8 schroeven 4×30. Doe dit ook voor het bovenste (${n('frontPanelUpper')}).`,
-    'Greepstangen: boor met de tekening Ø4,5 door voorpaneel en ladevoorkant, monteer met M4-bouten.',
-    'Plaats het ladeblok in de inbouwruimte en zet het vast aan wand of knieschot. Afwerking (schuren, lak of olie) bij voorkeur vóór het monteren van het beslag.',
+    t('assembly.step.cut', { nSideWall: n('sideWall'), nDrawerSideUpper: n('drawerSideUpper') }),
+    t('assembly.step.bevel', { nBase: n('base'), nDivider: n('divider'), nTop: n('top'), bevel: fmt(BEVEL) }),
+    t('assembly.step.drill'),
+    t('assembly.step.cabinet', { nBase: n('base'), nSideWall: n('sideWall'), cornerScrewsBase: rowsAt(9).length }),
+    t('assembly.step.divider', {
+      nDivider: n('divider'),
+      lowerCompartment: cabinet.compLow,
+      cornerScrewsDivider: rowsAt((cabinet.shelf0 + cabinet.shelf1) / 2).length,
+      nTop: n('top'),
+      upperCompartment: cabinet.compUp,
+      cornerScrewsTop: rowsAt(cabinet.H - 9).length,
+    }),
+    t('assembly.step.square', {
+      frontDiagonal: fmt(diagCar),
+      cabinetWidth: cabinet.W,
+      cabinetHeight: cabinet.H,
+      nBackPanel: n('backPanel'),
+      screwPitch: SCREW_PITCH,
+    }),
+    t('assembly.step.boxes', { lowerDiagonal: fmt(diagLow), upperDiagonal: fmt(diagUp) }),
+    t('assembly.step.bottoms', {
+      nDrawerBottomLower: n('drawerBottomLower'),
+      nDrawerBottomUpper: n('drawerBottomUpper'),
+      screwPitch: SCREW_PITCH,
+      nBatten: n('batten'),
+      lowerBattPositions: cabinet.low.batt.join(' ' + t('common.and') + ' '),
+      upperBattPositions: cabinet.up.batt.join(' ' + t('common.and') + ' '),
+    }),
+    t('assembly.step.slides', {
+      lowerSlideZ: cabinet.low.zs,
+      upperSlideZ: cabinet.up.zs,
+      lowerSlideLength: cabinet.low.D,
+      upperSlideLength: cabinet.up.D,
+    }),
+    t('assembly.step.drawerParts'),
+    t('assembly.step.fronts', {
+      gap: GAP,
+      nFrontPanelLower: n('frontPanelLower'),
+      nFrontPanelUpper: n('frontPanelUpper'),
+    }),
+    t('assembly.step.handles'),
+    t('assembly.step.install'),
   ];
   const notes = [
-    `Profiel: dit ontwerp gaat uit van ${FLAT_DEPTH} mm vlak plafond vanaf het voorpaneel, daarna ${fmt(ANG)}° schuin naar de vloer op ${IN.D} mm. Meet dit na in de inbouwruimte en geef afwijkingen door; alle schuine maten volgen daaruit.`,
-    `Gewicht: een lege onderste lade weegt ca. ${wLow.toFixed(0)} kg, de bovenste ca. ${wUp.toFixed(0)} kg (multiplex ca. ${DENSITY} kg/m³). Met ${ASSUMED_CONTENTS_KG[0]} tot ${ASSUMED_CONTENTS_KG[1]} kg kleding komt de onderste op ${Math.round(wLow + ASSUMED_CONTENTS_KG[0])} tot ${Math.round(wLow + ASSUMED_CONTENTS_KG[1])} kg. Gebruik geleiders met een draagvermogen van minimaal 60 kg per paar.`,
-    `Geleiderlengte: ${cabinet.low.D} mm (onder) en ${cabinet.up.D} mm (boven) zijn niet bij elke leverancier leverbaar. Pas dan slides.lengthLower en slides.lengthUpper in dimensions.json aan en genereer opnieuw. Langer dan ${maxSlideLength(cabinet.up.zs)} mm past er boven niet in (onder maximaal ${maxSlideLength(cabinet.low.zs)} mm).`,
-    `De bovenste lade is een wig: voorin ${cabinet.up.Hf} mm hoog, achterin ${cabinet.up.hb} mm. Dat past bij een schuine achterkant, maar is minder ruim dan een rechte lade.`,
-    'Draagvermogen van de bodem: 9 mm met latten. Voor zware inhoud een extra lat toevoegen.',
+    t('assembly.note.profile', { flatDepth: FLAT_DEPTH, angle: fmt(ANG), roomDepth: IN.D }),
+    t('assembly.note.weight', {
+      lowerWeight: wLow.toFixed(0),
+      upperWeight: wUp.toFixed(0),
+      density: DENSITY,
+      contentsLow: ASSUMED_CONTENTS_KG[0],
+      contentsHigh: ASSUMED_CONTENTS_KG[1],
+      lowerTotalLow: Math.round(wLow + ASSUMED_CONTENTS_KG[0]),
+      lowerTotalHigh: Math.round(wLow + ASSUMED_CONTENTS_KG[1]),
+    }),
+    t('assembly.note.slideLength', {
+      lowerSlideLength: cabinet.low.D,
+      upperSlideLength: cabinet.up.D,
+      upperMaxLength: maxSlideLength(cabinet.up.zs),
+      lowerMaxLength: maxSlideLength(cabinet.low.zs),
+    }),
+    t('assembly.note.wedge', { upperFrontHeight: cabinet.up.Hf, upperBackHeight: cabinet.up.hb }),
+    t('assembly.note.bottomCapacity'),
   ];
   return { steps, notes };
 }

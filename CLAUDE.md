@@ -6,20 +6,21 @@ See [README.md](README.md) for usage and [CONTRIBUTING.md](CONTRIBUTING.md) for 
 
 ## Language
 The project is **English**: identifiers, code comments, commit messages and project docs (README, CONTRIBUTING, notes,
-plans, `.claude/`). The generated output (drawings, book, CSVs) and user-facing messages are still Dutch until
-[plan 07](plans/07-english-and-bilingual.md) step 7.2/7.3 introduces the Dutch/English catalogue; after that, CSV
-files are always English and the rest follows the selected language. Old commit messages stay Dutch.
+plans, `.claude/`). All user-visible text (drawings, book, CSVs, messages) comes from the catalogues in
+`src/i18n/` (`nl.js`, `en.js`): never put Dutch or English prose directly in code, use `t('key', { param })` with named
+parameters, and keep both catalogues in sync (a test checks keys and parameters). `--lang nl|en` selects the language
+(default still `nl`; see [plan 07](plans/07-english-and-bilingual.md) for what is left). Old commit messages stay Dutch.
 
 ## Commands
 - `npm run check` – Prettier check, ESLint and tests. Must be green before every commit (also runs in CI, Node 22 and 24).
 - `npm run format` – apply Prettier.
 - `npm test` / `npm run test:update` – run tests / deliberately update snapshots.
 - `npm run example` – regenerate `example/` with the default dimensions.
-- `node generate.js [dimensions.json] [output dir] [--verbose]` – run the generator. `out/` is gitignored.
+- `node generate.js [dimensions.json] [output dir] [--lang nl|en] [--verbose]` – run the generator. `out/` is gitignored.
 - `npm run site` – web server (`site/server.js`), also shipped as a Docker image (Podman works too).
 
 ## Structure
-- `src/config.js` reads/validates dimensions · `src/model.js` computes everything · `src/constants.js` fixed design choices
+- `src/config.js` reads/validates dimensions · `src/model.js` computes everything · `src/constants.js` fixed design choices · `src/i18n/` translator and text catalogues
 - `src/pages/*` drawing sheets · `src/svg.js`, `src/page.js` drawing helpers · `src/output/*` CSV/HTML/parts list/weight/assembly
 - `src/nesting.js`, `src/sheet-layout.js` sheet layout and saw cuts
 - `test/` unit, sensitivity, smoke and snapshot tests; `test/snapshot/*.csv` are the expected outputs

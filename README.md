@@ -24,8 +24,9 @@ No dependencies to run it: only [Node.js](https://nodejs.org) (version 22 or new
 A ready-made example with the default dimensions is in [example/](example/); open
 [example/tekeningenboek.html](example/tekeningenboek.html) in a browser.
 
-> The generated output (drawings, book and CSV files) is currently in Dutch. An English version with a language
-> switch is planned, see [plans/07-english-and-bilingual.md](plans/07-english-and-bilingual.md).
+> The generated output (drawings, book, CSV files and messages) is available in Dutch and English: add
+> `--lang en` or `--lang nl` (default `nl` for now). The example in [example/](example/) is Dutch. A language
+> dropdown on the website and English CSV file names are planned, see [plans/07-english-and-bilingual.md](plans/07-english-and-bilingual.md).
 
 ## Example
 
@@ -50,6 +51,7 @@ node generate.js
 Then open `out/tekeningenboek.html`. On Windows you can also double-click `generate.cmd`.
 
 Your own dimensions or another output directory: `node generate.js my-dimensions.json my-output`.
+Choose the language of the output with `--lang en` or `--lang nl`.
 With `--verbose` the script also shows the calculated drawer dimensions and the utilisation per sheet.
 
 With unusable dimensions the script stops with a clear message, for example:
@@ -144,14 +146,15 @@ No module writes anything or reads arguments when loaded: everything is a functi
 | `src/config.js` | `loadConfig` (read and validate `dimensions.json`) and `makeCfg` (derived input) |
 | `src/constants.js` | Fixed design choices: sheet thickness, clearances, slide height, screw pitch, density, ... |
 | `src/model.js` | `buildModel(cfg)`: geometry of cabinet and drawers and the list of parts |
-| `src/util.js` | `fmt` and `area` |
+| `src/util.js` | `area` |
+| `src/i18n/` | `createTranslator(locale)` and the Dutch/English text catalogues (`nl.js`, `en.js`) |
 | `src/svg.js` | SVG drawing helpers: dimension lines, isometry, exploded views, legends |
 | `src/page.js` | Page frame and the sheet register (`makeRegister`) |
 | `src/pages/` | One file per kind of sheet; each exports `function ({ cfg, model, addPage })` |
 | `src/nesting.js` | Sheet layout without drawing: pieces, pairs, placement, saw cuts |
 | `src/sheet-layout.js` | The sheets with the sheet layouts |
 | `src/output/` | `csv.js`, `weight.js`, `parts-list.js`, `assembly.js` (steps and points of attention), `html.js`, `index.js` |
-| `test/` | Unit, smoke, sensitivity and snapshot tests (`node:test`) |
+| `test/` | Unit, smoke, sensitivity, i18n and snapshot tests (`node:test`) |
 
 Parts are looked up by key (`part('sideWall')`); the number on the drawings follows the order in `src/model.js` (`nr('sideWall')`).
 The order of the sheets is the `pageModules` list in `generate.js`, followed by the sheet layouts.

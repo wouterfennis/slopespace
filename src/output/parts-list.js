@@ -2,7 +2,7 @@
 const { HANDLE_SPACING, SCREW_PITCH } = require('../constants');
 
 // Hardware and material: [[header], [item, quantity, remark], ...]
-function makePartsList({ cfg, model, nesting }) {
+function makePartsList({ cfg, model, nesting, t }) {
   const { SHEET_LENGTH, SHEET_WIDTH } = cfg;
   const { cabinet, boxFrontU, rowsAt, jointZ, crow, backLen, part } = model;
   const n18 = nesting.sheets18.length,
@@ -19,28 +19,28 @@ function makePartsList({ cfg, model, nesting }) {
     0,
   );
   return [
-    ['Artikel', 'Aantal', 'Opmerking'],
-    ['Multiplex 18 mm, ' + SHEET_LENGTH + ' × ' + SHEET_WIDTH, n18, 'zie plaatindeling'],
-    ['Multiplex 9 mm, ' + SHEET_LENGTH + ' × ' + SHEET_WIDTH, n9, 'achterwand en ladebodems'],
+    [t('partsList.col.item'), t('csv.col.quantity'), t('csv.col.remark')],
+    [t('partsList.plywood18', { sheetLength: SHEET_LENGTH, sheetWidth: SHEET_WIDTH }), n18, t('partsList.seeLayout')],
     [
-      'Kogelgeleiders 45 mm breed, vol uittrekbaar, lengte ' + cabinet.low.D + ' mm',
-      '1 paar (2 stuks)',
-      'onderste lade; ≥ 60 kg per paar',
+      t('partsList.plywood9', { sheetLength: SHEET_LENGTH, sheetWidth: SHEET_WIDTH }),
+      n9,
+      t('partsList.backAndBottoms'),
     ],
+    [t('partsList.slides', { length: cabinet.low.D }), t('partsList.onePair'), t('partsList.slidesLowerNote')],
+    [t('partsList.slides', { length: cabinet.up.D }), t('partsList.onePair'), t('partsList.slidesUpperNote')],
+    [t('partsList.handle', { spacing: HANDLE_SPACING }), 4, t('partsList.perDrawer')],
+    [t('partsList.bolts'), 8, t('partsList.withWashers')],
+    [t('partsList.screwsCabinet'), scr.carcass + 5, t('partsList.needPlusSpare', { needed: scr.carcass })],
+    [t('partsList.screwsCorners'), scr.corner + 6, t('partsList.needPlusSpare', { needed: scr.corner })],
+    [t('partsList.screws430'), scr4x30 + 10, t('partsList.needPlusSpare', { needed: scr4x30 })],
+    [t('partsList.screws425'), bottomScr + 10, t('partsList.needPlusSpare', { needed: bottomScr })],
+    [t('partsList.mountingScrews'), t('partsList.seePackaging'), t('partsList.usuallySupplied')],
+    [t('partsList.glue'), t('partsList.oneBottle'), t('partsList.forBattens')],
     [
-      'Kogelgeleiders 45 mm breed, vol uittrekbaar, lengte ' + cabinet.up.D + ' mm',
-      '1 paar (2 stuks)',
-      'bovenste lade; ≥ 60 kg per paar',
+      t('partsList.spacers'),
+      2,
+      t('partsList.spacerHeights', { lowerCompartment: cabinet.compLow, upperCompartment: cabinet.compUp }),
     ],
-    ['Greepstang, ' + HANDLE_SPACING + ' mm hartafstand (M4)', 4, '2 per lade'],
-    ['Bouten M4 × 45 voor greepstang', 8, 'met ringetjes'],
-    ['Schroeven 5×60 verzonken (kasthoeken)', scr.carcass + 5, scr.carcass + ' nodig + reserve'],
-    ['Schroeven 4,5×50 verzonken (ladehoeken)', scr.corner + 6, scr.corner + ' nodig + reserve'],
-    ['Schroeven 4×30 verzonken (achterwand + voorpanelen)', scr4x30 + 10, scr4x30 + ' nodig + reserve'],
-    ['Schroeven 4×25 verzonken (ladebodems en latten)', bottomScr + 10, bottomScr + ' nodig + reserve'],
-    ['Montageschroeven geleiders', 'zie verpakking', 'meestal bijgeleverd'],
-    ['Houtlijm (PVA)', '1 fles', 'voor latten en hoeken'],
-    ['Afstandsblokken (afval)', 2, 'hoogte ' + cabinet.compLow + ' en ' + cabinet.compUp + ' mm'],
   ];
 }
 

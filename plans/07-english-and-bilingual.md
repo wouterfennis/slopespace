@@ -14,6 +14,12 @@
 - There is no PDF today. The drawing book is an A3-landscape HTML file meant for "print to PDF"; real PDF output is plan 08.
 - Strings are built with template literals and numbers inline (`fmt()` gives a decimal comma). Word order differs between languages, so a plain find-and-replace of strings is not enough.
 
+## Status
+- **7.1 done** (commit 295832f, tag `before-english`): everything in English; output unchanged.
+- **7.2 and 7.3 done together**: all user-visible text is in `src/i18n/nl.js` and `en.js` (about 250 keys, generated from the code with a script and then reviewed), the Dutch output is byte-identical to before, and English output works with `--lang en`. Tests: catalogue key/parameter parity, no unused or missing keys, English smoke run, default language.
+- **7.4 partly done**: `--lang` option, locale validation, `<html lang>`. Still open: default language `en` (it is `nl` for now so the example and snapshots stay as they are), English CSV (`,` separator, decimal point, fixed English file names) and localised SVG/book file names.
+- **Open**: 7.4 remainder, 7.5 website, 7.6 (label width check, snapshots per language), 7.7 (docs and `example/en`).
+
 ## Decisions for the user (before starting)
 1. **File and config names. Decided: rename everything to English** (`genereer.js` -> `generate.js`, `maten.json` -> `dimensions.json`, English config keys such as `inbouwruimte` -> `installation`). `loadConfig` still accepts the old Dutch keys with a one-time warning, so existing files keep working; the shim can be removed later.
 2. **README. Decided: English only**, no Dutch README. The Dutch language lives in the app (site and output), not in the docs.

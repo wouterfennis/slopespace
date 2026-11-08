@@ -6,19 +6,25 @@ const { makeCfg } = require('../src/config');
 const { buildModel } = require('../src/model');
 const { makeRegister } = require('../src/page');
 const makeSheetLayout = require('../src/sheet-layout');
-const { fmt, area } = require('../src/util');
+const { area } = require('../src/util');
+const { createTranslator } = require('../src/i18n');
 const { dimensions } = require('./helpers');
+
+const t = createTranslator('nl');
 
 const build = (...changes) => {
   const cfg = makeCfg(dimensions(...changes));
-  const model = buildModel(cfg);
+  const model = buildModel(cfg, t);
   return { cfg, model };
 };
 
-test('fmt: one decimal with a comma', () => {
-  assert.strictEqual(fmt(12), '12');
-  assert.strictEqual(fmt(12.34), '12,3');
-  assert.strictEqual(fmt(0.05), '0,1');
+test('fmt: one decimal, comma for Dutch and point for English', () => {
+  const nl = createTranslator('nl').fmt,
+    en = createTranslator('en').fmt;
+  assert.strictEqual(nl(12), '12');
+  assert.strictEqual(nl(12.34), '12,3');
+  assert.strictEqual(nl(0.05), '0,1');
+  assert.strictEqual(en(12.34), '12.3');
 });
 
 test('area: rectangle and triangle', () => {
@@ -67,13 +73,13 @@ test('parts: unique keys, consecutive numbers, part() and nr()', () => {
     assert.strictEqual(model.nr(p.id), i + 1);
     assert.strictEqual(model.part(p.id), p);
   });
-  assert.throws(() => model.part('does-not-exist'), /onbekend onderdeel/);
+  assert.throws(() => model.part('does-not-exist'), /Unknown part/);
 });
 
 test('sheet layout: everything placed, within the sheet, without overlap', () => {
   const { cfg, model } = build();
   const { addPage } = makeRegister();
-  const { allSheets, sheets18, sheets9 } = makeSheetLayout({ cfg, model, addPage });
+  const { allSheets, sheets18, sheets9 } = makeSheetLayout({ cfg, model, addPage, t });
   assert.strictEqual(allSheets.length, sheets18.length + sheets9.length);
 
   const expected = model.parts.reduce((a, p) => a + p.qty, 0);
@@ -99,7 +105,7 @@ test('sheet layout: everything placed, within the sheet, without overlap', () =>
 test('sheet layout: parts with noRot are not rotated', () => {
   const { cfg, model } = build();
   const { addPage } = makeRegister();
-  const { allSheets } = makeSheetLayout({ cfg, model, addPage });
+  const { allSheets } = makeSheetLayout({ cfg, model, addPage, t });
   allSheets.forEach((sh) => sh.s.placed.filter((q) => q.noRot).forEach((q) => assert.ok(!q.rot, `part ${q.n}`)));
 });
 
@@ -128,7 +134,7 @@ test('pair: both shapes within the box and together not larger than the box', ()
 test('sheet layout: only parts with free grain are rotated', () => {
   const { cfg, model } = build();
   const { addPage } = makeRegister();
-  const { allSheets } = makeSheetLayout({ cfg, model, addPage });
+  const { allSheets } = makeSheetLayout({ cfg, model, addPage, t });
   allSheets.forEach((sh) =>
     sh.s.placed
       .filter((q) => q.rot)
@@ -139,7 +145,7 @@ test('sheet layout: only parts with free grain are rotated', () => {
 test('sheet layout: default dimensions use no more than 3 + 2 sheets', () => {
   const { cfg, model } = build();
   const { addPage } = makeRegister();
-  const { sheets18, sheets9 } = makeSheetLayout({ cfg, model, addPage });
+  const { sheets18, sheets9 } = makeSheetLayout({ cfg, model, addPage, t });
   assert.ok(sheets18.length <= 3, 'sheets 18 mm: ' + sheets18.length);
   assert.ok(sheets9.length <= 2, 'sheets 9 mm: ' + sheets9.length);
 });
@@ -147,7 +153,7 @@ test('sheet layout: default dimensions use no more than 3 + 2 sheets', () => {
 test('sawCuts: every cut stays on the sheet and crosses no piece', () => {
   const { cfg, model } = build();
   const { addPage } = makeRegister();
-  const { allSheets } = makeSheetLayout({ cfg, model, addPage });
+  const { allSheets } = makeSheetLayout({ cfg, model, addPage, t });
   const { sawCuts } = require('../src/nesting');
   const kerf = cfg.KERF;
   allSheets.forEach((sh, si) => {

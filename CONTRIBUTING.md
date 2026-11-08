@@ -18,7 +18,7 @@ npm run example    # generates example/ with the default dimensions
 ## What we ask
 
 - **Keep `npm run check` green.** It also runs in CI (Node 22 and 24).
-- **Formatting:** `npm run format` (Prettier). Code, identifiers, comments and documentation are in English. Texts shown to users (error messages and the generated drawings) are currently Dutch; they move to a Dutch/English catalogue in [plan 07](plans/07-english-and-bilingual.md).
+- **Formatting:** `npm run format` (Prettier). Code, identifiers, comments and documentation are in English. Texts shown to users (drawings, book, CSVs, error messages) live in the Dutch and English catalogues in `src/i18n/`; add a key to both (`t('key', { param })`, named parameters) instead of writing text in code. A test checks that both catalogues match.
 - **Tests for behaviour:** new logic gets a test in `test/`. A bugfix gets a test that fails without the fix.
 - **Snapshots:** if the cut list, sheet layout or parts list changes deliberately, run `npm run test:update` and explain in the pull request what changes and why.
 - **Example:** if the output for the default dimensions changes, run `npm run example` and include `example/` in the same commit.

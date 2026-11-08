@@ -1,14 +1,14 @@
 'use strict';
 const { dim, fitIso, rectYZ, prism, explode } = require('../svg');
-const { fmt } = require('../util');
 const { COL } = require('../page');
 
-module.exports = function ({ cfg, model, addPage }) {
+module.exports = function ({ cfg, model, addPage, t }) {
+  const { fmt } = t;
   const { IN, FLAT_DEPTH } = cfg;
   const { THICKNESS, ANG, OX0, OZ0, OYF, OYT, OX1, OZ1, yo, yi, cabinet, hx, sidePoly } = model;
 
   // ================= PAGE 1: overview =================
-  addPage('Overzicht', '≈ 1:7 (isometrisch)', (svg) => {
+  addPage(t('overview.title'), t('scale.isometric7'), (svg) => {
     const I = fitIso(
       [
         [OX0, -18, OZ0],
@@ -67,13 +67,13 @@ module.exports = function ({ cfg, model, addPage }) {
         );
       });
     });
-    dim(svg, ...I(0, -18, 0), ...I(cabinet.W, -18, 0), 36, cabinet.W + ' (kast)');
-    dim(svg, ...I(cabinet.W, -18, 0), ...I(cabinet.W, OYF, 0), 36, IN.D + ' (inbouwruimte op de vloer)');
+    dim(svg, ...I(0, -18, 0), ...I(cabinet.W, -18, 0), 36, t('overview.dim.cabinetWidth', { cabinetWidth: cabinet.W }));
+    dim(svg, ...I(cabinet.W, -18, 0), ...I(cabinet.W, OYF, 0), 36, t('overview.dim.roomDepth', { roomDepth: IN.D }));
     dim(svg, ...I(0, -18, cabinet.fLow.h), ...I(0, -18, 0), 40, String(cabinet.fLow.h));
     dim(svg, ...I(0, -18, cabinet.H), ...I(0, -18, cabinet.fUp.z0), 40, String(cabinet.fUp.h));
     dim(svg, ...I(0, -18, cabinet.H), ...I(0, -18, 0), 85, String(cabinet.H));
-    dim(svg, ...I(OX0, -18, OZ1), ...I(OX0, -18, OZ0), 130, 'inbouwruimte ' + IN.H);
-    svg.text(700, 100, 'Ladeblok voor onder knieschot — 2 laden, volledig uittrekbaar', {
+    dim(svg, ...I(OX0, -18, OZ1), ...I(OX0, -18, OZ0), 130, t('overview.dim.roomHeight', { roomHeight: IN.H }));
+    svg.text(700, 100, t('overview.heading'), {
       size: 22,
       weight: 'bold',
       halo: false,
@@ -81,36 +81,25 @@ module.exports = function ({ cfg, model, addPage }) {
     svg.text(
       700,
       128,
-      'Kast ' +
-        cabinet.W +
-        ' × ' +
-        cabinet.H +
-        ' mm, achterkant schuin: plafond ' +
-        FLAT_DEPTH +
-        ' mm vlak, daarna ' +
-        fmt(ANG) +
-        '° schuin naar de vloer op ' +
-        IN.D +
-        ' mm',
+      t('overview.subheading', {
+        cabinetWidth: cabinet.W,
+        cabinetHeight: cabinet.H,
+        flatDepth: FLAT_DEPTH,
+        angle: fmt(ANG),
+        roomDepth: IN.D,
+      }),
       { size: 14, halo: false },
     );
     [
-      'Kast: 18 mm multiplex; zijwanden zijn trapezia (' +
-        Math.round(yi(0)) +
-        ' onder, ' +
-        Math.round(yi(cabinet.H)) +
-        ' boven). Achterwand 9 mm in twee schuine helften.',
-      'Onderste lade: geleider ' +
-        cabinet.low.D +
-        ' mm, vak ' +
-        cabinet.compLow +
-        ' mm hoog. Bovenste lade: geleider ' +
-        cabinet.up.D +
-        ' mm, vak ' +
-        cabinet.compUp +
-        ' mm hoog.',
-      'Ladebakken hebben een schuine achterkant die de dakhelling volgt; voorpanelen zijn rechthoekig, opliggend, 3 mm voeg.',
-      'Per lade 2 greepstangen, 160 mm hartafstand.',
+      t('overview.note.cabinet', { sideDepthLower: Math.round(yi(0)), sideDepthUpper: Math.round(yi(cabinet.H)) }),
+      t('overview.note.drawers', {
+        lowerSlideLength: cabinet.low.D,
+        lowerCompartment: cabinet.compLow,
+        upperSlideLength: cabinet.up.D,
+        upperCompartment: cabinet.compUp,
+      }),
+      t('overview.note.wedge'),
+      t('overview.note.handles'),
     ].forEach((l, i) => svg.text(60, 920 + i * 22, l, { anchor: 'start', size: 14, halo: false }));
   });
 };

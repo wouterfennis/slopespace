@@ -1,8 +1,5 @@
 'use strict';
 
-// Number with at most 1 decimal and a decimal comma.
-const fmt = (n) => (Math.round(n * 10) / 10).toString().replace('.', ',');
-
 // Area of a polygon (shoelace formula).
 const area = (pts) => {
   let a = 0;
@@ -14,4 +11,4 @@ const area = (pts) => {
   return Math.abs(a) / 2;
 };
 
-module.exports = { fmt, area };
+module.exports = { area };

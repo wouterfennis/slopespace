@@ -2,7 +2,7 @@
 const { fitIso, rectYZ, explode, legend } = require('../svg');
 const { COL } = require('../page');
 
-module.exports = function ({ cfg, model, addPage }) {
+module.exports = function ({ cfg, model, addPage, t }) {
   const { THICKNESS, THICKNESS_9, cabinet, nr, part } = model;
 
   // ================= PAGE 5/6: exploded drawer =================
@@ -62,17 +62,17 @@ module.exports = function ({ cfg, model, addPage }) {
       },
     ];
     explode(svg, I, items);
-    legend(svg, 960, 180, [nums.panel, nums.side, nums.front, nums.back, nums.bottom, 'batten'], part);
+    legend(svg, 960, 180, [nums.panel, nums.side, nums.front, nums.back, nums.bottom, 'batten'], part, t);
     [
-      'Hoekverbindingen: schroef 4,5×50 door de ladezijde in de kopse kant',
-      'van voor- en achterpaneel (voorboren 3 mm).',
-      'Ladebodem 9 mm: schroeven 4×25 onderlangs, ca. elke 150 mm.',
-      'Latten: lijmen en van onderaf vastschroeven (8× per lat).',
-      'Voorpaneel: van binnenuit met 8 schroeven 4×30.',
-      'Achterpaneel is laag (' + d.hb + ' mm): de zijkant loopt schuin naar beneden.',
+      t('explodedDrawers.corners1'),
+      t('explodedDrawers.corners2'),
+      t('explodedDrawers.bottom'),
+      t('explodedDrawers.battens'),
+      t('explodedDrawers.front'),
+      t('explodedDrawers.back', { backHeight: d.hb }),
     ].forEach((l, i) => svg.text(960, 390 + i * 22, l, { anchor: 'start', size: 13, halo: false }));
   }
-  addPage('Explosietekening onderste lade', '≈ 1:3 (isometrisch)', (svg) =>
+  addPage(t('explodedDrawers.titleLower'), t('scale.isometric3'), (svg) =>
     drawerExplode(svg, cabinet.low, {
       panel: 'frontPanelLower',
       side: 'drawerSideLower',
@@ -81,7 +81,7 @@ module.exports = function ({ cfg, model, addPage }) {
       bottom: 'drawerBottomLower',
     }),
   );
-  addPage('Explosietekening bovenste lade', '≈ 1:3 (isometrisch)', (svg) =>
+  addPage(t('explodedDrawers.titleUpper'), t('scale.isometric3'), (svg) =>
     drawerExplode(svg, cabinet.up, {
       panel: 'frontPanelUpper',
       side: 'drawerSideUpper',

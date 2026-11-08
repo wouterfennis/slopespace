@@ -1,9 +1,9 @@
 'use strict';
 const { dim, chain, callout } = require('../svg');
-const { fmt } = require('../util');
 const { COL } = require('../page');
 
-module.exports = function ({ cfg, model, addPage }) {
+module.exports = function ({ cfg, model, addPage, t }) {
+  const { fmt } = t;
   const { THICKNESS, BEVEL, slope, yi, cabinet, hx, boxFrontU, rowsAt, jointZ, crow, backLen, part, parts } = model;
 
   // ================= parts =================
@@ -19,7 +19,7 @@ module.exports = function ({ cfg, model, addPage }) {
         v: cabinet.H - cabinet.low.zt,
         w: cabinet.low.D,
         h: 45,
-        label: 'geleider onder (onderkant op ' + cabinet.low.zs + ' van onder)',
+        label: t('parts.label.lowerSlide', { lowerSlideZ: cabinet.low.zs }),
         col: '#c0392b',
       });
       o.dash.push({
@@ -27,7 +27,7 @@ module.exports = function ({ cfg, model, addPage }) {
         v: cabinet.H - cabinet.up.zt,
         w: cabinet.up.D,
         h: 45,
-        label: 'geleider boven (onderkant op ' + cabinet.up.zs + ' van onder)',
+        label: t('parts.label.upperSlide', { upperSlideZ: cabinet.up.zs }),
         col: '#c0392b',
       });
       [
@@ -39,17 +39,15 @@ module.exports = function ({ cfg, model, addPage }) {
       o.vLeft = false;
       o.extra = [{ a: [0, 0], b: [yi(cabinet.H), 0], off: -26, label: fmt(yi(cabinet.H)) }];
       o.notes = [
-        'Gaten Ø5,5 verzonken aan de buitenzijde',
-        'Rijen: onder ' +
-          rowsAt(9).length +
-          ', schot ' +
-          rowsAt((cabinet.shelf0 + cabinet.shelf1) / 2).length +
-          ', boven ' +
-          rowsAt(cabinet.H - 9).length +
-          ' gaten',
-        'Voorkant = linkerkant (verticale rand ' + cabinet.H + ')',
-        'Gestippeld: panelen en geleiders (binnenzijde)',
-        'Links/rechts gespiegeld',
+        t('parts.sideWall.holes'),
+        t('parts.sideWall.rows', {
+          bottomRows: rowsAt(9).length,
+          dividerRows: rowsAt((cabinet.shelf0 + cabinet.shelf1) / 2).length,
+          topRows: rowsAt(cabinet.H - 9).length,
+        }),
+        t('parts.sideWall.front', { cabinetHeight: cabinet.H }),
+        t('parts.sideWall.dotted'),
+        t('parts.mirrored'),
       ];
     }
     if (id === 'top' || id === 'base' || id === 'divider') {
@@ -61,12 +59,12 @@ module.exports = function ({ cfg, model, addPage }) {
       o.chV = [0, ...rowsAt(zm), p.W];
       o.vLeft = true;
       o.notes = [
-        'Kopse gaten Ø3,5, 40 mm diep, aan beide uiteinden',
-        'Zelfde posities als in de zijwand',
-        'Voorkant = bovenkant van de tekening',
-        'Achterkant: kantel zaagblad ' + fmt(BEVEL) + '°, lange zijde onder',
+        t('parts.shelf.holes'),
+        t('parts.shelf.positions'),
+        t('parts.shelf.front'),
+        t('parts.shelf.bevel', { bevel: fmt(BEVEL) }),
       ];
-      if (id === 'divider') o.notes.push('Onderkant tussenschot ' + cabinet.shelf0 + ' mm boven onderkant kast');
+      if (id === 'divider') o.notes.push(t('parts.divider.height', { dividerZ: cabinet.shelf0 }));
     }
     if (id === 'frontPanelLower' || id === 'frontPanelUpper') {
       const fr = id === 'frontPanelLower' ? cabinet.fLow : cabinet.fUp,
@@ -79,7 +77,7 @@ module.exports = function ({ cfg, model, addPage }) {
         v: top,
         w: cabinet.boxW,
         h: d.to,
-        label: 'ladebak erachter',
+        label: t('parts.label.boxBehind'),
         col: '#c0392b',
       });
       const vm = fr.z0 + fr.h - (d.zs + d.Hf / 2);
@@ -88,10 +86,10 @@ module.exports = function ({ cfg, model, addPage }) {
       o.chV = [0, top, p.W - bot, p.W];
       o.vLeft = true;
       o.notes = [
-        'Gaten Ø4,5 voor greepstang, 160 mm hart',
-        'Hart op ' + fmt(hx[0]) + ' en ' + fmt(hx[1]) + ' mm, hartlijn op halve hoogte',
-        'Kruisjes: 8 schroeven 4×30 van binnenuit',
-        'Onderkant voorpaneel ligt ' + bot + ' mm onder onderkant ladebak',
+        t('parts.front.handleHoles'),
+        t('parts.front.centres', { handleX0: fmt(hx[0]), handleX1: fmt(hx[1]) }),
+        t('parts.front.crosses'),
+        t('parts.front.offset', { bot }),
       ];
     }
     if (id === 'drawerSideLower' || id === 'drawerSideUpper') {
@@ -104,7 +102,7 @@ module.exports = function ({ cfg, model, addPage }) {
         v: d.Hf - 45,
         w: d.D,
         h: 45,
-        label: 'geleider (buitenzijde), voorkant en onderkant gelijk',
+        label: t('parts.label.slideOutside'),
         col: '#c0392b',
       });
       o.chU = [0, d.u1, d.D];
@@ -112,11 +110,11 @@ module.exports = function ({ cfg, model, addPage }) {
       o.vLeft = true;
       o.chV = null;
       o.notes = [
-        'Gaten Ø4,5 verzonken aan de buitenzijde',
-        'Hoekpunten (diepte; hoogte van onder):',
+        t('parts.drawerSide.holes'),
+        t('parts.drawerSide.corners'),
         `(0;0) (${d.D};0) (${d.D};${d.hb}) (${fmt(d.u1)};${d.Hf}) (0;${d.Hf})`,
-        'Schuine zijde loopt parallel aan het plafond',
-        'Links/rechts gespiegeld; voorkant = linkerkant',
+        t('parts.drawerSide.slope'),
+        t('parts.drawerSide.mirrored'),
       ];
     }
     if (
@@ -135,8 +133,8 @@ module.exports = function ({ cfg, model, addPage }) {
       o.vLeft = true;
       o.chU = front ? [0, ...boxFrontU, p.L] : null;
       o.notes = [
-        'Kopse gaten Ø3,0, 30 mm diep (uiteinden)',
-        front ? '8 gaten Ø4 door het paneel voor het voorpaneel' : 'Zonder gaten voor voorpaneel',
+        t('parts.drawerPanel.holes'),
+        front ? t('parts.drawerPanel.frontHoles') : t('parts.drawerPanel.noFrontHoles'),
       ];
     }
     if (id === 'drawerBottomLower' || id === 'drawerBottomUpper') {
@@ -160,9 +158,9 @@ module.exports = function ({ cfg, model, addPage }) {
       o.chV = [0, ...d.batt, p.W];
       o.vLeft = true;
       o.notes = [
-        'Schroeven 4×25 verzonken, 9 mm van de rand',
-        'Gestippeld: latten op ' + d.batt.join(' en ') + ' mm',
-        'Bovenkant tekening = voorkant lade',
+        t('parts.drawerBottom.screws'),
+        t('parts.drawerBottom.battens', { battPositions: d.batt.join(' ' + t('common.and') + ' ') }),
+        t('parts.drawerBottom.front'),
       ];
     }
     if (id === 'backPanel') {
@@ -186,22 +184,17 @@ module.exports = function ({ cfg, model, addPage }) {
       o.chV = [0, bands[0][1], bands[1][0], bands[1][1], bands[2][0], p.W].map((v) => Math.round(v * 10) / 10);
       o.vLeft = false;
       o.notes = [
-        'Gaten Ø3 voorboren, schroef 4×30',
-        'Tekening = linker helft; rechter gespiegeld',
-        'Gestippeld: onderliggende randen van de kast',
-        'Bovenkant tekening = bovenkant kast (schuin)',
-        'Centrale naad 1 mm open; gelijk zagen met vloer na montage',
+        t('parts.back.holes'),
+        t('parts.back.half'),
+        t('parts.back.dotted'),
+        t('parts.back.top'),
+        t('parts.back.seam'),
       ];
     }
     if (id === 'batten') {
       boxFrontU.forEach((u) => H(u, 20, 1.2));
       o.chU = [0, ...boxFrontU, p.L];
-      o.notes = [
-        'Lijmen en van onderaf schroeven (4×25)',
-        'door de ladebodem: 8 per lat',
-        'Op de kant plaatsen (40 mm hoog)',
-        'Onderste lade: 2 stuks, bovenste lade: 1 stuk',
-      ];
+      o.notes = [t('parts.batten.glue'), t('parts.batten.through'), t('parts.batten.edge'), t('parts.batten.count')];
     }
     return o;
   }
@@ -241,7 +234,7 @@ module.exports = function ({ cfg, model, addPage }) {
     parts.slice(i * 3, i * 3 + 3).map((p) => p.id),
   );
   partPages.forEach((grp, gi) => {
-    addPage('Onderdelen ' + (gi + 1) + '/' + partPages.length, 'getekend, zie maatlijnen', (svg) => {
+    addPage(t('parts.title', { page: gi + 1, pageCount: partPages.length }), t('parts.scale'), (svg) => {
       let y = 70;
       grp.forEach((id) => {
         const p = part(id);
@@ -249,8 +242,13 @@ module.exports = function ({ cfg, model, addPage }) {
         const tx = 1030;
         callout(svg, [tx, y + 16], p.n);
         svg.text(tx + 20, y + 21, p.name, { anchor: 'start', size: 17, weight: 'bold', halo: false });
-        svg.text(tx, y + 50, `Aantal: ${p.qty}×   Materiaal: ${p.mat}`, { anchor: 'start', size: 14, halo: false });
-        svg.text(tx, y + 72, `Maat: ${fmt(p.L)} × ${fmt(p.W)} × ${p.t} mm${p.poly ? ' (omhullende)' : ''}`, {
+        svg.text(tx, y + 50, t('parts.info.quantity', { quantity: p.qty, material: p.mat }), {
+          anchor: 'start',
+          size: 14,
+          halo: false,
+        });
+        const bbox = p.poly ? t('parts.info.boundingBox') : '';
+        svg.text(tx, y + 72, t('parts.info.size', { length: fmt(p.L), width: fmt(p.W), thickness: p.t, bbox }), {
           anchor: 'start',
           size: 14,
           halo: false,

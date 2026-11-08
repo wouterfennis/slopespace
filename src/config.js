@@ -37,22 +37,18 @@ function upgradeLegacyKeys(config) {
 }
 
 // Reads and validates the dimensions file. Writes nothing and does not read process.argv.
-function loadConfig(file) {
+function loadConfig(file, t) {
   const config = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
   const legacy = upgradeLegacyKeys(config);
-  if (legacy.length)
-    console.warn(
-      `Waarschuwing: ${file} gebruikt oude Nederlandse sleutels (${legacy.join(', ')}); hernoem ze naar de Engelse namen, zie dimensions.json.`,
-    );
-  validate(config);
+  if (legacy.length) console.warn(t('config.legacyWarning', { file, keys: legacy.join(', ') }));
+  validate(config, t);
   return config;
 }
 
-function validate(c) {
+function validate(c, t) {
   const field = (obj, keyPath) => {
     const v = keyPath.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
-    if (typeof v !== 'number' || !isFinite(v) || v <= 0)
-      throw new Error('dimensions.json: "' + keyPath + '" ontbreekt of is geen positief getal');
+    if (typeof v !== 'number' || !isFinite(v) || v <= 0) throw new Error(t('config.error.missing', { keyPath }));
     return v;
   };
   [
@@ -69,11 +65,9 @@ function validate(c) {
     'sheet.kerf',
   ].forEach((p) => field(c, p));
   if (c.project !== undefined && c.project.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(c.project.date))
-    throw new Error('dimensions.json: "project.date" moet de vorm JJJJ-MM-DD hebben');
-  if (c.ceiling.flatDepth >= c.installation.depth)
-    throw new Error('dimensions.json: ceiling.flatDepth moet kleiner zijn dan installation.depth');
-  if (c.layout.lowerCompartmentHeight >= c.installation.height - 2 - 54)
-    throw new Error('dimensions.json: layout.lowerCompartmentHeight laat geen ruimte voor het bovenste vak');
+    throw new Error(t('config.error.date'));
+  if (c.ceiling.flatDepth >= c.installation.depth) throw new Error(t('config.error.flatDepth'));
+  if (c.layout.lowerCompartmentHeight >= c.installation.height - 2 - 54) throw new Error(t('config.error.compartment'));
 }
 
 // Derived input values used by the rest of the code.

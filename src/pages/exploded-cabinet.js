@@ -1,12 +1,12 @@
 'use strict';
 const { fitIso, explode, legend } = require('../svg');
-const { fmt } = require('../util');
 const { COL } = require('../page');
 
-module.exports = function ({ cfg, model, addPage }) {
+module.exports = function ({ cfg, model, addPage, t }) {
+  const { fmt } = t;
   const { THICKNESS, BEVEL, slope, yo, yi, cabinet, sidePoly, nr, part } = model;
 
-  addPage('Explosietekening kast', '≈ 1:3 (isometrisch)', (svg) => {
+  addPage(t('explodedCabinet.title'), t('scale.isometric3'), (svg) => {
     const I = fitIso(
       [
         [-200, 0, -200],
@@ -84,20 +84,16 @@ module.exports = function ({ cfg, model, addPage }) {
     svg.text(
       60,
       110,
-      'Montage: bodem plat op de vloer, zijwanden rechtop, dan tussenschot en bovenblad met afstandsblokken (' +
-        cabinet.compLow +
-        ' en ' +
-        cabinet.compUp +
-        ' mm).',
+      t('explodedCabinet.assembly', { lowerCompartment: cabinet.compLow, upperCompartment: cabinet.compUp }),
       { anchor: 'start', size: 14, halo: false },
     );
-    legend(svg, 960, 180, ['sideWall', 'top', 'base', 'divider', 'backPanel'], part);
+    legend(svg, 960, 180, ['sideWall', 'top', 'base', 'divider', 'backPanel'], part, t);
     [
-      'Verbindingen: schroeven 5×60 vanuit de buitenzijde van de zijwand',
-      'in de kopse kant van bodem, tussenschot en bovenblad (5, 3 en 2 per hoek, voorboren).',
-      'Achterkanten van bodem, tussenschot en bovenblad ' + fmt(BEVEL) + '° afgeschuind,',
-      'zodat de schuine achterwand er vlak tegenaan ligt.',
-      'Achterwand: schroeven 4×30, ca. elke 150 mm, op alle randen.',
+      t('explodedCabinet.joints1'),
+      t('explodedCabinet.joints2'),
+      t('explodedCabinet.bevel1', { bevel: fmt(BEVEL) }),
+      t('explodedCabinet.bevel2'),
+      t('explodedCabinet.backPanel'),
     ].forEach((l, i) => svg.text(960, 360 + i * 22, l, { anchor: 'start', size: 13, halo: false }));
   });
 };

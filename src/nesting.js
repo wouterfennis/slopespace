@@ -34,7 +34,7 @@ function pair(poly, i, j, kerf) {
 }
 
 // Pieces to place for one material. Grain 'length' (default) may not be rotated, 'free' may.
-function makeItems(parts, mat, kerf) {
+function makeItems(parts, mat, kerf, t) {
   const r = [];
   parts
     .filter((p) => p.mat === mat)
@@ -43,7 +43,7 @@ function makeItems(parts, mat, kerf) {
         const pr = pair(p.poly, p.pairEdge[0], p.pairEdge[1], kerf);
         r.push({
           n: p.n,
-          name: p.name + ' (2×, paar)',
+          name: t('nesting.pair', { name: p.name }),
           w: pr.w,
           h: pr.h,
           noRot: true,
@@ -60,7 +60,7 @@ function makeItems(parts, mat, kerf) {
 // Orders in which the pieces are placed; the best result wins (first one on a tie).
 const ORDERS = [
   ['area', (a, b) => b.w * b.h - a.w * a.h],
-  ['langste zijde', (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || b.w * b.h - a.w * a.h],
+  ['longest side', (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || b.w * b.h - a.w * a.h],
   ['height', (a, b) => b.h - a.h || b.w - a.w],
   ['width', (a, b) => b.w - a.w || b.h - a.h],
 ];
@@ -113,7 +113,7 @@ function packWith(its, { length, width, kerf }, sortBy) {
     for (const s of sheets) if (place(s, it)) return;
     const s = { free: [{ x: 0, y: 0, w: length + kerf, h: width + kerf, depth: 0 }], placed: [], cuts: [] };
     sheets.push(s);
-    if (!place(s, it)) throw new Error('past niet: ' + it.name);
+    if (!place(s, it)) throw new Error('Does not fit: ' + it.name);
   });
   return sheets;
 }

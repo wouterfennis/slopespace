@@ -1,11 +1,12 @@
 'use strict';
-const { fmt } = require('./util');
+const { createTranslator } = require('./i18n');
 
 // ================= svg helpers =================
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 class Svg {
   static n = 0;
-  constructor(w, h) {
+  constructor(w, h, fmt = createTranslator().fmt) {
+    this.fmt = fmt;
     this.w = w;
     this.h = h;
     this.e = [];
@@ -106,8 +107,8 @@ function chain(svg, pts, off, X, Y, horiz, fixed, o = {}) {
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i],
       b = pts[i + 1];
-    if (horiz) dim(svg, X(a), fixed, X(b), fixed, off, fmt(b - a), o);
-    else dim(svg, fixed, Y(a), fixed, Y(b), off, fmt(b - a), o);
+    if (horiz) dim(svg, X(a), fixed, X(b), fixed, off, svg.fmt(b - a), o);
+    else dim(svg, fixed, Y(a), fixed, Y(b), off, svg.fmt(b - a), o);
   }
 }
 
@@ -199,8 +200,8 @@ function explode(svg, I, items, calls = true) {
 }
 
 // ids: keys of the parts that appear in the legend
-const legend = (svg, x, y, ids, part) => {
-  svg.text(x, y, 'ONDERDELEN', { anchor: 'start', size: 15, weight: 'bold', halo: false });
+const legend = (svg, x, y, ids, part, t) => {
+  svg.text(x, y, t('legend.heading'), { anchor: 'start', size: 15, weight: 'bold', halo: false });
   ids.forEach((id, i) => {
     const p = part(id);
     callout(svg, [x + 10, y + 28 + i * 28], p.n);

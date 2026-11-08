@@ -8,14 +8,15 @@ const { weights } = require('./weight');
 const { makePartsList } = require('./parts-list');
 const { makeAssembly } = require('./assembly');
 const { makeHtml } = require('./html');
+const { CSV_FILES, BOOK_FILE } = require('./files');
 
 // Draws all sheets and writes the SVGs, CSVs and the drawing book to outDir.
-function writeOutput({ cfg, model, pages, nesting, outDir, verbose }) {
+function writeOutput({ cfg, model, pages, nesting, outDir, verbose, t }) {
   const total = pages.length;
   const pageSvgs = pages.map((pg, i) => {
-    const svg = new Svg(PW, PH);
+    const svg = new Svg(PW, PH, t.fmt);
     pg.draw(svg);
-    frame(svg, pg.title, pg.scale, i + 1, total, cfg.DATE);
+    frame(svg, pg.title, pg.scale, i + 1, total, cfg.DATE, t);
     const fn =
       String(i + 1).padStart(2, '0') +
       '-' +
@@ -28,28 +29,31 @@ function writeOutput({ cfg, model, pages, nesting, outDir, verbose }) {
     return { fn, svg: svg.toString(), title: pg.title };
   });
 
-  const partsList = makePartsList({ cfg, model, nesting });
+  const partsList = makePartsList({ cfg, model, nesting, t });
   const weight = weights(model);
-  const assembly = makeAssembly({ cfg, model, weight });
-  writeCsv(outDir, 'zaaglijst.csv', cutListRows(model.parts));
-  writeCsv(outDir, 'plaatindeling.csv', sheetLayoutRows(nesting.allSheets));
-  writeCsv(outDir, 'zaagsneden.csv', sawCutRows(nesting.allSheets));
-  writeCsv(outDir, 'stuklijst.csv', partsList);
-  fs.writeFileSync(
-    path.join(outDir, 'tekeningenboek.html'),
-    makeHtml({ cfg, model, partsList, assembly, nesting, pageSvgs }),
-  );
+  const assembly = makeAssembly({ cfg, model, weight, t });
+  writeCsv(outDir, CSV_FILES.cutList, cutListRows(model.parts, t));
+  writeCsv(outDir, CSV_FILES.sheetLayout, sheetLayoutRows(nesting.allSheets, t));
+  writeCsv(outDir, CSV_FILES.sawCuts, sawCutRows(nesting.allSheets, t));
+  writeCsv(outDir, CSV_FILES.partsList, partsList);
+  fs.writeFileSync(path.join(outDir, BOOK_FILE), makeHtml({ cfg, model, partsList, assembly, nesting, pageSvgs, t }));
 
   const n18 = nesting.sheets18.length,
     n9 = nesting.sheets9.length;
-  console.log(`Klaar: ${total} bladen, ${n18} platen 18 mm en ${n9} platen 9 mm.`);
-  console.log('Open ' + path.join(outDir, 'tekeningenboek.html'));
+  console.log(t('cli.done', { pages: total, sheets18: n18, sheets9: n9 }));
+  console.log(t('cli.open', { file: path.join(outDir, BOOK_FILE) }));
   if (verbose) {
     const { cabinet, ANG } = model;
-    console.log('gewicht lade onder/boven (kg)', weight.wLow.toFixed(1), weight.wUp.toFixed(1), 'hoek', ANG.toFixed(1));
+    console.log(
+      'weight lower/upper drawer (kg)',
+      weight.wLow.toFixed(1),
+      weight.wUp.toFixed(1),
+      'angle',
+      ANG.toFixed(1),
+    );
     console.log('low', JSON.stringify(cabinet.low), '\nup', JSON.stringify(cabinet.up));
     nesting.allSheets.forEach((s, i) =>
-      console.log('plaat', i + 1, s.mat, s.pct + '%', s.s.placed.map((q) => q.n).join(',')),
+      console.log('sheet', i + 1, s.mat, s.pct + '%', s.s.placed.map((q) => q.n).join(',')),
     );
     console.log(pageSvgs.map((p) => p.fn).join('\n'));
   }

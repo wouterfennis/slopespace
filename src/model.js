@@ -13,10 +13,10 @@ const {
   DENSITY,
   ASSUMED_CONTENTS_KG,
 } = require('./constants');
-const { fmt } = require('./util');
 
 // All derived dimensions and parts for the given input (see config.js: makeCfg).
-function buildModel(cfg) {
+function buildModel(cfg, t) {
+  const { fmt } = t;
   const { config, IN, FLAT_DEPTH, SLIDE_LENGTH_LOWER, SLIDE_LENGTH_UPPER, SLIDE_CLEARANCE, SHEET_LENGTH, SHEET_WIDTH } =
     cfg;
 
@@ -53,28 +53,33 @@ function buildModel(cfg) {
   // Longest slide (mm) for which the back of the drawer is still at least SLIDE_HEIGHT high.
   const maxSlideLength = (zs) => Math.floor((OZ1 - zs - SLIDE_HEIGHT) * slope - DRAWER_SIDE_CLEARANCE + yi(OZ1));
   function mkDrawer(D, z, comp, name) {
-    const configField = name === 'onder' ? 'slides.lengthLower' : 'slides.lengthUpper';
+    const configField = name === 'lower' ? 'slides.lengthLower' : 'slides.lengthUpper';
     const d = { D, z, comp, name };
+    const drawerName = name === 'lower' ? t('model.drawerLower') : t('model.drawerUpper');
     d.to = comp - DRAWER_HEIGHT_LOSS;
     d.Hf = d.to - THICKNESS_9;
     d.zs = z + THICKNESS_9;
     d.zt = d.zs + SLIDE_HEIGHT;
     if (d.Hf < SLIDE_HEIGHT)
       throw new Error(
-        `dimensions.json: het ${name}ste vak (${comp} mm) is te laag voor een lade met geleider ` +
-          `(ladevoorkant ${d.Hf} mm, minimaal ${SLIDE_HEIGHT} mm); vergroot de inbouwhoogte of pas layout.lowerCompartmentHeight aan`,
+        t('model.error.compartmentLow', { drawer: drawerName, comp, frontHeight: d.Hf, minHeight: SLIDE_HEIGHT }),
       );
     const hbRaw = zlim(D) - d.zs;
     d.hb = Math.floor(hbRaw / 5) * 5;
     if (d.hb < SLIDE_HEIGHT)
       throw new Error(
-        `dimensions.json: "${configField}" (${D} mm) is te lang voor de ${name}ste lade; ` +
-          `door de dakhelling is maximaal ${maxSlideLength(d.zs)} mm mogelijk (achterhoogte ${hbRaw.toFixed(1)} mm)`,
+        t('model.error.slideTooLong', {
+          configField,
+          length: D,
+          drawer: drawerName,
+          maxLength: maxSlideLength(d.zs),
+          backHeight: hbRaw.toFixed(1),
+        }),
       );
     d.u1 = D - (d.Hf - d.hb) * slope;
     if (d.u1 < 0)
       throw new Error(
-        `dimensions.json: de ${name}ste lade krijgt een ongeldige vorm (schuine zijde komt ${(-d.u1).toFixed(1)} mm voor de voorkant uit); verkort "${configField}" of vergroot het vak`,
+        t('model.error.invalidShape', { drawer: drawerName, overshoot: (-d.u1).toFixed(1), configField }),
       );
     d.batt =
       d.D > 500
@@ -82,24 +87,23 @@ function buildModel(cfg) {
         : [Math.round((THICKNESS + (D - 2 * THICKNESS) / 2) / 5) * 5];
     return d;
   }
-  cabinet.low = mkDrawer(SLIDE_LENGTH_LOWER, THICKNESS + DRAWER_CLEARANCE_BOTTOM, cabinet.compLow, 'onder');
-  cabinet.up = mkDrawer(SLIDE_LENGTH_UPPER, cabinet.shelf1 + DRAWER_CLEARANCE_BOTTOM, cabinet.compUp, 'boven');
+  cabinet.low = mkDrawer(SLIDE_LENGTH_LOWER, THICKNESS + DRAWER_CLEARANCE_BOTTOM, cabinet.compLow, 'lower');
+  cabinet.up = mkDrawer(SLIDE_LENGTH_UPPER, cabinet.shelf1 + DRAWER_CLEARANCE_BOTTOM, cabinet.compUp, 'upper');
   const fh = Math.round((cabinet.shelf0 + cabinet.shelf1) / 2 - GAP / 2 + 0.5);
   cabinet.fLow = { z0: 0, h: fh };
   cabinet.fUp = { z0: fh + GAP, h: cabinet.H - fh - GAP };
   if (cabinet.fLow.h + GAP + cabinet.fUp.h !== cabinet.H)
     throw new Error(
-      `interne controle: voorpanelen (${cabinet.fLow.h} + ${GAP} + ${cabinet.fUp.h}) vullen de kasthoogte ${cabinet.H} niet; controleer layout.lowerCompartmentHeight`,
+      `Internal check: front panels (${cabinet.fLow.h} + ${GAP} + ${cabinet.fUp.h}) do not fill the cabinet height ${cabinet.H}; check layout.lowerCompartmentHeight`,
     );
   if (Math.abs(cabinet.fLow.h + GAP / 2 - (cabinet.shelf0 + cabinet.shelf1) / 2) > 1)
     throw new Error(
-      `interne controle: de voeg tussen de voorpanelen (op ${cabinet.fLow.h + GAP / 2} mm) ligt niet op het midden van het tussenschot (${(cabinet.shelf0 + cabinet.shelf1) / 2} mm)`,
+      `Internal check: the gap between the front panels (at ${cabinet.fLow.h + GAP / 2} mm) is not at the middle of the divider (${(cabinet.shelf0 + cabinet.shelf1) / 2} mm)`,
     );
   const hx = [cabinet.W / 4, (cabinet.W * 3) / 4];
   const BFL = cabinet.boxW - 2 * THICKNESS,
     BFP = Math.min(185, (BFL - 200) / 7);
-  if (BFL <= 200 || BFP <= 0)
-    throw new Error('dimensions.json: installation.width is te klein voor de ladebak (binnenbreedte ' + BFL + ' mm)');
+  if (BFL <= 200 || BFP <= 0) throw new Error(t('model.error.narrow', { innerWidth: BFL }));
   const boxFrontU = Array.from({ length: 8 }, (_, i) => (BFL - 7 * BFP) / 2 + BFP * i);
   const rowsAt = (zm) => {
     const d = yi(zm);
@@ -132,176 +136,173 @@ function buildModel(cfg) {
     {
       id: 'sideWall',
       pairEdge: [1, 2], // two pieces from one rectangle: saw line = edge from point 1 to point 2
-      name: 'Zijwand kast',
+      name: t('part.sideWall.name'),
       qty: 2,
       L: Math.round(yi(0)),
       W: cabinet.H,
       t: 18,
-      mat: 'multiplex 18',
+      mat: t('material.plywood18'),
       poly: sidePoly,
-      note:
-        'Trapezium: ' +
-        Math.round(yi(0)) +
-        ' onder, ' +
-        Math.round(yi(cabinet.H)) +
-        ' boven, ' +
-        cabinet.H +
-        ' hoog; links/rechts gespiegeld',
+      note: t('part.sideWall.note', {
+        sideDepthLower: Math.round(yi(0)),
+        sideDepthUpper: Math.round(yi(cabinet.H)),
+        cabinetHeight: cabinet.H,
+      }),
     },
     {
       id: 'top',
-      name: 'Bovenblad kast',
+      name: t('part.top.name'),
       qty: 1,
       L: cabinet.inW,
       W: Math.round(yi(cabinet.H - THICKNESS)),
       t: 18,
-      mat: 'multiplex 18',
-      note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(cabinet.H)) + ' diep',
+      mat: t('material.plywood18'),
+      note: t('part.bevelNote', { bevel: fmt(BEVEL), depth: Math.round(yi(cabinet.H)) }),
     },
     {
       id: 'base',
-      name: 'Bodem kast',
+      name: t('part.base.name'),
       qty: 1,
       L: cabinet.inW,
       W: Math.round(yi(0)),
       t: 18,
-      mat: 'multiplex 18',
-      note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(18)) + ' diep',
+      mat: t('material.plywood18'),
+      note: t('part.bevelNote', { bevel: fmt(BEVEL), depth: Math.round(yi(18)) }),
     },
     {
       id: 'divider',
-      name: 'Tussenschot kast',
+      name: t('part.divider.name'),
       qty: 1,
       L: cabinet.inW,
       W: Math.round(yi(cabinet.shelf0)),
       t: 18,
-      mat: 'multiplex 18',
-      note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(cabinet.shelf1)) + ' diep',
+      mat: t('material.plywood18'),
+      note: t('part.bevelNote', { bevel: fmt(BEVEL), depth: Math.round(yi(cabinet.shelf1)) }),
     },
     {
       id: 'frontPanelLower',
-      name: 'Voorpaneel onderste lade',
+      name: t('part.frontPanelLower.name'),
       qty: 1,
       L: cabinet.W,
       W: cabinet.fLow.h,
       t: 18,
-      mat: 'multiplex 18',
-      note: 'Nerf horizontaal',
+      mat: t('material.plywood18'),
+      note: t('part.frontPanel.note'),
     },
     {
       id: 'frontPanelUpper',
-      name: 'Voorpaneel bovenste lade',
+      name: t('part.frontPanelUpper.name'),
       qty: 1,
       L: cabinet.W,
       W: cabinet.fUp.h,
       t: 18,
-      mat: 'multiplex 18',
-      note: 'Nerf horizontaal',
+      mat: t('material.plywood18'),
+      note: t('part.frontPanel.note'),
     },
     {
       id: 'backPanel',
-      name: 'Achterwand (helft, schuin)',
+      name: t('part.backPanel.name'),
       qty: 2,
       L: cabinet.W / 2,
       W: Math.ceil(backLen / 5) * 5,
       t: 9,
-      mat: 'multiplex 9',
-      note: 'Haaks gezaagd; onderkant na montage gelijk zagen met vloer',
+      mat: t('material.plywood9'),
+      note: t('part.backPanel.note'),
     },
     {
       id: 'drawerSideLower',
       // Deliberately not paired: nesting in pairs does not save a sheet here (3 sheets of 18 mm, last sheet 28% instead of 19%)
       // and needs an extra diagonal saw cut.
-      name: 'Ladezijde onder',
+      name: t('part.drawerSideLower.name'),
       qty: 2,
       L: cabinet.low.D,
       W: cabinet.low.Hf,
       t: 18,
-      mat: 'multiplex 18',
+      mat: t('material.plywood18'),
       poly: dsPoly(cabinet.low),
-      note: 'Vijfhoek, zie tekening',
+      note: t('part.drawerSide.note'),
     },
     {
       id: 'drawerFrontLower',
-      name: 'Lade voorpaneel onder',
+      name: t('part.drawerFrontLower.name'),
       qty: 1,
       L: cabinet.boxW - 2 * THICKNESS,
       W: cabinet.low.Hf,
       t: 18,
-      mat: 'multiplex 18',
+      mat: t('material.plywood18'),
       note: '',
     },
     {
       id: 'drawerBackLower',
-      name: 'Lade achterpaneel onder',
+      name: t('part.drawerBackLower.name'),
       qty: 1,
       L: cabinet.boxW - 2 * THICKNESS,
       W: cabinet.low.hb,
       t: 18,
-      mat: 'multiplex 18',
-      note: 'Laag achterpaneel',
+      mat: t('material.plywood18'),
+      note: t('part.drawerBack.note'),
     },
     {
       id: 'drawerSideUpper',
       pairEdge: [2, 3],
-      name: 'Ladezijde boven',
+      name: t('part.drawerSideUpper.name'),
       qty: 2,
       L: cabinet.up.D,
       W: cabinet.up.Hf,
       t: 18,
-      mat: 'multiplex 18',
+      mat: t('material.plywood18'),
       poly: dsPoly(cabinet.up),
-      note: 'Vijfhoek, zie tekening',
+      note: t('part.drawerSide.note'),
     },
     {
       id: 'drawerFrontUpper',
-      name: 'Lade voorpaneel boven',
+      name: t('part.drawerFrontUpper.name'),
       qty: 1,
       L: cabinet.boxW - 2 * THICKNESS,
       W: cabinet.up.Hf,
       t: 18,
-      mat: 'multiplex 18',
+      mat: t('material.plywood18'),
       note: '',
     },
     {
       id: 'drawerBackUpper',
-      name: 'Lade achterpaneel boven',
+      name: t('part.drawerBackUpper.name'),
       qty: 1,
       L: cabinet.boxW - 2 * THICKNESS,
       W: cabinet.up.hb,
       t: 18,
-      mat: 'multiplex 18',
-      note: 'Laag achterpaneel',
+      mat: t('material.plywood18'),
+      note: t('part.drawerBack.note'),
     },
     {
       id: 'drawerBottomLower',
-      name: 'Ladebodem onder',
+      name: t('part.drawerBottomLower.name'),
       qty: 1,
       L: cabinet.boxW,
       W: cabinet.low.D,
       t: 9,
-      mat: 'multiplex 9',
-      note: 'Onder de zijkanten geschroefd',
+      mat: t('material.plywood9'),
+      note: t('part.drawerBottom.note'),
     },
     {
       id: 'drawerBottomUpper',
-      name: 'Ladebodem boven',
+      name: t('part.drawerBottomUpper.name'),
       qty: 1,
       L: cabinet.boxW,
       W: cabinet.up.D,
       t: 9,
-      mat: 'multiplex 9',
-      note: 'Onder de zijkanten geschroefd',
+      mat: t('material.plywood9'),
+      note: t('part.drawerBottom.note'),
     },
     {
       id: 'batten',
-      name: 'Verstijvingslat ladebodem',
+      name: t('part.batten.name'),
       qty: cabinet.low.batt.length + cabinet.up.batt.length,
       L: cabinet.boxW - 2 * THICKNESS,
       W: 40,
       t: 18,
-      mat: 'multiplex 18',
-      note: cabinet.low.batt.length + ' in onderste lade, ' + cabinet.up.batt.length + ' in bovenste; op de kant',
+      mat: t('material.plywood18'),
+      note: t('part.batten.note', { lowerCount: cabinet.low.batt.length, upperCount: cabinet.up.batt.length }),
     },
   ];
   // Grain: by default it runs along the length of the sheet (the part may not be rotated).
@@ -320,7 +321,7 @@ function buildModel(cfg) {
   parts.forEach((p, i) => (p.n = i + 1)); // sequence number on drawings and lists
   const part = (id) => {
     const p = parts.find((q) => q.id === id);
-    if (!p) throw new Error('onbekend onderdeel: ' + id);
+    if (!p) throw new Error('Unknown part: ' + id);
     return p;
   };
   const nr = (id) => part(id).n;
@@ -331,7 +332,14 @@ function buildModel(cfg) {
     const [pk, pl] = [p.L, p.W].sort((a, b) => a - b);
     if (pk > shortSide || pl > longSide)
       throw new Error(
-        `dimensions.json: onderdeel ${p.n} (${p.name}, ${fmt(p.L)} × ${fmt(p.W)} mm) past niet op een plaat van ${SHEET_LENGTH} × ${SHEET_WIDTH} mm`,
+        t('model.error.partTooBig', {
+          number: p.n,
+          name: p.name,
+          length: fmt(p.L),
+          width: fmt(p.W),
+          sheetLength: SHEET_LENGTH,
+          sheetWidth: SHEET_WIDTH,
+        }),
       );
   });
 
