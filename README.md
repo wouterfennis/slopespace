@@ -1,163 +1,169 @@
 # Ladeblok knieschot
 
 [![CI](https://github.com/wouterfennis/ladeblok-knieschot/actions/workflows/ci.yml/badge.svg)](https://github.com/wouterfennis/ladeblok-knieschot/actions/workflows/ci.yml)
-[![Licentie: MIT](https://img.shields.io/badge/licentie-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Een generator voor werktekeningen van een ladeblok met twee laden onder een knieschot (schuine kapconstructie),
-gemaakt van multiplex en kogelgeleiders. Je geeft een paar maten op in `maten.json` en krijgt een compleet
-tekeningenboek om vanuit te zagen en te monteren. Alles wordt berekend uit je maten, dus ook voor een andere
-inbouwruimte kloppen de schuine maten, de zaaglijst en de plaatindeling.
+A generator for working drawings of a two-drawer unit under a sloped roof ("knieschot", a knee wall), made of
+plywood and ball-bearing drawer slides. You enter a few dimensions in `dimensions.json` and get a complete drawing
+book to cut and assemble from. Everything is calculated from your dimensions, so the sloped dimensions, the cut
+list and the sheet layout are also correct for a different installation space.
 
-Geen afhankelijkheden om te draaien: alleen [Node.js](https://nodejs.org) (versie 22 of nieuwer).
+No dependencies to run it: only [Node.js](https://nodejs.org) (version 22 or newer).
 
-## Wat je krijgt
+## What you get
 
-| Uitvoer | Inhoud |
+| Output | Contents |
 | --- | --- |
-| `tekeningenboek.html` | Het hele boek in één bestand, afdrukbaar op A3 liggend: zaag- en stuklijst, montagestappen, alle tekeningen |
-| `*.svg` (17 bladen) | Isometrisch overzicht, voor- en zijaanzicht, doorsneden, explosietekeningen, onderdelen met gaten en maatvoering, plaatindelingen |
-| `zaaglijst.csv` | Alle onderdelen met maten, aantal, materiaal en nerf |
-| `plaatindeling.csv` | Positie van elk onderdeel op elke plaat |
-| `zaagsneden.csv` | Zaagsneden per plaat in uitvoerbare volgorde |
-| `stuklijst.csv` | Platen, geleiders, schroeven en overig beslag |
+| `tekeningenboek.html` | The whole book in one file, printable on A3 landscape: cut and parts list, assembly steps, all drawings |
+| `*.svg` (17 sheets) | Isometric overview, front and side views, sections, exploded views, parts with holes and dimensions, sheet layouts |
+| `zaaglijst.csv` | All parts with dimensions, quantity, material and grain |
+| `plaatindeling.csv` | Position of every part on every sheet |
+| `zaagsneden.csv` | Saw cuts per sheet in executable order |
+| `stuklijst.csv` | Sheets, slides, screws and other hardware |
 
-Een kant-en-klaar voorbeeld met de standaardmaten staat in [voorbeeld/](voorbeeld/); open
-[voorbeeld/tekeningenboek.html](voorbeeld/tekeningenboek.html) in een browser.
+A ready-made example with the default dimensions is in [example/](example/); open
+[example/tekeningenboek.html](example/tekeningenboek.html) in a browser.
 
-## Voorbeeld
+> The generated output (drawings, book and CSV files) is currently in Dutch. An English version with a language
+> switch is planned, see [plans/07-english-and-bilingual.md](plans/07-english-and-bilingual.md).
 
-Uit de standaardmaten (inbouwruimte 1600 × 700 × 800 mm):
+## Example
 
-![Isometrisch overzicht van het ladeblok](voorbeeld/01-overzicht.svg)
+From the default dimensions (installation space 1600 × 700 × 800 mm):
 
-![Explosietekening van de kast](voorbeeld/04-explosietekening-kast.svg)
+![Isometric overview of the drawer unit](example/01-overzicht.svg)
 
-![Plaatindeling van de eerste plaat 18 mm](voorbeeld/13-plaatindeling-1-5-18-mm.svg)
+![Exploded view of the cabinet](example/04-explosietekening-kast.svg)
 
-De andere bladen (aanzichten, doorsneden, de zestien onderdelen met gaten en maatvoering, montagestappen) staan in [voorbeeld/](voorbeeld/).
+![Layout of the first 18 mm sheet](example/13-plaatindeling-1-5-18-mm.svg)
 
-## Snel starten
+The other sheets (views, sections, the sixteen parts with holes and dimensions, assembly steps) are in [example/](example/).
+
+## Quick start
 
 ```bash
 git clone https://github.com/wouterfennis/ladeblok-knieschot.git
 cd ladeblok-knieschot
-node genereer.js
+node generate.js
 ```
 
-Open daarna `uitvoer/tekeningenboek.html`. Op Windows kan ook dubbelklikken op `genereer.cmd`.
+Then open `out/tekeningenboek.html`. On Windows you can also double-click `generate.cmd`.
 
-Eigen maten of een andere uitvoermap: `node genereer.js mijn-maten.json mijn-uitvoer`.
-Met `--verbose` toont het script ook de berekende ladematen en de benutting per plaat.
+Your own dimensions or another output directory: `node generate.js my-dimensions.json my-output`.
+With `--verbose` the script also shows the calculated drawer dimensions and the utilisation per sheet.
 
-Bij onbruikbare maten stopt het script met een duidelijke melding, bijvoorbeeld:
+With unusable dimensions the script stops with a clear message, for example:
 
 ```text
-Fout: maten.json: "geleiders.lengteBoven" (360 mm) is te lang voor de bovenste lade; door de dakhelling is maximaal 350 mm mogelijk
+Fout: dimensions.json: "slides.lengthUpper" (360 mm) is te lang voor de bovenste lade; door de dakhelling is maximaal 350 mm mogelijk
 ```
 
-## Als website (Docker)
+## As a website (Docker)
 
-Een kleine webserver ([site/server.js](site/server.js)) zet de generator achter een formulier: maten invullen,
-tekeningenboek openen, losse SVG's en CSV's downloaden. Resultaten worden een uur bewaard.
+A small web server ([site/server.js](site/server.js)) puts the generator behind a form: enter dimensions, open the
+drawing book, download the individual SVGs and CSVs. Results are kept for one hour.
 
 ```bash
-docker compose up --build        # daarna http://localhost:3000
-# of zonder compose:
+docker compose up --build        # then http://localhost:3000
+# or without compose:
 docker build -t ladeblok . && docker run -p 3000:3000 ladeblok
-# Podman (--format docker behoudt de gezondheidscontrole):
+# Podman (--format docker keeps the health check):
 podman build --format docker -t ladeblok . && podman run -p 3000:3000 ladeblok
-# of zonder container:
+# or without a container:
 npm run site
 ```
 
-De poort stel je in met de omgevingsvariabele `PORT`. Er is een gezondheidscontrole op `/gezond`. Zet de site
-achter een reverse proxy (bijvoorbeeld Caddy of nginx) voor HTTPS als je hem publiek bereikbaar maakt.
+Set the port with the `PORT` environment variable. There is a health check at `/health`. Put the site behind a
+reverse proxy (for example Caddy or nginx) for HTTPS if you make it publicly reachable.
 
-## maten.json
+## dimensions.json
 
-Alle maten in mm.
+All dimensions in mm.
 
-| Veld | Betekenis |
+| Field | Meaning |
 | --- | --- |
-| `inbouwruimte.breedte / hoogte / diepte` | Maten van de ruimte. Diepte is gemeten op de vloer, vanaf de voorkant. |
-| `plafond.vlakDiepte` | Hoe ver het plafond vanaf de voorkant recht (horizontaal) naar achteren loopt, daarna schuin naar de vloer. |
-| `indeling.hoogteOnderVak` | Hoogte van het onderste laadvak (binnenmaat). Het bovenste vak is de rest. |
-| `geleiders.lengteOnder / lengteBoven` | Lengte van de kogelgeleiders per lade. De bovenste kan door de helling niet langer dan het script toestaat (foutmelding). |
-| `geleiders.speling` | Ruimte per zijde tussen ladebak en kast (standaard 13 mm, geschikt voor 45 mm kogelgeleiders). |
-| `plaat.lengte / breedte / zaagbreedte` | Plaatformaat en zaagbreedte voor de plaatindeling. |
-| `project.datum` | Optioneel, `JJJJ-MM-DD`. Datum in het bladkader; zonder dit veld de datum van vandaag. |
+| `installation.width / height / depth` | Dimensions of the space. Depth is measured on the floor, from the front. |
+| `ceiling.flatDepth` | How far the ceiling runs straight (horizontally) backwards from the front, before sloping down to the floor. |
+| `layout.lowerCompartmentHeight` | Height of the lower drawer compartment (inner dimension). The upper compartment is the rest. |
+| `slides.lengthLower / lengthUpper` | Length of the ball-bearing slides per drawer. Because of the slope the upper one cannot be longer than the script allows (error message). |
+| `slides.clearance` | Space per side between drawer box and cabinet (default 13 mm, suitable for 45 mm ball-bearing slides). |
+| `sheet.length / width / kerf` | Sheet size and saw kerf for the sheet layout. |
+| `project.date` | Optional, `YYYY-MM-DD`. Date in the sheet frame; without this field today's date. |
 
-## Het ontwerp en de beperkingen
+Files that still use the old Dutch key names (`inbouwruimte`, `plafond`, `indeling`, `geleiders`, `plaat`) keep
+working; the script prints a warning and uses them as the English keys.
 
-> **Let op:** de tekeningen zijn niet fysiek getest. Bouw eerst één ladebak als proef, meet de inbouwruimte
-> (profiel, wand en plint) na vóór je zaagt, en controleer het draagvermogen van de geleiders. Gebruik op eigen
-> risico; zie de [licentie](LICENSE).
+## The design and its limitations
 
-Vaste aannames in de code (zie [src/constanten.js](src/constanten.js)):
+> **Note:** the drawings have not been physically tested. Build one drawer box as a trial first, re-measure the
+> installation space (profile, wall and skirting) before you cut, and check the load capacity of the slides. Use at
+> your own risk; see the [license](LICENSE).
 
-- 2 mm speling aan elke zijkant en 2 mm in de hoogte; voorpanelen liggen 18 mm voor de kast.
-- Kast van 18 mm multiplex; achterwand en ladebodems van 9 mm; schroefverbindingen, geen frees.
-- Achterwand schuin, 3 mm onder het plafond, in twee helften.
-- Laden in wigvorm: de zijkanten volgen de dakhelling met 10 mm speling; kogelgeleiders van 45 mm hoog.
-- Voorpanelen opliggend met 3 mm voeg, voeg op het midden van het tussenschot; twee greepstangen per lade, 160 mm hartafstand.
-- Gewichten gerekend met multiplex van 680 kg/m³ en 10 tot 20 kg kleding per lade.
+Fixed assumptions in the code (see [src/constants.js](src/constants.js)):
 
-Afgeleid uit je maten (dus niet vast): de afschuinhoek van bodem, schot en bovenblad, de dikte van de schuine
-achterwand en de maximale geleiderlengte.
+- 2 mm clearance on each side and 2 mm in height; drawer fronts sit 18 mm in front of the cabinet.
+- Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints, no router work.
+- Sloped back panel, 3 mm below the ceiling, in two halves.
+- Wedge-shaped drawers: the sides follow the roof slope with 10 mm clearance; ball-bearing slides 45 mm high.
+- Overlay drawer fronts with a 3 mm gap, the gap at the middle of the divider; two handle bars per drawer, 160 mm centre to centre.
+- Weights calculated with plywood of 680 kg/m³ and 10 to 20 kg of clothes per drawer.
 
-Bekende beperkingen:
+Derived from your dimensions (so not fixed): the bevel angle of base, divider and top, the thickness of the sloped
+back panel and the maximum slide length.
 
-- Eén brede kast over de volle breedte, geen middenschot. Brede laden zijn zwaar: kies geleiders van minimaal 60 kg per paar.
-- Geleiders van 650 mm zijn niet overal leverbaar.
-- Alleen deze constructie (twee laden boven elkaar, schuin plafond aan de achterkant).
+Known limitations:
 
-Achtergrond, beslissingen en open punten staan in [notities.md](notities.md).
+- One wide cabinet over the full width, no middle divider. Wide drawers are heavy: choose slides of at least 60 kg per pair.
+- Slides of 650 mm are not available everywhere.
+- Only this construction (two drawers on top of each other, sloped ceiling at the back).
 
-## Plaatindeling en nerf
+Background, decisions and open points are in [notes.md](notes.md).
 
-- De indeling is guillotine: elke snede loopt door tot de rand van het deelstuk, dus alles is met een tafelzaag te zagen. `zaagsneden.csv` geeft per plaat de sneden in uitvoerbare volgorde (grote sneden eerst).
-- Nerf loopt langs de lengte van de plaat. Onderdelen mogen alleen gedraaid worden als ze vrije nerf hebben (`nerf` in `src/model.js`: achterwand, ladebodems, latten en de voor- en achterpanelen binnen in de lade). De kolom Nerf in de zaaglijst laat dat zien.
-- De indeling probeert vier plaatsingsvolgordes en kiest die met de minste platen.
+## Sheet layout and grain
 
-## Ontwikkelen
+- The layout is guillotine: every cut runs through to the edge of the piece, so everything can be cut on a table saw. `zaagsneden.csv` gives the cuts per sheet in executable order (large cuts first).
+- Grain runs along the length of the sheet. Parts may only be rotated if they have free grain (`grain` in `src/model.js`: back panel, drawer bottoms, battens and the inner fronts and backs of the drawers). The Nerf column in the cut list shows this.
+- The layout tries four placement orders and picks the one with the fewest sheets.
+
+## Development
 
 ```bash
 npm install
-npm run check        # opmaak, lint en tests
-npm test             # alleen de tests
+npm run check        # formatting, lint and tests
+npm test             # tests only
 npm run format       # Prettier
-npm run voorbeeld    # voorbeeld/ opnieuw maken
-npm run test:update  # snapshots bijwerken na een bewuste wijziging
+npm run example      # regenerate example/
+npm run test:update  # update snapshots after a deliberate change
 ```
 
-`genereer.js` is het startpunt (argumenten lezen, alles aan elkaar knopen, fouten tonen); de rest staat in `src/`.
-Geen enkele module schrijft iets of leest argumenten bij het inladen: alles is een functie van de invoermaten.
+`generate.js` is the entry point (read arguments, wire everything together, show errors); the rest is in `src/`.
+No module writes anything or reads arguments when loaded: everything is a function of the input dimensions.
 
-| Bestand | Inhoud |
+| File | Contents |
 | --- | --- |
-| `src/config.js` | `laadConfig` (inlezen en controleren van `maten.json`) en `maakCfg` (afgeleide invoer) |
-| `src/constanten.js` | Vaste ontwerpkeuzes: plaatdikte, spelingen, geleiderhoogte, schroefsteek, dichtheid, ... |
-| `src/model.js` | `maakModel(cfg)`: geometrie van kast en laden en de lijst van onderdelen |
-| `src/util.js` | `fmt` en `area` |
-| `src/svg.js` | SVG-tekenhulp: maatlijnen, isometrie, explosies, legenda |
-| `src/pagina.js` | Paginakader en bladenregister (`maakRegister`) |
-| `src/bladen/` | Eén bestand per soort blad; elk exporteert `function ({ cfg, model, addPage })` |
-| `src/nesting.js` | Plaatindeling zonder tekenwerk: stukken, paren, plaatsen, zaagsneden |
-| `src/plaatindeling.js` | De bladen met de plaatindeling |
-| `src/uitvoer/` | `csv.js`, `gewicht.js`, `stuklijst.js`, `montage.js` (stappen en aandachtspunten), `html.js`, `index.js` |
-| `test/` | Eenheids-, rook-, gevoeligheids- en snapshottests (`node:test`) |
+| `src/config.js` | `loadConfig` (read and validate `dimensions.json`) and `makeCfg` (derived input) |
+| `src/constants.js` | Fixed design choices: sheet thickness, clearances, slide height, screw pitch, density, ... |
+| `src/model.js` | `buildModel(cfg)`: geometry of cabinet and drawers and the list of parts |
+| `src/util.js` | `fmt` and `area` |
+| `src/svg.js` | SVG drawing helpers: dimension lines, isometry, exploded views, legends |
+| `src/page.js` | Page frame and the sheet register (`makeRegister`) |
+| `src/pages/` | One file per kind of sheet; each exports `function ({ cfg, model, addPage })` |
+| `src/nesting.js` | Sheet layout without drawing: pieces, pairs, placement, saw cuts |
+| `src/sheet-layout.js` | The sheets with the sheet layouts |
+| `src/output/` | `csv.js`, `weight.js`, `parts-list.js`, `assembly.js` (steps and points of attention), `html.js`, `index.js` |
+| `test/` | Unit, smoke, sensitivity and snapshot tests (`node:test`) |
 
-Onderdelen worden aangeroepen met een sleutel (`onderdeel('zijwand')`); het nummer op de tekeningen volgt de volgorde in `src/model.js` (`nr('zijwand')`).
-De volgorde van de bladen is het rijtje `bladen` in `genereer.js`, daarna de plaatindeling.
+Parts are looked up by key (`part('sideWall')`); the number on the drawings follows the order in `src/model.js` (`nr('sideWall')`).
+The order of the sheets is the `pageModules` list in `generate.js`, followed by the sheet layouts.
 
-## Bijdragen
+## Contributing
 
-Issues en pull requests zijn welkom. Lees eerst [CONTRIBUTING.md](CONTRIBUTING.md). De plannen waarmee de
-code is opgeschoond staan in [plans/](plans/) (afgerond).
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The plans used to clean up the
+code are in [plans/](plans/).
 
-Ideeën voor uitbreidingen: middenschot met vier laden, andere greepvormen of grepenloos, DXF-export voor CNC of
-een zaagservice.
+Ideas for extensions: a middle divider with four drawers, other handle shapes or handle-less, DXF export for CNC or
+a cutting service.
 
-## Licentie
+## License
 
 [MIT](LICENSE)

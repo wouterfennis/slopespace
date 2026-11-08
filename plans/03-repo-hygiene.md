@@ -1,37 +1,37 @@
-# Plan 03 - Repo-hygiëne
+# Plan 03 - Repo hygiene
 
-## Doel
-Rustige git-geschiedenis, leesbare broncode, en een duidelijke console-uitvoer.
+## Goal
+A calm git history, readable source code, and clear console output.
 
-## Taken
+## Tasks
 
-### 3.1 Datum in bladkader (`src/pagina.js:21`)
-- Probleem: `new Date()` zorgt voor wijzigingen in alle SVG's elke dag.
-- Keuze (vraag gebruiker): (a) datum behouden en `uitvoer/` niet meer tracken, of (b) datum vervangen door optioneel veld `project.datum` in `maten.json`.
-- Aanbevolen: (a) + optie (b) als override.
+### 3.1 Date in the sheet frame (`src/pagina.js:21`)
+- Problem: `new Date()` changes all SVGs every day.
+- Choice (ask the user): (a) keep the date and stop tracking `uitvoer/`, or (b) replace the date by an optional field `project.datum` in `maten.json`.
+- Recommended: (a) + option (b) as override.
 
-### 3.2 `uitvoer/` uit git
-- `.gitignore`: `uitvoer/` toevoegen.
-- `git rm -r --cached uitvoer` (22 bestanden). Besluit eerst of een voorbeeld-uitvoer in de repo moet blijven (dan `voorbeeld/` met vaste datum).
-- README bijwerken: uitvoer wordt gegenereerd, niet meegeleverd.
+### 3.2 `uitvoer/` out of git
+- `.gitignore`: add `uitvoer/`.
+- `git rm -r --cached uitvoer` (22 files). First decide whether an example output should stay in the repo (then `voorbeeld/` with a fixed date).
+- Update the README: output is generated, not shipped.
 
-### 3.3 BOM-tekens in broncode
-- `src/config.js:6` (regex) en `src/uitvoer.js` (`csv()`): onzichtbaar teken vervangen door `﻿`.
-- Controle: `grep -nP "\xEF\xBB\xBF" -r src` geeft niets.
+### 3.3 BOM characters in source code
+- `src/config.js:6` (regex) and `src/uitvoer.js` (`csv()`): replace the invisible character by `﻿`.
+- Check: `grep -nP "\xEF\xBB\xBF" -r src` returns nothing.
 
-### 3.4 Debug-uitvoer (`src/uitvoer.js`, onderaan)
-- Vervang de `console.log`-dump door een korte samenvatting: aantal bladen, platen, uitvoermap, pad naar `tekeningenboek.html`.
-- Optioneel `--verbose` voor de oude dump.
+### 3.4 Debug output (`src/uitvoer.js`, at the bottom)
+- Replace the `console.log` dump by a short summary: number of sheets, plates, output directory, path to `tekeningenboek.html`.
+- Optional `--verbose` for the old dump.
 
 ### 3.5 `package.json`
-- Toevoegen: `name`, `private: true`, `engines.node >= 18`, scripts `genereer`, `format`, `lint`, `test`; devDependencies `prettier` (en later `eslint`, zie plan 04).
-- `.gitignore` bevat al `node_modules/`; commit `package-lock.json`.
-- README: gebruik via `npm run genereer` naast `genereer.cmd`.
+- Add: `name`, `private: true`, `engines.node >= 18`, scripts `genereer`, `format`, `lint`, `test`; devDependencies `prettier` (and later `eslint`, see plan 04).
+- `.gitignore` already contains `node_modules/`; commit `package-lock.json`.
+- README: usage via `npm run genereer` next to `genereer.cmd`.
 
 ### 3.6 `genereer.cmd`
-- Foutmelding noemt alleen `maten.json` en Node; eventueel de eigenlijke foutmelding van Node niet onderdrukken (wordt nu al getoond). Geen wijziging nodig tenzij 1.4 `process.exit(1)` gebruikt - dan testen dat de `errorlevel`-tak werkt.
+- The error message only mentions `maten.json` and Node; possibly do not suppress Node's own error message (it is already shown). No change needed unless 1.4 uses `process.exit(1)` - then test that the `errorlevel` branch works.
 
-## Acceptatie
-- Twee runs op verschillende dagen geven geen git-diff in tracked bestanden.
-- `git status` schoon na `genereer.cmd`.
-- Console toont maximaal enkele regels.
+## Acceptance
+- Two runs on different days give no git diff in tracked files.
+- `git status` clean after `genereer.cmd`.
+- Console shows at most a few lines.

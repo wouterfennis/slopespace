@@ -6,12 +6,12 @@ const fs = require('fs');
 const path = require('path');
 const { dimensions, generate } = require('./helpers');
 
-const reeks = (from, to, step) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+const range = (from, to, step) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
 const variants = [
-  ...reeks(250, 360, 5).map((v) => ['slides.lengthUpper', v]),
-  ...reeks(200, 340, 20).map((v) => ['layout.lowerCompartmentHeight', v]),
-  ...reeks(30, 300, 30).map((v) => ['ceiling.flatDepth', v]),
-  ...reeks(1500, 1700, 50).map((v) => ['installation.width', v]),
+  ...range(250, 360, 5).map((v) => ['slides.lengthUpper', v]),
+  ...range(200, 340, 20).map((v) => ['layout.lowerCompartmentHeight', v]),
+  ...range(30, 300, 30).map((v) => ['ceiling.flatDepth', v]),
+  ...range(1500, 1700, 50).map((v) => ['installation.width', v]),
 ];
 
 for (const [keyPath, value] of variants) {

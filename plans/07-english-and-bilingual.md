@@ -53,7 +53,7 @@ English strings are usually shorter than Dutch, but not everywhere. Labels sit a
 ### 7.1 Rename identifiers, files, comments and docs to English (first)
 - Tag first: `git tag before-english`. User-visible text stays Dutch in this step.
 - Mechanical, one commit per area, `npm run check` green after each:
-  - files: `genereer.js/.cmd` -> `generate.js/.cmd`, `maten.json` -> `dimensions.json`, `src/constanten.js` -> `constants.js`, `plaatindeling.js` -> `sheet-layout.js`, `bladen/` -> `sheets/`, `uitvoer/` -> `output/`, `pagina.js` -> `page.js`, `notities.md` -> `notes.md`, `voorbeeld/` -> `example/`, git-ignored output dir `uitvoer` -> `out`.
+  - files: `genereer.js/.cmd` -> `generate.js/.cmd`, `maten.json` -> `dimensions.json`, `src/constanten.js` -> `constants.js`, `plaatindeling.js` -> `sheet-layout.js`, `bladen/` -> `pages/` ("sheet" is already the plywood sheet), `uitvoer/` -> `output/`, `pagina.js` -> `page.js`, `notities.md` -> `notes.md`, `voorbeeld/` -> `example/`, git-ignored output dir `uitvoer` -> `out`.
   - identifiers: `maakModel` -> `buildModel`, `kast` -> `cabinet`, `zaaglijstRijen` -> `cutListRows`, etc. (full mapping table in the PR description).
   - all code comments, test names, npm scripts (`genereer` -> `generate`, `voorbeeld` -> `example`).
   - config keys in English, old Dutch keys accepted with a one-time deprecation warning (decision 1).

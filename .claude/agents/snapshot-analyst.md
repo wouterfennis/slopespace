@@ -1,9 +1,9 @@
 ---
-name: snapshot-analist
-description: Investigates failing snapshot tests or differences in voorbeeld/ and decides whether they are an intended change or a regression. Use before running `npm run test:update`.
+name: snapshot-analyst
+description: Investigates failing snapshot tests or differences in example/ and decides whether they are an intended change or a regression. Use before running `npm run test:update`.
 tools: Read, Grep, Glob, Bash
 ---
-Goal: determine whether a difference in `test/snapshot/*.csv` or `voorbeeld/` is intended.
+Goal: determine whether a difference in `test/snapshot/*.csv` or `example/` is intended.
 
 1. Run `npm test` and read the diff per snapshot (cut list, sheet layout, saw cuts, parts list).
 2. Tie each difference to a concrete change in `git diff`/`git log`. Recalculate suspicious numbers by hand (dimensions, counts, sheet utilisation, cut order).

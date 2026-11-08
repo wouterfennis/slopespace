@@ -6,10 +6,10 @@
       "Bash(npm run format)",
       "Bash(npm run format:check)",
       "Bash(npm test)",
-      "Bash(npm run voorbeeld)",
+      "Bash(npm run example)",
       "Bash(npm outdated)",
       "Bash(npm audit)",
-      "Bash(node genereer.js:*)",
+      "Bash(node generate.js:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)"

@@ -61,8 +61,8 @@ function makeItems(parts, mat, kerf) {
 const ORDERS = [
   ['area', (a, b) => b.w * b.h - a.w * a.h],
   ['langste zijde', (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || b.w * b.h - a.w * a.h],
-  ['hoogte', (a, b) => b.h - a.h || b.w - a.w],
-  ['breedte', (a, b) => b.w - a.w || b.h - a.h],
+  ['height', (a, b) => b.h - a.h || b.w - a.w],
+  ['width', (a, b) => b.w - a.w || b.h - a.h],
 ];
 
 function packWith(its, { length, width, kerf }, sortBy) {
@@ -89,7 +89,7 @@ function packWith(its, { length, width, kerf }, sortBy) {
     const rw = f.w - best.w,
       rh = f.h - best.h;
     const endX = Math.min(f.x + f.w, length),
-      eindY = Math.min(f.y + f.h, width);
+      endY = Math.min(f.y + f.h, width);
     const cut = (dir, pos, from, to, depth) => s.cuts.push({ dir, pos, from, to, depth: depth });
     let r, b;
     if (rw < rh) {
@@ -101,7 +101,7 @@ function packWith(its, { length, width, kerf }, sortBy) {
     } else {
       r = { x: f.x + best.w, y: f.y, w: rw, h: f.h, depth: d + 1 };
       b = { x: f.x, y: f.y + best.h, w: best.w, h: rh, depth: d + 1 };
-      if (rw > 0) cut('x', f.x + pw, f.y, eindY, d);
+      if (rw > 0) cut('x', f.x + pw, f.y, endY, d);
       if (rh > 0) cut('y', f.y + ph, f.x, f.x + pw, d + 1);
     }
     [r, b].forEach((q) => {

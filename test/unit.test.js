@@ -163,8 +163,8 @@ test('sawCuts: every cut stays on the sheet and crosses no piece', () => {
         // the blade covers [pos, pos+kerf] perpendicular to the cut, [from, to] along the cut
         const [q0, q1, r0, r1] =
           c.dir === 'x' ? [q.x, q.x + q.pw, q.y, q.y + q.ph] : [q.y, q.y + q.ph, q.x, q.x + q.pw];
-        const kruist = q0 < c.pos + kerf && c.pos < q1 && r0 < c.to && c.from < r1;
-        assert.ok(!kruist, `plaat ${si + 1}: snede ${i + 1} snijdt onderdeel ${q.n}`);
+        const crosses = q0 < c.pos + kerf && c.pos < q1 && r0 < c.to && c.from < r1;
+        assert.ok(!crosses, `sheet ${si + 1}: cut ${i + 1} cuts part ${q.n}`);
       });
     });
     for (let i = 1; i < sawCutList.length; i++) assert.ok(sawCutList[i].depth >= sawCutList[i - 1].depth, 'order');

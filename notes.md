@@ -1,36 +1,36 @@
-# Notities ladeblok onder knieschot
+# Notes: drawer unit under a knee wall
 
-Opgesteld 2026-11-07 tijdens het ontwerpgesprek.
+Written on 2026-11-07 during the design conversation.
 
-## Opdracht
-Ladeblok voor onder een knieschot (slaapkamer, kleding). 2 laden boven elkaar, onderste mag groter.
-Multiplex 18 mm (bodem 9 mm), schroefverbindingen, opliggende voorpanelen, kogelgeleiders, greepstangen.
-Doel: tekeningen om vanuit te zagen en te monteren.
+## Assignment
+A drawer unit for under a knee wall (bedroom, clothes). 2 drawers on top of each other, the lower one may be larger.
+Plywood 18 mm (base 9 mm), screwed joints, overlay drawer fronts, ball-bearing slides, handle bars.
+Goal: drawings to cut and assemble from.
 
-## Ruimte
-- Inbouwruimte: breedte 1600, hoogte 700, diepte 800 mm.
-- Achterkant is schuin (dakhelling): vanaf de voorkant 70 mm recht naar achteren, daarna schuin tot de vloer op 800 mm.
-  Helling = atan(700 / 730) = 43,8 graden. Diepte op hoogte z (vanaf vloer): 70 + (700 - z) * 1,0429 (gemeten vanaf voorkant plafond).
+## Space
+- Installation space: width 1600, height 700, depth 800 mm.
+- The back is sloped (roof slope): from the front 70 mm straight backwards, then sloping down to the floor at 800 mm.
+  Slope = atan(700 / 730) = 43.8 degrees. Depth at height z (from the floor): 70 + (700 - z) * 1.0429 (measured from the front of the ceiling).
 
-## Beslissingen
-- Eerste ontwerp (rechte achterkant) vervangen toen bleek dat de achterkant schuin is.
-- Eén brede kast over de volle breedte (1596 mm), geen middenschot. Ladebak 1534 mm breed.
-- Onderste lade: geleider 650 mm, vak 288 mm; bovenste lade: geleider 350 mm, vak 356 mm (wiglade, achterkant 45 mm hoog).
-- Zijwanden trapezia (765 onder, 37 boven); bodem/tussenschot/bovenblad met 46 graden afgeschuinde achterkant.
-- Achterwand: 2 schuine helften 798 x 1010 mm.
+## Decisions
+- First design (straight back) replaced when it turned out the back is sloped.
+- One wide cabinet over the full width (1596 mm), no middle divider. Drawer box 1534 mm wide.
+- Lower drawer: slide 650 mm, compartment 288 mm; upper drawer: slide 350 mm, compartment 356 mm (wedge drawer, back 45 mm high).
+- Side walls trapezoids (765 bottom, 37 top); base/divider/top with a 46 degree bevelled back edge.
+- Back panel: 2 sloped halves 798 x 1010 mm.
 
-## Open punten / risico's
-- Geleiders van 650 mm zijn niet overal leverbaar (vaak max 600). Bovenste geleider kan maximaal 350 mm.
-- Brede laden (1534 mm) zijn zwaar: lege onderste lade ca. 23 kg. Geleiders >= 60 kg per paar kiezen.
-  Alternatief: middenschot (2 vakken, 4 laden) = lichter en stijver. Niet in de generator ingebouwd.
-- Profiel, wand en plint moeten bij de bouwplaats nagemeten worden voor het zagen.
-- Het bovenblad is maar 56 mm diep; de kast wordt stijf door de achterwand en bevestiging aan de wand.
-- Tekeningen zijn niet fysiek getest. Bouw eerst één ladebak als proef.
+## Open points / risks
+- Slides of 650 mm are not available everywhere (often max 600). The upper slide can be 350 mm at most.
+- Wide drawers (1534 mm) are heavy: an empty lower drawer is about 23 kg. Choose slides of >= 60 kg per pair.
+  Alternative: a middle divider (2 compartments, 4 drawers) = lighter and stiffer. Not built into the generator.
+- Profile, wall and skirting must be measured on site before cutting.
+- The top is only 56 mm deep; the cabinet gets its stiffness from the back panel and the fixing to the wall.
+- Drawings have not been physically tested. Build one drawer box as a trial first.
 
-## Mogelijke uitbreidingen
-- Middenschot en vier laden.
-- Greepvormen of grepenloos.
-- Exporteer DXF voor CNC/zaagservice.
+## Possible extensions
+- Middle divider and four drawers.
+- Handle shapes or handle-less.
+- Export DXF for CNC/cutting service.
 
-## Status code (2026-11-07)
-De generator is opgeschoond volgens de plannen in `plans/` (bugs en validatie, afgeleide teksten, repo-hygiëne, tests, refactor, plaatindeling). Zie `README.md` voor de huidige opzet. Open punten hierboven (leverbaarheid van geleiders, nameten, proefbouw, middenschot) zijn nog niet opgelost.
+## Code status (2026-11-07)
+The generator was cleaned up following the plans in `plans/` (bugs and validation, derived texts, repo hygiene, tests, refactor, sheet layout). See `README.md` for the current setup. The open points above (availability of slides, measuring, trial build, middle divider) are not resolved yet.

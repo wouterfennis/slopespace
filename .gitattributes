@@ -1,5 +1,5 @@
-# Regeleinden: broncode en tekst met LF, Windows-scripts met CRLF.
+# Line endings: source and text with LF, Windows scripts with CRLF.
 * text=auto eol=lf
 *.cmd text eol=crlf
-# CSV-uitvoer heeft bewust CRLF en een BOM (Excel); niet omzetten, anders falen de snapshottests op andere systemen.
+# CSV output deliberately has CRLF and a BOM (Excel); do not convert, or the snapshot tests fail on other systems.
 *.csv -text
