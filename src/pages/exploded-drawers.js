@@ -33,7 +33,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
       {
         n: nr(nums.bottom),
         x: [THICKNESS - GROOVE_DEPTH, bw - THICKNESS + GROOVE_DEPTH],
-        poly: rectYZ(THICKNESS - GROOVE_DEPTH, GROOVE_OFFSET, bd, BOTTOM_RISE),
+        poly: rectYZ(THICKNESS - GROOVE_DEPTH, GROOVE_OFFSET, bd - THICKNESS + GROOVE_DEPTH, BOTTOM_RISE),
         off: [0, 0, -260],
         col: COL.ply2,
       },
@@ -56,7 +56,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
       {
         n: nr(nums.back),
         x: [THICKNESS, bw - THICKNESS],
-        poly: rectYZ(bd - THICKNESS, BOTTOM_RISE, bd, d.hb),
+        poly: rectYZ(bd - THICKNESS, 0, bd, d.hb),
         off: [0, 170, 0],
         col: COL.ply,
       },
@@ -82,10 +82,9 @@ module.exports = function ({ cfg, model, addPage, t }) {
       t('explodedDrawers.corners2'),
       t('explodedDrawers.groove', { width: THICKNESS_9, depth: GROOVE_DEPTH, offset: GROOVE_OFFSET }),
       t('explodedDrawers.bottom'),
-      t('explodedDrawers.bottomScrews'),
       ...(hasBattens ? [t('explodedDrawers.battens')] : []),
       t('explodedDrawers.front'),
-      t('explodedDrawers.back', { backHeight: d.hbBack }),
+      t('explodedDrawers.back', { backHeight: d.hb }),
     ].forEach((l, i) => svg.text(960, 390 + i * 22, l, { anchor: 'start', size: 13, halo: false }));
   }
   addPage(t('explodedDrawers.titleLower'), t('scale.isometric3'), (svg) =>

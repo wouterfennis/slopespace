@@ -64,16 +64,16 @@ module.exports = function ({ cfg, model, addPage, t }) {
     );
     [cabinet.low, cabinet.up].forEach((d) => {
       const zs = d.zs;
-      // bottom: in the groove of the front panel (and the sides), back panel rests on it
+      // bottom: in the grooves of the front panel, the back panel (and the sides)
       svg.rect(
         Y(THICKNESS - GROOVE_DEPTH),
         Z(zs + BOTTOM_RISE),
-        (d.D - THICKNESS + GROOVE_DEPTH) * s,
+        (d.D - 2 * (THICKNESS - GROOVE_DEPTH)) * s,
         THICKNESS_9 * s,
         hch,
       );
       svg.rect(Y(0), Z(zs + d.Hf), THICKNESS * s, d.Hf * s, hch); // front panel
-      svg.rect(Y(d.D - THICKNESS), Z(zs + d.hb), THICKNESS * s, d.hbBack * s, hch); // back panel
+      svg.rect(Y(d.D - THICKNESS), Z(zs + d.hb), THICKNESS * s, d.hb * s, hch); // back panel
       d.batt.forEach((c) => svg.rect(Y(c - 9), Z(zs + BOTTOM_RISE + 40), 18 * s, 40 * s, hch));
       svg.poly(
         pp([

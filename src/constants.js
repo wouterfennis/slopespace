@@ -13,11 +13,11 @@ const SLIDE_HEIGHT = 45; // height of a ball-bearing slide
 const DRAWER_CLEARANCE_BOTTOM = 10; // underside of the drawer above the cabinet base / the divider
 const DRAWER_CLEARANCE_TOP = 21; // assumption from the original design
 const DRAWER_HEIGHT_LOSS = DRAWER_CLEARANCE_BOTTOM + DRAWER_CLEARANCE_TOP; // the drawer box is this much lower than the compartment
-// Drawer bottom: 9 mm, in a groove on the inside of the two sides and the front panel (not in the back panel; the
-// back panel rests flat on the bottom). The groove is THICKNESS_9 wide.
+// Drawer bottom: 9 mm, in a groove on the inside of the two sides, the front panel and the back panel (all 18 mm).
+// The groove is THICKNESS_9 wide.
 const GROOVE_DEPTH = 8; // depth of the groove into the 18 mm panel (leaves 10 mm of wood)
 const GROOVE_OFFSET = 8; // wood left below the groove, measured from the lower edge of the side / front panel
-const BOTTOM_RISE = GROOVE_OFFSET + THICKNESS_9; // top of the drawer bottom above the lower edge of the sides
+const BOTTOM_RISE = GROOVE_OFFSET + THICKNESS_9; // top of the drawer bottom above the lower edge of the panels
 const DRAWER_SIDE_CLEARANCE = 10; // clearance between drawer side and the sloped back panel
 
 const HANDLE_SPACING = 160; // centre-to-centre distance of the handle bar

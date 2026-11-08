@@ -30,6 +30,8 @@ function makeAssembly({ cfg, model, weight, t }) {
       nDrawerSideUpper: n('drawerSideUpper'),
       nDrawerFrontLower: n('drawerFrontLower'),
       nDrawerFrontUpper: n('drawerFrontUpper'),
+      nDrawerBackLower: n('drawerBackLower'),
+      nDrawerBackUpper: n('drawerBackUpper'),
       width: THICKNESS_9,
       depth: GROOVE_DEPTH,
       offset: GROOVE_OFFSET,
@@ -63,14 +65,15 @@ function makeAssembly({ cfg, model, weight, t }) {
       lowerDiagonal: fmt(diagLow),
       upperDiagonal: fmt(diagUp),
     }),
-    t(hasBattens ? 'assembly.step.bottoms' : 'assembly.step.bottomsNoBattens', {
-      nDrawerBottomLower: n('drawerBottomLower'),
-      nDrawerBottomUpper: n('drawerBottomUpper'),
-      screwPitch: SCREW_PITCH,
-      nBatten: hasBattens ? n('batten') : 0,
-      lowerBattPositions: cabinet.low.batt.join(' ' + t('common.and') + ' '),
-      upperBattPositions: cabinet.up.batt.join(' ' + t('common.and') + ' '),
-    }),
+    ...(hasBattens
+      ? [
+          t('assembly.step.bottoms', {
+            nBatten: n('batten'),
+            lowerBattPositions: cabinet.low.batt.join(' ' + t('common.and') + ' '),
+            upperBattPositions: cabinet.up.batt.join(' ' + t('common.and') + ' '),
+          }),
+        ]
+      : []),
     t('assembly.step.slides', {
       lowerSlideZ: cabinet.low.zs,
       upperSlideZ: cabinet.up.zs,

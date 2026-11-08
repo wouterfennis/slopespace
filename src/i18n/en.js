@@ -2,7 +2,7 @@
 // English texts. Keys are shared with the other language; parameters are written as {name}.
 module.exports = {
   'assembly.note.bottomCapacityNoBattens':
-    'Load capacity of the bottom: 9 mm, held in a groove on three sides and screwed to the back panel, without battens. For heavy contents set drawers.battens to true in dimensions.json (stiffening battens) or use a thicker bottom.',
+    'Load capacity of the bottom: 9 mm, held in a groove on all four sides, without battens. For heavy contents set drawers.battens to true in dimensions.json (stiffening battens) or use a thicker bottom.',
   'assembly.note.bottomCapacity':
     'Load capacity of the bottom: 9 mm with battens. For heavy contents add an extra batten.',
   'assembly.note.profileNoFlat':
@@ -19,14 +19,12 @@ module.exports = {
     'Bevelling: cut the back edge of the base ({nBase}) and divider ({nDivider}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
   'assembly.step.bevel':
     'Bevelling: cut the back edge of the base ({nBase}), divider ({nDivider}) and top ({nTop}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
-  'assembly.step.bottomsNoBattens':
-    'Fix the bottoms: screw 4×25 from below through the bottom into the back panel, about every {screwPitch} mm.',
   'assembly.step.grooves':
-    'Grooves: rout a groove on the inside of the drawer sides ({nDrawerSideLower}, {nDrawerSideUpper}) and the drawer front panels ({nDrawerFrontLower}, {nDrawerFrontUpper}): {width} mm wide (the thickness of the bottom, test with a scrap piece), {depth} mm deep, {offset} mm from the lower edge, over the full length. In the sides the groove is open at the back so the bottom can slide in. The back panels get no groove.',
+    'Grooves: rout a groove on the inside of the drawer sides ({nDrawerSideLower}, {nDrawerSideUpper}), the drawer front panels ({nDrawerFrontLower}, {nDrawerFrontUpper}) and the drawer back panels ({nDrawerBackLower}, {nDrawerBackUpper}): {width} mm wide (the thickness of the bottom, test with a scrap piece), {depth} mm deep, {offset} mm from the lower edge, over the full length. In the sides the groove is open at the back so the bottom can slide in.',
   'assembly.step.bottoms':
-    'Fix the bottoms: screw 4×25 from below through the bottom into the back panel, about every {screwPitch} mm. Glue and screw the stiffening battens ({nBatten}) from below at {lowerBattPositions} mm (lower) and {upperBattPositions} mm (upper) from the front.',
+    'Stiffening battens: glue and screw them ({nBatten}) from below through the bottom at {lowerBattPositions} mm (lower) and {upperBattPositions} mm (upper) from the front.',
   'assembly.step.boxes':
-    'Drawer boxes: lay down the sides and screw the front panel between them (4.5×50). Slide the drawer bottom ({nDrawerBottomLower} or {nDrawerBottomUpper}) from the back into the grooves of the sides and the front panel (a little glue in the groove). Put the back panel on the bottom between the sides and screw it to the sides (4.5×50). Note: the back panel is low, the side slopes down. Measure the diagonals ({lowerDiagonal} mm lower, {upperDiagonal} mm upper).',
+    'Drawer boxes: lay down the sides and screw the front panel between them (4.5×50). Slide the drawer bottom ({nDrawerBottomLower} or {nDrawerBottomUpper}) from the back into the grooves of the sides and the front panel (a little glue in the groove). Then fit the back panel with its groove over the rear edge of the bottom and screw it to the sides (4.5×50). Note: the back panel is low, the side slopes down. Measure the diagonals ({lowerDiagonal} mm lower, {upperDiagonal} mm upper).',
   'assembly.step.cabinet':
     'Cabinet: lay the base ({nBase}) flat on an even floor, bevel towards the back. Stand the side walls ({nSideWall}) upright on both sides: bottoms flush, fronts flush, the sloped edge towards the back. Screw 5×60 ({cornerScrewsBase} per corner). Let a helper support it.',
   'assembly.step.cut':
@@ -115,10 +113,9 @@ module.exports = {
   'explodedCabinet.joints3': '(5, 3 and 2 per corner, pre-drilled).',
   'explodedCabinet.title': 'Exploded view of the cabinet',
   'explodedDrawers.back': 'Back panel is low ({backHeight} mm): the side slopes down.',
-  'explodedDrawers.groove': 'Groove in sides and front: {width} × {depth} mm, {offset} from the lower edge.',
+  'explodedDrawers.groove': 'Groove in sides, front and back: {width} × {depth} mm, {offset} from the lower edge.',
   'explodedDrawers.battens': 'Battens: glue and screw from below (8× per batten).',
-  'explodedDrawers.bottom': 'Bottom 9 mm: slides in from the back, back panel on top.',
-  'explodedDrawers.bottomScrews': 'Bottom: 4×25 screws from below into the back panel, about every 150 mm.',
+  'explodedDrawers.bottom': 'Bottom 9 mm: slides in from the back, then fit the back panel.',
   'explodedDrawers.corners1': 'Corner joints: 4.5×50 screw through the drawer side into the end grain',
   'explodedDrawers.corners2': 'of the front and back panel (pre-drill 3 mm).',
   'explodedDrawers.front': 'Front panel: 8 screws 4×30 from the inside.',
@@ -169,10 +166,11 @@ module.exports = {
   'part.batten.note': '{lowerCount} in lower drawer, {upperCount} in upper; on edge',
   'part.bevelNote': 'Back edge bevelled {bevel}° at the bottom; top side {depth} deep',
   'part.divider.name': 'Divider of cabinet',
-  'part.drawerBack.note': 'Low back panel; no groove, rests flat on the bottom',
+  'part.drawerBack.note':
+    'Low back panel; groove on the inside {width} wide × {depth} deep, {offset} mm from the lower edge, full length',
   'part.drawerBackLower.name': 'Drawer back panel lower',
   'part.drawerBackUpper.name': 'Drawer back panel upper',
-  'part.drawerBottom.note': 'Slides into the grooves from the back; screwed up into the back panel',
+  'part.drawerBottom.note': 'Slides into the grooves from the back (the groove in the sides is open at the back)',
   'part.drawerBottomLower.name': 'Drawer bottom lower',
   'part.drawerBottomUpper.name': 'Drawer bottom upper',
   'part.drawerFrontLower.name': 'Drawer front panel lower',
@@ -202,8 +200,8 @@ module.exports = {
   'parts.divider.height': 'Bottom of the divider {dividerZ} mm above the bottom of the cabinet',
   'parts.drawerBottom.battens': 'Dotted: battens at {battPositions} mm',
   'parts.drawerBottom.front': 'Top of the drawing = front of the drawer',
-  'parts.drawerBottom.tongue': 'The bottom sits {depth} mm deep in the grooves (sides and front)',
-  'parts.drawerBottom.screws': '4×25 screws along the rear edge, into the back panel',
+  'parts.drawerBottom.tongue': 'The bottom sits {depth} mm deep in the grooves on all four sides',
+  'parts.drawerBottom.screws': 'Green dashed: the edge that sits in the groove (no screws)',
   'parts.drawerPanel.frontHoles': '8 holes Ø4 through the panel for the front panel',
   'parts.drawerPanel.holes': 'End-grain holes Ø3.0, 30 mm deep (ends)',
   'parts.drawerPanel.noFrontHoles': 'No holes for front panel',
@@ -249,7 +247,6 @@ module.exports = {
   'partsList.perDrawer': '2 per drawer',
   'partsList.plywood18': 'Plywood 18 mm, {sheetLength} × {sheetWidth}',
   'partsList.plywood9': 'Plywood 9 mm, {sheetLength} × {sheetWidth}',
-  'partsList.screws425NoBattens': 'Countersunk screws 4×25 (drawer bottoms)',
   'partsList.screws425': 'Countersunk screws 4×25 (drawer bottoms and battens)',
   'partsList.screws430': 'Countersunk screws 4×30 (back panel + front panels)',
   'partsList.screwsCabinet': 'Countersunk screws 5×60 (cabinet corners)',
@@ -347,7 +344,7 @@ module.exports = {
   'site.group.sheets': 'Sheet material',
   'site.group.slides': 'Ball-bearing slides',
   'site.hint.battens':
-    'visible inside the drawer; only for heavy contents (the bottom is 9 mm, held in a groove on three sides)',
+    'visible inside the drawer; only for heavy contents (the bottom is 9 mm, held in a groove on all four sides)',
   'site.hint.clearance': '13 mm for 45 mm slides',
   'site.hint.flatDepth':
     'how far the ceiling runs horizontally backwards; 0 = slopes all the way to the front (no top), otherwise at least {flatMin} mm for the dimensions shown',

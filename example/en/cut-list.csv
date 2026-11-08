@@ -8,9 +8,9 @@
 7,"Back panel (half, sloped)",2,798,1010,9,plywood 9,free,Square cut; trim the bottom flush with the floor after assembly
 8,Drawer side lower,2,650,257,18,plywood 18,along length,"Pentagon, see drawing; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length (open at the back)"
 9,Drawer front panel lower,1,1498,257,18,plywood 18,free,"Groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
-10,Drawer back panel lower,1,1498,53,18,plywood 18,free,"Low back panel; no groove, rests flat on the bottom"
+10,Drawer back panel lower,1,1498,70,18,plywood 18,free,"Low back panel; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
 11,Drawer side upper,2,350,325,18,plywood 18,along length,"Pentagon, see drawing; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length (open at the back)"
 12,Drawer front panel upper,1,1498,325,18,plywood 18,free,"Groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
-13,Drawer back panel upper,1,1498,33,18,plywood 18,free,"Low back panel; no groove, rests flat on the bottom"
-14,Drawer bottom lower,1,1514,640,9,plywood 9,free,Slides into the grooves from the back; screwed up into the back panel
-15,Drawer bottom upper,1,1514,340,9,plywood 9,free,Slides into the grooves from the back; screwed up into the back panel
+13,Drawer back panel upper,1,1498,50,18,plywood 18,free,"Low back panel; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
+14,Drawer bottom lower,1,1514,630,9,plywood 9,free,Slides into the grooves from the back (the groove in the sides is open at the back)
+15,Drawer bottom upper,1,1514,330,9,plywood 9,free,Slides into the grooves from the back (the groove in the sides is open at the back)
