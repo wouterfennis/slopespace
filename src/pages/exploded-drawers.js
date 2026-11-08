@@ -3,7 +3,7 @@ const { fitIso, rectYZ, explode, legend } = require('../svg');
 const { COL } = require('../page');
 
 module.exports = function ({ cfg, model, addPage, t }) {
-  const { THICKNESS, THICKNESS_9, cabinet, nr, part } = model;
+  const { THICKNESS, THICKNESS_9, cabinet, nr, part, hasBattens } = model;
 
   // ================= PAGE 5/6: exploded drawer =================
   function drawerExplode(svg, d, nums) {
@@ -62,12 +62,19 @@ module.exports = function ({ cfg, model, addPage, t }) {
       },
     ];
     explode(svg, I, items);
-    legend(svg, 960, 180, [nums.panel, nums.side, nums.front, nums.back, nums.bottom, 'batten'], part, t);
+    legend(
+      svg,
+      960,
+      180,
+      [nums.panel, nums.side, nums.front, nums.back, nums.bottom, ...(hasBattens ? ['batten'] : [])],
+      part,
+      t,
+    );
     [
       t('explodedDrawers.corners1'),
       t('explodedDrawers.corners2'),
       t('explodedDrawers.bottom'),
-      t('explodedDrawers.battens'),
+      ...(hasBattens ? [t('explodedDrawers.battens')] : []),
       t('explodedDrawers.front'),
       t('explodedDrawers.back', { backHeight: d.hb }),
     ].forEach((l, i) => svg.text(960, 390 + i * 22, l, { anchor: 'start', size: 13, halo: false }));

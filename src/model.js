@@ -18,8 +18,17 @@ const {
 // All derived dimensions and parts for the given input (see config.js: makeCfg).
 function buildModel(cfg, t) {
   const { fmt } = t;
-  const { config, IN, FLAT_DEPTH, SLIDE_LENGTH_LOWER, SLIDE_LENGTH_UPPER, SLIDE_CLEARANCE, SHEET_LENGTH, SHEET_WIDTH } =
-    cfg;
+  const {
+    config,
+    IN,
+    FLAT_DEPTH,
+    SLIDE_LENGTH_LOWER,
+    SLIDE_LENGTH_UPPER,
+    SLIDE_CLEARANCE,
+    SHEET_LENGTH,
+    SHEET_WIDTH,
+    BATTENS,
+  } = cfg;
 
   // Abbreviations in this file:
   // parts       - parts with a key (id); the number n follows the order. Use part(id) and nr(id).
@@ -99,10 +108,10 @@ function buildModel(cfg, t) {
       throw new Error(
         t('model.error.invalidShape', { drawer: drawerName, overshoot: (-d.u1).toFixed(1), configField }),
       );
-    d.batt =
-      d.D > 500
-        ? [1, 2].map((i) => Math.round((THICKNESS + ((D - 2 * THICKNESS) * i) / 3) / 5) * 5)
-        : [Math.round((THICKNESS + (D - 2 * THICKNESS) / 2) / 5) * 5];
+    // Distance of the stiffening battens from the front (none unless drawers.battens is true).
+    if (!BATTENS) d.batt = [];
+    else if (d.D > 500) d.batt = [1, 2].map((i) => Math.round((THICKNESS + ((D - 2 * THICKNESS) * i) / 3) / 5) * 5);
+    else d.batt = [Math.round((THICKNESS + (D - 2 * THICKNESS) / 2) / 5) * 5];
     return d;
   }
   cabinet.low = mkDrawer(SLIDE_LENGTH_LOWER, THICKNESS + DRAWER_CLEARANCE_BOTTOM, cabinet.compLow, 'lower');
@@ -316,16 +325,20 @@ function buildModel(cfg, t) {
       mat: t('material.plywood9'),
       note: t('part.drawerBottom.note'),
     },
-    {
-      id: 'batten',
-      name: t('part.batten.name'),
-      qty: cabinet.low.batt.length + cabinet.up.batt.length,
-      L: cabinet.boxW - 2 * THICKNESS,
-      W: 40,
-      t: 18,
-      mat: t('material.plywood18'),
-      note: t('part.batten.note', { lowerCount: cabinet.low.batt.length, upperCount: cabinet.up.batt.length }),
-    },
+    ...(BATTENS
+      ? [
+          {
+            id: 'batten',
+            name: t('part.batten.name'),
+            qty: cabinet.low.batt.length + cabinet.up.batt.length,
+            L: cabinet.boxW - 2 * THICKNESS,
+            W: 40,
+            t: 18,
+            mat: t('material.plywood18'),
+            note: t('part.batten.note', { lowerCount: cabinet.low.batt.length, upperCount: cabinet.up.batt.length }),
+          },
+        ]
+      : []),
   ];
   // Grain: by default it runs along the length of the sheet (the part may not be rotated).
   // Only parts that are out of sight or where it does not matter have free grain.
@@ -367,6 +380,7 @@ function buildModel(cfg, t) {
 
   return {
     hasTop,
+    hasBattens: BATTENS,
     THICKNESS,
     THICKNESS_9,
     slope,

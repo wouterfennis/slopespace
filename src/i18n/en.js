@@ -1,6 +1,8 @@
 'use strict';
 // English texts. Keys are shared with the other language; parameters are written as {name}.
 module.exports = {
+  'assembly.note.bottomCapacityNoBattens':
+    'Load capacity of the bottom: 9 mm, supported on all four edges, without battens. For heavy contents set drawers.battens to true in dimensions.json (stiffening battens) or use a thicker bottom.',
   'assembly.note.bottomCapacity':
     'Load capacity of the bottom: 9 mm with battens. For heavy contents add an extra batten.',
   'assembly.note.profileNoFlat':
@@ -17,6 +19,8 @@ module.exports = {
     'Bevelling: cut the back edge of the base ({nBase}) and divider ({nDivider}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
   'assembly.step.bevel':
     'Bevelling: cut the back edge of the base ({nBase}), divider ({nDivider}) and top ({nTop}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
+  'assembly.step.bottomsNoBattens':
+    'Lay the drawer bottom ({nDrawerBottomLower} or {nDrawerBottomUpper}) under the box and screw 4×25 all around, about every {screwPitch} mm.',
   'assembly.step.bottoms':
     'Lay the drawer bottom ({nDrawerBottomLower} or {nDrawerBottomUpper}) under the box and screw 4×25 all around, about every {screwPitch} mm. Glue and screw the stiffening battens ({nBatten}) from below at {lowerBattPositions} mm (lower) and {upperBattPositions} mm (upper) from the front.',
   'assembly.step.boxes':
@@ -66,6 +70,7 @@ module.exports = {
   'config.error.date': 'dimensions.json: "project.date" must have the form YYYY-MM-DD',
   'config.error.flatDepth': 'dimensions.json: ceiling.flatDepth must be smaller than installation.depth',
   'config.error.nonNegative': 'dimensions.json: "{keyPath}" is missing or not a number of 0 or more',
+  'config.error.battens': 'dimensions.json: "drawers.battens" must be true or false',
   'config.error.missing': 'dimensions.json: "{keyPath}" is missing or not a positive number',
   'config.legacyWarning':
     'Warning: {file} uses old Dutch keys ({keys}); rename them to the English names, see dimensions.json.',
@@ -224,6 +229,7 @@ module.exports = {
   'partsList.backAndBottoms': 'back panel and drawer bottoms',
   'partsList.bolts': 'Bolts M4 × 45 for handle bar',
   'partsList.col.item': 'Item',
+  'partsList.forCorners': 'for the corners',
   'partsList.forBattens': 'for battens and corners',
   'partsList.glue': 'Wood glue (PVA)',
   'partsList.handle': 'Handle bar, {spacing} mm centre to centre (M4)',
@@ -234,6 +240,7 @@ module.exports = {
   'partsList.perDrawer': '2 per drawer',
   'partsList.plywood18': 'Plywood 18 mm, {sheetLength} × {sheetWidth}',
   'partsList.plywood9': 'Plywood 9 mm, {sheetLength} × {sheetWidth}',
+  'partsList.screws425NoBattens': 'Countersunk screws 4×25 (drawer bottoms)',
   'partsList.screws425': 'Countersunk screws 4×25 (drawer bottoms and battens)',
   'partsList.screws430': 'Countersunk screws 4×30 (back panel + front panels)',
   'partsList.screwsCabinet': 'Countersunk screws 5×60 (cabinet corners)',
@@ -294,6 +301,7 @@ module.exports = {
   'site.expired.again': 'Generate them again',
   'site.expired.text': 'These drawings have expired.',
   'site.expired.title': 'Expired',
+  'site.field.battens': 'Stiffening battens on the drawer bottoms',
   'site.field.clearance': 'Clearance per side',
   'site.field.flatDepth': 'Flat ceiling',
   'site.field.kerf': 'Saw kerf',
@@ -322,10 +330,13 @@ module.exports = {
   'site.fixed.thick': 'Thick plywood (cabinet, drawer sides and fronts)',
   'site.fixed.thin': 'Thin plywood (back panel, drawer bottoms)',
   'site.group.ceiling': 'Ceiling and layout',
+  'site.group.drawers': 'Drawer bottoms',
   'site.group.fixed': 'Fixed design values',
   'site.group.room': 'Installation space',
   'site.group.sheets': 'Sheet material',
   'site.group.slides': 'Ball-bearing slides',
+  'site.hint.battens':
+    'visible inside the drawer; only for heavy contents (the bottom is 9 mm, supported on all four edges)',
   'site.hint.clearance': '13 mm for 45 mm slides',
   'site.hint.flatDepth':
     'how far the ceiling runs horizontally backwards; 0 = slopes all the way to the front (no top), otherwise at least {flatMin} mm for the dimensions shown',

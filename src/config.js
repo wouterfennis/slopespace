@@ -66,6 +66,8 @@ function validate(c, t) {
   const flat = c.ceiling?.flatDepth; // 0 = no flat ceiling
   if (typeof flat !== 'number' || !isFinite(flat) || flat < 0)
     throw new Error(t('config.error.nonNegative', { keyPath: 'ceiling.flatDepth' }));
+  if (c.drawers !== undefined && c.drawers.battens !== undefined && typeof c.drawers.battens !== 'boolean')
+    throw new Error(t('config.error.battens'));
   if (c.project !== undefined && c.project.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(c.project.date))
     throw new Error(t('config.error.date'));
   if (c.ceiling.flatDepth >= c.installation.depth) throw new Error(t('config.error.flatDepth'));
@@ -84,6 +86,7 @@ function makeCfg(config) {
     SHEET_LENGTH: config.sheet.length,
     SHEET_WIDTH: config.sheet.width,
     KERF: config.sheet.kerf,
+    BATTENS: config.drawers?.battens === true, // stiffening battens on the drawer bottoms (default: none)
     // Date in the sheet frame: from dimensions.json (project.date), otherwise today.
     DATE: (config.project && config.project.date) || new Date().toISOString().slice(0, 10),
   };

@@ -113,6 +113,7 @@ All dimensions in mm.
 | `installation.width / height / depth` | Dimensions of the space. Depth is measured on the floor, from the front. |
 | `ceiling.flatDepth` | How far the ceiling runs straight (horizontally) backwards from the front, before sloping down to the floor. `0` = no flat ceiling: the roof slopes all the way to the front, the cabinet gets no top panel and is a few cm lower than the room (the side walls end in a point). Values that are too small for a top panel give an error with the minimum. |
 | `layout.lowerCompartmentHeight` | Height of the lower drawer compartment (inner dimension). The upper compartment is the rest. |
+| `drawers.battens` | `true` adds stiffening battens (40 mm high, on edge) on the drawer bottoms; default `false`. The battens stay visible inside the drawer; the 9 mm bottom is supported on all four edges and is normally enough for clothes. Only for heavy contents. |
 | `slides.lengthLower / lengthUpper` | Length of the ball-bearing slides per drawer. Because of the slope the upper one cannot be longer than the script allows (error message). |
 | `slides.clearance` | Space per side between drawer box and cabinet (default 13 mm, suitable for 45 mm ball-bearing slides). |
 | `sheet.length / width / kerf` | Sheet size and saw kerf for the sheet layout. |

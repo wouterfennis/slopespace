@@ -5,7 +5,7 @@ const { DENSITY, ASSUMED_CONTENTS_KG, SCREW_PITCH, GAP } = require('../constants
 function makeAssembly({ cfg, model, weight, t }) {
   const { fmt } = t;
   const { IN, FLAT_DEPTH } = cfg;
-  const { ANG, BEVEL, maxSlideLength, cabinet, rowsAt, nr, hasTop } = model;
+  const { ANG, BEVEL, maxSlideLength, cabinet, rowsAt, nr, hasTop, hasBattens } = model;
   const { wLow, wUp } = weight;
   const n = (id) => nr(id);
   const diagCar = Math.hypot(cabinet.W, cabinet.H),
@@ -41,11 +41,11 @@ function makeAssembly({ cfg, model, weight, t }) {
       screwPitch: SCREW_PITCH,
     }),
     t('assembly.step.boxes', { lowerDiagonal: fmt(diagLow), upperDiagonal: fmt(diagUp) }),
-    t('assembly.step.bottoms', {
+    t(hasBattens ? 'assembly.step.bottoms' : 'assembly.step.bottomsNoBattens', {
       nDrawerBottomLower: n('drawerBottomLower'),
       nDrawerBottomUpper: n('drawerBottomUpper'),
       screwPitch: SCREW_PITCH,
-      nBatten: n('batten'),
+      nBatten: hasBattens ? n('batten') : 0,
       lowerBattPositions: cabinet.low.batt.join(' ' + t('common.and') + ' '),
       upperBattPositions: cabinet.up.batt.join(' ' + t('common.and') + ' '),
     }),
@@ -86,7 +86,7 @@ function makeAssembly({ cfg, model, weight, t }) {
       lowerMaxLength: maxSlideLength(cabinet.low.zs),
     }),
     t('assembly.note.wedge', { upperFrontHeight: cabinet.up.Hf, upperBackHeight: cabinet.up.hb }),
-    t('assembly.note.bottomCapacity'),
+    t(hasBattens ? 'assembly.note.bottomCapacity' : 'assembly.note.bottomCapacityNoBattens'),
   ];
   return { steps, notes };
 }

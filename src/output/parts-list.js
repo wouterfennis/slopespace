@@ -4,7 +4,7 @@ const { HANDLE_SPACING, SCREW_PITCH } = require('../constants');
 // Hardware and material: [[header], [item, quantity, remark], ...]
 function makePartsList({ cfg, model, nesting, t }) {
   const { SHEET_LENGTH, SHEET_WIDTH } = cfg;
-  const { cabinet, boxFrontU, rowsAt, jointZ, crow, backLen, part } = model;
+  const { cabinet, boxFrontU, rowsAt, jointZ, crow, backLen, part, hasBattens } = model;
   const n18 = nesting.sheets18.length,
     n9 = nesting.sheets9.length;
   const cornerScr = (d) => 2 * crow(d.Hf).length + 2 * crow(d.hb).length;
@@ -33,9 +33,13 @@ function makePartsList({ cfg, model, nesting, t }) {
     [t('partsList.screwsCabinet'), scr.carcass + 5, t('partsList.needPlusSpare', { needed: scr.carcass })],
     [t('partsList.screwsCorners'), scr.corner + 6, t('partsList.needPlusSpare', { needed: scr.corner })],
     [t('partsList.screws430'), scr4x30 + 10, t('partsList.needPlusSpare', { needed: scr4x30 })],
-    [t('partsList.screws425'), bottomScr + 10, t('partsList.needPlusSpare', { needed: bottomScr })],
+    [
+      t(hasBattens ? 'partsList.screws425' : 'partsList.screws425NoBattens'),
+      bottomScr + 10,
+      t('partsList.needPlusSpare', { needed: bottomScr }),
+    ],
     [t('partsList.mountingScrews'), t('partsList.seePackaging'), t('partsList.usuallySupplied')],
-    [t('partsList.glue'), t('partsList.oneBottle'), t('partsList.forBattens')],
+    [t('partsList.glue'), t('partsList.oneBottle'), t(hasBattens ? 'partsList.forBattens' : 'partsList.forCorners')],
     [
       t('partsList.spacers'),
       2,

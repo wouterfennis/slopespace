@@ -134,6 +134,8 @@ const STYLE = `
   ul.files { columns:2; padding-left:1.1rem } a { color:var(--acc) } a.button { color:#fff }
   table { width:100%; border-collapse:collapse } td { padding:.25rem 0; border-top:1px solid var(--line) }
   td + td { text-align:right; white-space:nowrap; padding-left:1rem }
+  label.check { display:flex; gap:.5rem; align-items:center } label.check input { width:auto }
+  fieldset > small { color:var(--muted); display:block }
   fieldset.fixed p.lead { margin:0 0 .6rem; font-size:.9rem }
   footer { color:var(--muted); font-size:.85rem; margin-top:2rem }
   @media (max-width:30rem) { .row { grid-template-columns:1fr 6rem } ul.files { columns:1 } }
@@ -175,6 +177,7 @@ function limitsFor(values) {
 }
 
 function formPage(t, nonce, values, errorMessage) {
+  const battens = getPath(values, 'drawers.battens') === true;
   const limits = limitsFor(values);
   const ranges = { 'layout.lowerCompartmentHeight': [limits.compMin, limits.compMax] };
   const groups = FIELDS.map(([groupKey, fields]) => {
@@ -188,6 +191,7 @@ function formPage(t, nonce, values, errorMessage) {
       .join('');
     return `<fieldset><h2>${esc(t(groupKey))}</h2>${rows}</fieldset>`;
   }).join('');
+  const drawers = `<fieldset><h2>${esc(t('site.group.drawers'))}</h2><label class="check"><input type="checkbox" name="drawers.battens"${battens ? ' checked' : ''}> <span>${esc(t('site.field.battens'))}</span></label><small>${esc(t('site.hint.battens'))}</small></fieldset>`;
   const fixedRows = FIXED.map(
     ([labelKey, value]) => `<tr><td>${esc(t(labelKey))}</td><td>${esc(value)}</td></tr>`,
   ).join('');
@@ -200,7 +204,7 @@ function formPage(t, nonce, values, errorMessage) {
     <h1>${esc(t('site.title'))}</h1>
     <p class="lead">${esc(t('site.intro'))}</p>
     ${errorMessage ? `<div class="error" role="alert">${esc(errorMessage)}</div>` : ''}
-    <form method="post" action="/generate">${groups}${fixed}<button type="submit">${esc(t('site.submit'))}</button></form>`,
+    <form method="post" action="/generate">${groups}${drawers}${fixed}<button type="submit">${esc(t('site.submit'))}</button></form>`,
     '/',
   );
 }
@@ -349,6 +353,7 @@ function createServer({
       const config = { project: { date: new Date().toISOString().slice(0, 10) } };
       for (const [, fields] of FIELDS)
         for (const [keyPath] of fields) setPath(config, keyPath, Number(input.get(keyPath)));
+      config.drawers = { battens: input.get('drawers.battens') === 'on' };
       const id = crypto.randomBytes(12).toString('hex');
       const dir = path.join(workDir, id);
       try {

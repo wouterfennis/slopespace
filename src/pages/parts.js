@@ -4,8 +4,23 @@ const { COL } = require('../page');
 
 module.exports = function ({ cfg, model, addPage, t }) {
   const { fmt } = t;
-  const { THICKNESS, BEVEL, slope, yi, cabinet, hx, boxFrontU, rowsAt, jointZ, crow, backLen, part, parts, hasTop } =
-    model;
+  const {
+    THICKNESS,
+    BEVEL,
+    slope,
+    yi,
+    cabinet,
+    hx,
+    boxFrontU,
+    rowsAt,
+    jointZ,
+    crow,
+    backLen,
+    part,
+    parts,
+    hasTop,
+    hasBattens,
+  } = model;
 
   // ================= parts =================
   function pdef(id) {
@@ -167,7 +182,9 @@ module.exports = function ({ cfg, model, addPage, t }) {
       o.vLeft = true;
       o.notes = [
         t('parts.drawerBottom.screws'),
-        t('parts.drawerBottom.battens', { battPositions: d.batt.join(' ' + t('common.and') + ' ') }),
+        ...(hasBattens
+          ? [t('parts.drawerBottom.battens', { battPositions: d.batt.join(' ' + t('common.and') + ' ') })]
+          : []),
         t('parts.drawerBottom.front'),
       ];
     }

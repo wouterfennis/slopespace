@@ -78,7 +78,7 @@ test('English output: all files are created and nothing is left unfilled', () =>
   const r = generate(dimensions(), ['--lang', 'en']);
   try {
     assert.strictEqual(r.status, 0, r.stderr);
-    assert.match(r.stdout, /^Done: 17 pages/);
+    assert.match(r.stdout, /^Done: 16 pages/);
     for (const f of [...files(r.map, '.svg'), ...files(r.map, '.csv'), ...files(r.map, '.html')]) {
       const text = fs.readFileSync(path.join(r.map, f), 'utf8');
       assert.ok(!/NaN|undefined|Infinity|\{\w+\}/.test(text), `${f} contains NaN/undefined/{param}`);
@@ -95,7 +95,7 @@ test('English is the default language', () => {
   const r = generate(dimensions());
   try {
     assert.strictEqual(r.status, 0, r.stderr);
-    assert.match(r.stdout, /^Done: 17 pages/);
+    assert.match(r.stdout, /^Done: 16 pages/);
     assert.ok(fs.existsSync(path.join(r.map, 'drawing-book.html')));
   } finally {
     r.cleanUp();
@@ -106,7 +106,7 @@ test('Dutch output: book and drawings are Dutch, the CSV files stay English', ()
   const r = generate(dimensions(), ['--lang', 'nl']);
   try {
     assert.strictEqual(r.status, 0, r.stderr);
-    assert.match(r.stdout, /^Klaar: 17 bladen/);
+    assert.match(r.stdout, /^Klaar: 16 bladen/);
     assert.match(fs.readFileSync(path.join(r.map, 'tekeningenboek.html'), 'utf8'), /<html lang="nl">/);
     assert.ok(files(r.map, '.svg').includes('01-overzicht.svg'));
     const cutList = fs.readFileSync(path.join(r.map, 'cut-list.csv'), 'utf8');

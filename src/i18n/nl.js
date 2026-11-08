@@ -1,6 +1,8 @@
 'use strict';
 // Dutch texts. Keys are shared with the other language; parameters are written as {name}.
 module.exports = {
+  'assembly.note.bottomCapacityNoBattens':
+    'Draagvermogen van de bodem: 9 mm, op alle vier de randen ondersteund, zonder latten. Voor zware inhoud zet je drawers.battens op true in dimensions.json (verstijvingslatten) of gebruik je een dikkere bodem.',
   'assembly.note.bottomCapacity':
     'Draagvermogen van de bodem: 9 mm met latten. Voor zware inhoud een extra lat toevoegen.',
   'assembly.note.profileNoFlat':
@@ -17,6 +19,8 @@ module.exports = {
     'Afschuinen: zaag de achterkant van de bodem ({nBase}) en het tussenschot ({nDivider}) met het zaagblad {bevel}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt er dan vlak tegenaan.',
   'assembly.step.bevel':
     'Afschuinen: zaag de achterkant van bodem ({nBase}), tussenschot ({nDivider}) en bovenblad ({nTop}) met het zaagblad {bevel}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt hier straks vlak tegenaan.',
+  'assembly.step.bottomsNoBattens':
+    'Leg de ladebodem ({nDrawerBottomLower} of {nDrawerBottomUpper}) onder de bak en schroef 4×25 rondom, ca. elke {screwPitch} mm.',
   'assembly.step.bottoms':
     'Leg de ladebodem ({nDrawerBottomLower} of {nDrawerBottomUpper}) onder de bak en schroef 4×25 rondom, ca. elke {screwPitch} mm. Lijm en schroef de verstijvingslatten ({nBatten}) van onderaf vast op {lowerBattPositions} mm (onder) en {upperBattPositions} mm (boven) van de voorkant.',
   'assembly.step.boxes':
@@ -66,6 +70,7 @@ module.exports = {
   'config.error.date': 'dimensions.json: "project.date" moet de vorm JJJJ-MM-DD hebben',
   'config.error.flatDepth': 'dimensions.json: ceiling.flatDepth moet kleiner zijn dan installation.depth',
   'config.error.nonNegative': 'dimensions.json: "{keyPath}" ontbreekt of is geen getal van 0 of meer',
+  'config.error.battens': 'dimensions.json: "drawers.battens" moet true of false zijn',
   'config.error.missing': 'dimensions.json: "{keyPath}" ontbreekt of is geen positief getal',
   'config.legacyWarning':
     'Waarschuwing: {file} gebruikt oude Nederlandse sleutels ({keys}); hernoem ze naar de Engelse namen, zie dimensions.json.',
@@ -224,6 +229,7 @@ module.exports = {
   'partsList.backAndBottoms': 'achterwand en ladebodems',
   'partsList.bolts': 'Bouten M4 × 45 voor greepstang',
   'partsList.col.item': 'Artikel',
+  'partsList.forCorners': 'voor de hoeken',
   'partsList.forBattens': 'voor latten en hoeken',
   'partsList.glue': 'Houtlijm (PVA)',
   'partsList.handle': 'Greepstang, {spacing} mm hartafstand (M4)',
@@ -234,6 +240,7 @@ module.exports = {
   'partsList.perDrawer': '2 per lade',
   'partsList.plywood18': 'Multiplex 18 mm, {sheetLength} × {sheetWidth}',
   'partsList.plywood9': 'Multiplex 9 mm, {sheetLength} × {sheetWidth}',
+  'partsList.screws425NoBattens': 'Schroeven 4×25 verzonken (ladebodems)',
   'partsList.screws425': 'Schroeven 4×25 verzonken (ladebodems en latten)',
   'partsList.screws430': 'Schroeven 4×30 verzonken (achterwand + voorpanelen)',
   'partsList.screwsCabinet': 'Schroeven 5×60 verzonken (kasthoeken)',
@@ -294,6 +301,7 @@ module.exports = {
   'site.expired.again': 'Genereer ze opnieuw',
   'site.expired.text': 'Deze tekeningen zijn verlopen.',
   'site.expired.title': 'Verlopen',
+  'site.field.battens': 'Verstijvingslatten op de ladebodems',
   'site.field.clearance': 'Speling per zijde',
   'site.field.flatDepth': 'Vlak plafond',
   'site.field.kerf': 'Zaagbreedte',
@@ -322,10 +330,13 @@ module.exports = {
   'site.fixed.thick': 'Dik multiplex (kast, ladezijkanten en -fronten)',
   'site.fixed.thin': 'Dun multiplex (achterwand, ladebodems)',
   'site.group.ceiling': 'Plafond en indeling',
+  'site.group.drawers': 'Ladebodems',
   'site.group.fixed': 'Vaste ontwerpwaarden',
   'site.group.room': 'Inbouwruimte',
   'site.group.sheets': 'Plaatmateriaal',
   'site.group.slides': 'Kogelgeleiders',
+  'site.hint.battens':
+    'zichtbaar in de lade; alleen voor zware inhoud (de bodem is 9 mm, op alle vier de randen ondersteund)',
   'site.hint.clearance': '13 mm voor 45 mm geleiders',
   'site.hint.flatDepth':
     'hoe ver het plafond horizontaal naar achteren loopt; 0 = schuin tot aan de voorkant (geen bovenblad), anders minimaal {flatMin} mm voor de getoonde maten',

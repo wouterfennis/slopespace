@@ -4,6 +4,7 @@
   "project": { "date": "2026-11-07" },
   "ceiling": { "flatDepth": 70 },
   "layout": { "lowerCompartmentHeight": 288 },
+  "drawers": { "battens": false },
   "slides": { "lengthLower": 650, "lengthUpper": 350, "clearance": 13 },
   "sheet": { "length": 2440, "width": 1220, "kerf": 3 }
 }
