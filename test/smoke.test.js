@@ -47,3 +47,38 @@ test('esc() makes <, >, & and " safe', () => {
   const { esc } = require('../src/svg');
   assert.strictEqual(esc('a<b>&"c"'), 'a&lt;b&gt;&amp;&quot;c&quot;');
 });
+
+test('ceiling.flatDepth 0: no top panel, sloped all the way to the front', () => {
+  const r = generate(dimensions(['ceiling.flatDepth', 0], ['slides.lengthUpper', 300]));
+  try {
+    assert.strictEqual(r.status, 0, r.stderr);
+    const cut = fs.readFileSync(path.join(r.map, 'cut-list.csv'), 'utf8');
+    assert.doesNotMatch(cut, /Top of cabinet/);
+    assert.doesNotMatch(cut, /-\d+(\.\d+)?,/, 'negative dimension in the cut list');
+    for (const f of fs.readdirSync(r.map)) {
+      assert.ok(!/NaN|undefined|Infinity/.test(fs.readFileSync(path.join(r.map, f), 'utf8')), f);
+    }
+  } finally {
+    r.cleanUp();
+  }
+});
+
+test('ceiling.flatDepth too small for a top panel: clear error with minimum, no negative dimensions', () => {
+  const r = generate(dimensions(['ceiling.flatDepth', 20]));
+  try {
+    assert.strictEqual(r.status, 1);
+    assert.match(r.stderr, /ceiling\.flatDepth \(20 mm\) is too small.*at least \d+ mm, or 0/);
+  } finally {
+    r.cleanUp();
+  }
+});
+
+test('ceiling.flatDepth: negative or missing is rejected', () => {
+  const r = generate(dimensions(['ceiling.flatDepth', -5]));
+  try {
+    assert.strictEqual(r.status, 1);
+    assert.match(r.stderr, /ceiling\.flatDepth.*0 or more/);
+  } finally {
+    r.cleanUp();
+  }
+});

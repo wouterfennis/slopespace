@@ -5,7 +5,7 @@ const { COL } = require('../page');
 module.exports = function ({ cfg, model, addPage, t }) {
   const { fmt } = t;
   const { IN, FLAT_DEPTH } = cfg;
-  const { THICKNESS, ANG, OX0, OZ0, OYF, OYT, OX1, OZ1, yo, yi, cabinet, hx, sidePoly } = model;
+  const { THICKNESS, ANG, OX0, OZ0, OYF, OYT, OX1, OZ1, yo, yi, cabinet, hx, sidePoly, hasTop } = model;
 
   // ================= PAGE 1: overview =================
   addPage(t('overview.title'), t('scale.isometric7'), (svg) => {
@@ -33,16 +33,20 @@ module.exports = function ({ cfg, model, addPage, t }) {
       [
         { x: [0, 18], poly: sidePoly.map((p) => [p[0], cabinet.H - p[1]]), col: COL.back },
         { x: [cabinet.W - 18, cabinet.W], poly: sidePoly.map((p) => [p[0], cabinet.H - p[1]]), col: COL.back },
-        {
-          x: [18, cabinet.W - 18],
-          poly: [
-            [0, cabinet.H - THICKNESS],
-            [yi(cabinet.H - THICKNESS), cabinet.H - THICKNESS],
-            [yi(cabinet.H), cabinet.H],
-            [0, cabinet.H],
-          ],
-          col: COL.back,
-        },
+        ...(hasTop
+          ? [
+              {
+                x: [18, cabinet.W - 18],
+                poly: [
+                  [0, cabinet.H - THICKNESS],
+                  [yi(cabinet.H - THICKNESS), cabinet.H - THICKNESS],
+                  [yi(cabinet.H), cabinet.H],
+                  [0, cabinet.H],
+                ],
+                col: COL.back,
+              },
+            ]
+          : []),
         {
           x: [0, cabinet.W],
           poly: [
@@ -81,7 +85,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
     svg.text(
       700,
       128,
-      t('overview.subheading', {
+      t(hasTop ? 'overview.subheading' : 'overview.subheadingNoFlat', {
         cabinetWidth: cabinet.W,
         cabinetHeight: cabinet.H,
         flatDepth: FLAT_DEPTH,

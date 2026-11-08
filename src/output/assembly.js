@@ -5,7 +5,7 @@ const { DENSITY, ASSUMED_CONTENTS_KG, SCREW_PITCH, GAP } = require('../constants
 function makeAssembly({ cfg, model, weight, t }) {
   const { fmt } = t;
   const { IN, FLAT_DEPTH } = cfg;
-  const { ANG, BEVEL, maxSlideLength, cabinet, rowsAt, nr } = model;
+  const { ANG, BEVEL, maxSlideLength, cabinet, rowsAt, nr, hasTop } = model;
   const { wLow, wUp } = weight;
   const n = (id) => nr(id);
   const diagCar = Math.hypot(cabinet.W, cabinet.H),
@@ -13,17 +13,26 @@ function makeAssembly({ cfg, model, weight, t }) {
     diagUp = Math.hypot(cabinet.boxW, cabinet.up.D);
   const steps = [
     t('assembly.step.cut', { nSideWall: n('sideWall'), nDrawerSideUpper: n('drawerSideUpper') }),
-    t('assembly.step.bevel', { nBase: n('base'), nDivider: n('divider'), nTop: n('top'), bevel: fmt(BEVEL) }),
+    hasTop
+      ? t('assembly.step.bevel', { nBase: n('base'), nDivider: n('divider'), nTop: n('top'), bevel: fmt(BEVEL) })
+      : t('assembly.step.bevelNoTop', { nBase: n('base'), nDivider: n('divider'), bevel: fmt(BEVEL) }),
     t('assembly.step.drill'),
     t('assembly.step.cabinet', { nBase: n('base'), nSideWall: n('sideWall'), cornerScrewsBase: rowsAt(9).length }),
-    t('assembly.step.divider', {
-      nDivider: n('divider'),
-      lowerCompartment: cabinet.compLow,
-      cornerScrewsDivider: rowsAt((cabinet.shelf0 + cabinet.shelf1) / 2).length,
-      nTop: n('top'),
-      upperCompartment: cabinet.compUp,
-      cornerScrewsTop: rowsAt(cabinet.H - 9).length,
-    }),
+    hasTop
+      ? t('assembly.step.divider', {
+          nDivider: n('divider'),
+          lowerCompartment: cabinet.compLow,
+          cornerScrewsDivider: rowsAt((cabinet.shelf0 + cabinet.shelf1) / 2).length,
+          nTop: n('top'),
+          upperCompartment: cabinet.compUp,
+          cornerScrewsTop: rowsAt(cabinet.H - 9).length,
+        })
+      : t('assembly.step.dividerNoTop', {
+          nDivider: n('divider'),
+          lowerCompartment: cabinet.compLow,
+          upperCompartment: cabinet.compUp,
+          cornerScrewsDivider: rowsAt((cabinet.shelf0 + cabinet.shelf1) / 2).length,
+        }),
     t('assembly.step.square', {
       frontDiagonal: fmt(diagCar),
       cabinetWidth: cabinet.W,
@@ -56,7 +65,11 @@ function makeAssembly({ cfg, model, weight, t }) {
     t('assembly.step.install'),
   ];
   const notes = [
-    t('assembly.note.profile', { flatDepth: FLAT_DEPTH, angle: fmt(ANG), roomDepth: IN.D }),
+    t(hasTop ? 'assembly.note.profile' : 'assembly.note.profileNoFlat', {
+      flatDepth: FLAT_DEPTH,
+      angle: fmt(ANG),
+      roomDepth: IN.D,
+    }),
     t('assembly.note.weight', {
       lowerWeight: wLow.toFixed(0),
       upperWeight: wUp.toFixed(0),

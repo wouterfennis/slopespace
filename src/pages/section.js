@@ -5,7 +5,7 @@ const { COL } = require('../page');
 module.exports = function ({ cfg, model, addPage, t }) {
   const { fmt } = t;
   const { IN, FLAT_DEPTH } = cfg;
-  const { THICKNESS, THICKNESS_9, ANG, OZ0, OYF, OYT, OZ1, yo, yi, cabinet } = model;
+  const { THICKNESS, THICKNESS_9, ANG, OZ0, OYF, OYT, OZ1, yo, yi, cabinet, hasTop } = model;
 
   // ================= PAGE 3: side section =================
   addPage(t('section.title'), '1:1,2', (svg) => {
@@ -37,20 +37,17 @@ module.exports = function ({ cfg, model, addPage, t }) {
       rot: -ANG,
       halo: false,
     });
-    [
-      [0, THICKNESS],
-      [cabinet.shelf0, cabinet.shelf1],
-      [cabinet.H - THICKNESS, cabinet.H],
-    ].forEach(([z0, z1]) =>
-      svg.poly(
-        pp([
-          [0, z0],
-          [yi(z0), z0],
-          [yi(z1), z1],
-          [0, z1],
-        ]),
-        hch,
-      ),
+    [[0, THICKNESS], [cabinet.shelf0, cabinet.shelf1], ...(hasTop ? [[cabinet.H - THICKNESS, cabinet.H]] : [])].forEach(
+      ([z0, z1]) =>
+        svg.poly(
+          pp([
+            [0, z0],
+            [yi(z0), z0],
+            [yi(z1), z1],
+            [0, z1],
+          ]),
+          hch,
+        ),
     );
     svg.poly(
       pp([
@@ -106,11 +103,12 @@ module.exports = function ({ cfg, model, addPage, t }) {
     );
     // slide lines + dimension chain on the right
     const xr = Y(OYF + 18);
-    [THICKNESS, cabinet.shelf0, cabinet.shelf1, cabinet.H - THICKNESS].forEach((z) =>
+    [THICKNESS, cabinet.shelf0, cabinet.shelf1, hasTop ? cabinet.H - THICKNESS : cabinet.H].forEach((z) =>
       svg.line(Y(yo(z)) + 4, Z(z), xr, Z(z), { stroke: '#bbb', sw: 0.6, dash: '3,3' }),
     );
-    dim(svg, xr, Z(cabinet.H), xr, Z(cabinet.H - THICKNESS), -26, '18');
-    dim(svg, xr, Z(cabinet.H - THICKNESS), xr, Z(cabinet.shelf1), -26, String(cabinet.compUp));
+    const zCeil = hasTop ? cabinet.H - THICKNESS : cabinet.H;
+    if (hasTop) dim(svg, xr, Z(cabinet.H), xr, Z(zCeil), -26, '18');
+    dim(svg, xr, Z(zCeil), xr, Z(cabinet.shelf1), -26, String(cabinet.compUp));
     dim(svg, xr, Z(cabinet.shelf1), xr, Z(cabinet.shelf0), -26, '18');
     dim(svg, xr, Z(cabinet.shelf0), xr, Z(THICKNESS), -26, String(cabinet.compLow));
     dim(svg, xr, Z(THICKNESS), xr, Z(0), -26, '18');
@@ -124,7 +122,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
     dim(svg, Y(0), zb, Y(yi(0)), zb, 50, t('section.dim.sideBottom', { sideDepthLower: Math.round(yi(0)) }));
     dim(svg, Y(-18), zb, Y(OYF), zb, 76, String(IN.D));
     const zt = Z(OZ1);
-    dim(svg, Y(-18), zt, Y(OYT), zt, -22, t('section.dim.flatCeiling', { flatDepth: FLAT_DEPTH }));
+    if (hasTop) dim(svg, Y(-18), zt, Y(OYT), zt, -22, t('section.dim.flatCeiling', { flatDepth: FLAT_DEPTH }));
     dim(
       svg,
       Y(0),

@@ -55,7 +55,6 @@ function validate(c, t) {
     'installation.width',
     'installation.height',
     'installation.depth',
-    'ceiling.flatDepth',
     'layout.lowerCompartmentHeight',
     'slides.lengthLower',
     'slides.lengthUpper',
@@ -64,6 +63,9 @@ function validate(c, t) {
     'sheet.width',
     'sheet.kerf',
   ].forEach((p) => field(c, p));
+  const flat = c.ceiling?.flatDepth; // 0 = no flat ceiling
+  if (typeof flat !== 'number' || !isFinite(flat) || flat < 0)
+    throw new Error(t('config.error.nonNegative', { keyPath: 'ceiling.flatDepth' }));
   if (c.project !== undefined && c.project.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(c.project.date))
     throw new Error(t('config.error.date'));
   if (c.ceiling.flatDepth >= c.installation.depth) throw new Error(t('config.error.flatDepth'));

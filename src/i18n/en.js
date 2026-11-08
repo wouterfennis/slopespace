@@ -3,6 +3,8 @@
 module.exports = {
   'assembly.note.bottomCapacity':
     'Load capacity of the bottom: 9 mm with battens. For heavy contents add an extra batten.',
+  'assembly.note.profileNoFlat':
+    'Profile: this design assumes no flat ceiling: the roof slopes {angle}° down from the front panel to the floor at {roomDepth} mm. The cabinet has no top and is only as high as the back panel still reaches the front. Measure this in the installation space and report deviations; all sloped dimensions follow from it.',
   'assembly.note.profile':
     'Profile: this design assumes {flatDepth} mm flat ceiling from the front panel, then {angle}° sloping down to the floor at {roomDepth} mm. Measure this in the installation space and report deviations; all sloped dimensions follow from it.',
   'assembly.note.slideLength':
@@ -11,6 +13,8 @@ module.exports = {
     'The upper drawer is a wedge: {upperFrontHeight} mm high at the front, {upperBackHeight} mm at the back. That suits a sloped back, but is less roomy than a straight drawer.',
   'assembly.note.weight':
     'Weight: an empty lower drawer weighs about {lowerWeight} kg, the upper about {upperWeight} kg (plywood about {density} kg/m³). With {contentsLow} to {contentsHigh} kg of clothes the lower one comes to {lowerTotalLow} to {lowerTotalHigh} kg. Use slides with a load capacity of at least 60 kg per pair.',
+  'assembly.step.bevelNoTop':
+    'Bevelling: cut the back edge of the base ({nBase}) and divider ({nDivider}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
   'assembly.step.bevel':
     'Bevelling: cut the back edge of the base ({nBase}), divider ({nDivider}) and top ({nTop}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
   'assembly.step.bottoms':
@@ -21,6 +25,8 @@ module.exports = {
     'Cabinet: lay the base ({nBase}) flat on an even floor, bevel towards the back. Stand the side walls ({nSideWall}) upright on both sides: bottoms flush, fronts flush, the sloped edge towards the back. Screw 5×60 ({cornerScrewsBase} per corner). Let a helper support it.',
   'assembly.step.cut':
     'Cutting: follow the sheet layout. The side walls ({nSideWall}) and upper drawer sides ({nDrawerSideUpper}) are trapezoids/pentagons that come as a pair from one rectangle: cut the straight lines first, then the diagonal line between the two pieces. Write the part number on every piece.',
+  'assembly.step.dividerNoTop':
+    'Place the divider ({nDivider}) on a spacer block of {lowerCompartment} mm above the base, fronts flush, and screw it in place ({cornerScrewsDivider} per corner). There is no top: the sloped back panel closes the cabinet at the top (upper compartment {upperCompartment} mm at the front).',
   'assembly.step.divider':
     'Place the divider ({nDivider}) on a spacer block of {lowerCompartment} mm above the base, fronts flush, and screw it in place ({cornerScrewsDivider} per corner). Then place the top ({nTop}) on a block of {upperCompartment} mm above the divider and screw it in place ({cornerScrewsTop} per corner).',
   'assembly.step.drawerParts':
@@ -59,6 +65,7 @@ module.exports = {
   'config.error.compartment': 'dimensions.json: layout.lowerCompartmentHeight leaves no room for the upper compartment',
   'config.error.date': 'dimensions.json: "project.date" must have the form YYYY-MM-DD',
   'config.error.flatDepth': 'dimensions.json: ceiling.flatDepth must be smaller than installation.depth',
+  'config.error.nonNegative': 'dimensions.json: "{keyPath}" is missing or not a number of 0 or more',
   'config.error.missing': 'dimensions.json: "{keyPath}" is missing or not a positive number',
   'config.legacyWarning':
     'Warning: {file} uses old Dutch keys ({keys}); rename them to the English names, see dimensions.json.',
@@ -91,10 +98,13 @@ module.exports = {
   'explodedCabinet.assembly':
     'Assembly: base flat on the floor, side walls upright, then divider and top with spacer blocks ({lowerCompartment} and {upperCompartment} mm).',
   'explodedCabinet.backPanel': 'Back panel: 4×30 screws, about every 150 mm, on all edges.',
+  'explodedCabinet.bevel1NoTop': 'Back edges of base and divider bevelled {bevel}°,',
   'explodedCabinet.bevel1': 'Back edges of base, divider and top bevelled {bevel}°,',
   'explodedCabinet.bevel2': 'so that the sloped back panel lies flat against them.',
   'explodedCabinet.joints1': 'Joints: 5×60 screws from the outside of the side wall',
+  'explodedCabinet.joints2NoTop': 'into the end grain of base and divider',
   'explodedCabinet.joints2': 'into the end grain of base, divider and top',
+  'explodedCabinet.joints3NoTop': '(pre-drilled).',
   'explodedCabinet.joints3': '(5, 3 and 2 per corner, pre-drilled).',
   'explodedCabinet.title': 'Exploded view of the cabinet',
   'explodedDrawers.back': 'Back panel is low ({backHeight} mm): the side slopes down.',
@@ -114,6 +124,8 @@ module.exports = {
   'material.plywood9': 'plywood 9',
   'model.drawerLower': 'lower',
   'model.drawerUpper': 'upper',
+  'model.error.flatTooShallow':
+    'dimensions.json: ceiling.flatDepth ({flatDepth} mm) is too small: the side walls would come out {overshoot} mm in front of the front edge. Use at least {minimum} mm, or 0 for a roof that slopes all the way to the front (no top)',
   'model.error.compartmentLow':
     'dimensions.json: the {drawer} compartment ({comp} mm) is too low for a drawer with slide (drawer front {frontHeight} mm, minimum {minHeight} mm); increase the installation height or adjust layout.lowerCompartmentHeight',
   'model.error.invalidShape':
@@ -136,6 +148,8 @@ module.exports = {
   'overview.note.handles': 'Two handle bars per drawer, 160 mm centre to centre.',
   'overview.note.wedge':
     'Drawer boxes have a sloped back that follows the roof slope; drawer fronts are rectangular, overlay, 3 mm gap.',
+  'overview.subheadingNoFlat':
+    'Cabinet {cabinetWidth} × {cabinetHeight} mm, sloped back, no flat ceiling: {angle}° sloping down from the front to the floor at {roomDepth} mm',
   'overview.subheading':
     'Cabinet {cabinetWidth} × {cabinetHeight} mm, sloped back: ceiling {flatDepth} mm flat, then {angle}° sloping down to the floor at {roomDepth} mm',
   'overview.title': 'Overview',
@@ -204,6 +218,7 @@ module.exports = {
   'parts.sideWall.dotted': 'Dotted: panels and slides (inside)',
   'parts.sideWall.front': 'Front = left side (vertical edge {cabinetHeight})',
   'parts.sideWall.holes': 'Ø5.5 countersunk holes on the outside',
+  'parts.sideWall.rowsNoTop': 'Rows: bottom {bottomRows}, divider {dividerRows} holes',
   'parts.sideWall.rows': 'Rows: bottom {bottomRows}, divider {dividerRows}, top {topRows} holes',
   'parts.title': 'Parts {page}/{pageCount}',
   'partsList.backAndBottoms': 'back panel and drawer bottoms',
@@ -312,8 +327,10 @@ module.exports = {
   'site.group.sheets': 'Sheet material',
   'site.group.slides': 'Ball-bearing slides',
   'site.hint.clearance': '13 mm for 45 mm slides',
-  'site.hint.flatDepth': 'how far the ceiling runs horizontally backwards',
-  'site.hint.lowerCompartment': 'inner dimension; the upper compartment is the rest',
+  'site.hint.flatDepth':
+    'how far the ceiling runs horizontally backwards; 0 = slopes all the way to the front (no top), otherwise at least {flatMin} mm for the dimensions shown',
+  'site.hint.lowerCompartment':
+    'inner dimension, between {compMin} and {compMax} mm for the dimensions shown; the upper compartment is the rest',
   'site.hint.roomDepth': 'measured on the floor, from the front',
   'site.hint.slideUpper': 'limited by the roof slope',
   'site.intro':
@@ -351,6 +368,8 @@ module.exports = {
     '{innerWidth} − 2 × {clearanceRaw} mm (slide, {clearance} mm per side) = drawer box {boxWidth}',
   'views.notes.boxes':
     'Lower drawer box: {lowerSlideLength} deep, back {lowerBackHeight} high; upper: {upperSlideLength} deep, {upperBackHeight} high',
+  'views.notes.ceilingNoFlat':
+    'Ceiling: no flat part, {angle}° sloping down from the front to the floor ({roomDepth} mm)',
   'views.notes.ceiling': 'Ceiling: {flatDepth} mm flat, then {angle}° sloping down to the floor ({roomDepth} mm)',
   'views.notes.heading': 'CLEARANCES AND DIMENSIONS',
   'views.notes.height':

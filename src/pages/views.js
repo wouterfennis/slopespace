@@ -5,7 +5,7 @@ const { COL } = require('../page');
 module.exports = function ({ cfg, model, addPage, t }) {
   const { fmt } = t;
   const { IN, FLAT_DEPTH } = cfg;
-  const { THICKNESS, PHk, ANG, OX0, OZ0, OX1, OZ1, roofY, yi, cabinet, hx } = model;
+  const { THICKNESS, PHk, ANG, OX0, OZ0, OX1, OZ1, roofY, yi, cabinet, hx, hasTop } = model;
 
   // ================= PAGE 2: front + plan =================
   addPage(t('views.title'), '1:2,2', (svg) => {
@@ -130,7 +130,11 @@ module.exports = function ({ cfg, model, addPage, t }) {
         lowerCompartment: cabinet.compLow,
         upperCompartment: cabinet.compUp,
       }),
-      t('views.notes.ceiling', { flatDepth: FLAT_DEPTH, angle: fmt(ANG), roomDepth: IN.D }),
+      t(hasTop ? 'views.notes.ceiling' : 'views.notes.ceilingNoFlat', {
+        flatDepth: FLAT_DEPTH,
+        angle: fmt(ANG),
+        roomDepth: IN.D,
+      }),
       t('views.notes.backPanel', { backPanelThickness: PHk }),
       t('views.notes.sideWalls', { sideDepthLower: Math.round(yi(0)), sideDepthUpper: Math.round(yi(cabinet.H)) }),
       t('views.notes.boxes', {

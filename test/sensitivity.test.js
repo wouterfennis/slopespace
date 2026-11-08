@@ -10,7 +10,7 @@ const range = (from, to, step) => Array.from({ length: Math.floor((to - from) / 
 const variants = [
   ...range(250, 360, 5).map((v) => ['slides.lengthUpper', v]),
   ...range(200, 340, 20).map((v) => ['layout.lowerCompartmentHeight', v]),
-  ...range(30, 300, 30).map((v) => ['ceiling.flatDepth', v]),
+  ...[0, 20, 40, 70, 100, 130, 160, 190, 220, 250, 280].map((v) => ['ceiling.flatDepth', v]),
   ...range(1500, 1700, 50).map((v) => ['installation.width', v]),
 ];
 

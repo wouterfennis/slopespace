@@ -239,3 +239,20 @@ test('PDF: rate limit says busy, not failed', async () => {
     },
   );
 });
+
+test('form shows the minimum flat ceiling and the compartment range, matching the model', async () => {
+  const { minFlatDepth, MIN_COMPARTMENT, maxLowerCompartment } = require('../src/limits');
+  const d = dimensions();
+  const flatMin = minFlatDepth(d.installation);
+  const compMax = maxLowerCompartment(d.installation, d.ceiling.flatDepth);
+  await withServer(async ({ get, post }) => {
+    const html = await (await get('/')).text();
+    assert.ok(html.includes(`otherwise at least ${flatMin} mm`), 'flat ceiling minimum in hint');
+    assert.ok(html.includes(`between ${MIN_COMPARTMENT} and ${compMax} mm`), 'compartment range in hint');
+    assert.ok(html.includes(`min="${MIN_COMPARTMENT}" max="${compMax}"`), 'range on the input');
+    // The limits are exact: the model accepts the minimum and refuses one less with an error that names it.
+    const tooSmall = await post('/generate', formBody(['ceiling.flatDepth', flatMin - 1]));
+    assert.strictEqual(tooSmall.status, 422);
+    assert.match(await tooSmall.text(), new RegExp(`at least ${flatMin} mm`));
+  });
+});

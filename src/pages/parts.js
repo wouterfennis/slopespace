@@ -4,7 +4,8 @@ const { COL } = require('../page');
 
 module.exports = function ({ cfg, model, addPage, t }) {
   const { fmt } = t;
-  const { THICKNESS, BEVEL, slope, yi, cabinet, hx, boxFrontU, rowsAt, jointZ, crow, backLen, part, parts } = model;
+  const { THICKNESS, BEVEL, slope, yi, cabinet, hx, boxFrontU, rowsAt, jointZ, crow, backLen, part, parts, hasTop } =
+    model;
 
   // ================= parts =================
   function pdef(id) {
@@ -31,19 +32,26 @@ module.exports = function ({ cfg, model, addPage, t }) {
         col: '#c0392b',
       });
       [
-        [cabinet.H - THICKNESS, yi(cabinet.H)],
+        ...(hasTop ? [[cabinet.H - THICKNESS, yi(cabinet.H)]] : []),
         [cabinet.shelf0, yi(cabinet.shelf1)],
         [0, yi(18)],
       ].forEach(([z0, w]) => o.dash.push({ u: 0, v: cabinet.H - z0 - 18, w, h: 18, col: '#555' }));
-      o.chV = [0, 18, cabinet.H - cabinet.shelf1, cabinet.H - cabinet.shelf0, cabinet.H - THICKNESS, cabinet.H];
+      o.chV = [
+        0,
+        18,
+        cabinet.H - cabinet.shelf1,
+        cabinet.H - cabinet.shelf0,
+        ...(hasTop ? [cabinet.H - THICKNESS] : []),
+        cabinet.H,
+      ];
       o.vLeft = false;
       o.extra = [{ a: [0, 0], b: [yi(cabinet.H), 0], off: -26, label: fmt(yi(cabinet.H)) }];
       o.notes = [
         t('parts.sideWall.holes'),
-        t('parts.sideWall.rows', {
+        t(hasTop ? 'parts.sideWall.rows' : 'parts.sideWall.rowsNoTop', {
           bottomRows: rowsAt(9).length,
           dividerRows: rowsAt((cabinet.shelf0 + cabinet.shelf1) / 2).length,
-          topRows: rowsAt(cabinet.H - 9).length,
+          topRows: hasTop ? rowsAt(cabinet.H - 9).length : 0,
         }),
         t('parts.sideWall.front', { cabinetHeight: cabinet.H }),
         t('parts.sideWall.dotted'),

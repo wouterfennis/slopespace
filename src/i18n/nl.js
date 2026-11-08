@@ -3,6 +3,8 @@
 module.exports = {
   'assembly.note.bottomCapacity':
     'Draagvermogen van de bodem: 9 mm met latten. Voor zware inhoud een extra lat toevoegen.',
+  'assembly.note.profileNoFlat':
+    'Profiel: dit ontwerp gaat uit van geen vlak plafond: het dak loopt {angle}° schuin vanaf het voorpaneel naar de vloer op {roomDepth} mm. De kast heeft geen bovenblad en is alleen zo hoog als de achterwand nog tot de voorkant reikt. Meet dit na in de inbouwruimte en geef afwijkingen door; alle schuine maten volgen daaruit.',
   'assembly.note.profile':
     'Profiel: dit ontwerp gaat uit van {flatDepth} mm vlak plafond vanaf het voorpaneel, daarna {angle}° schuin naar de vloer op {roomDepth} mm. Meet dit na in de inbouwruimte en geef afwijkingen door; alle schuine maten volgen daaruit.',
   'assembly.note.slideLength':
@@ -11,6 +13,8 @@ module.exports = {
     'De bovenste lade is een wig: voorin {upperFrontHeight} mm hoog, achterin {upperBackHeight} mm. Dat past bij een schuine achterkant, maar is minder ruim dan een rechte lade.',
   'assembly.note.weight':
     'Gewicht: een lege onderste lade weegt ca. {lowerWeight} kg, de bovenste ca. {upperWeight} kg (multiplex ca. {density} kg/m³). Met {contentsLow} tot {contentsHigh} kg kleding komt de onderste op {lowerTotalLow} tot {lowerTotalHigh} kg. Gebruik geleiders met een draagvermogen van minimaal 60 kg per paar.',
+  'assembly.step.bevelNoTop':
+    'Afschuinen: zaag de achterkant van de bodem ({nBase}) en het tussenschot ({nDivider}) met het zaagblad {bevel}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt er dan vlak tegenaan.',
   'assembly.step.bevel':
     'Afschuinen: zaag de achterkant van bodem ({nBase}), tussenschot ({nDivider}) en bovenblad ({nTop}) met het zaagblad {bevel}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt hier straks vlak tegenaan.',
   'assembly.step.bottoms':
@@ -21,6 +25,8 @@ module.exports = {
     'Kast: leg de bodem ({nBase}) plat op een vlakke vloer, afschuining naar achteren. Zet de zijwanden ({nSideWall}) rechtop aan weerszijden: onderkanten gelijk, voorkanten gelijk, de schuine kant naar achteren. Schroef 5×60 ({cornerScrewsBase} per hoek). Laat een helper ondersteunen.',
   'assembly.step.cut':
     'Zagen: volg de plaatindeling. De zijwanden ({nSideWall}) en bovenste ladezijden ({nDrawerSideUpper}) zijn trapezia/vijfhoeken die als paar uit één rechthoek komen: zaag eerst de rechte lijnen, dan de schuine lijn tussen de twee stukken. Schrijf het onderdeelnummer op elk stuk.',
+  'assembly.step.dividerNoTop':
+    'Plaats het tussenschot ({nDivider}) op een afstandsblok van {lowerCompartment} mm boven de bodem, fronten gelijk, en schroef het vast ({cornerScrewsDivider} per hoek). Er is geen bovenblad: de schuine achterwand sluit de kast bovenaan af (bovenste vak {upperCompartment} mm aan de voorkant).',
   'assembly.step.divider':
     'Zet het tussenschot ({nDivider}) op een afstandsblok van {lowerCompartment} mm boven de bodem, voorkanten gelijk, en schroef vast ({cornerScrewsDivider} per hoek). Zet daarna het bovenblad ({nTop}) op een blok van {upperCompartment} mm boven het tussenschot en schroef vast ({cornerScrewsTop} per hoek).',
   'assembly.step.drawerParts':
@@ -59,6 +65,7 @@ module.exports = {
   'config.error.compartment': 'dimensions.json: layout.lowerCompartmentHeight laat geen ruimte voor het bovenste vak',
   'config.error.date': 'dimensions.json: "project.date" moet de vorm JJJJ-MM-DD hebben',
   'config.error.flatDepth': 'dimensions.json: ceiling.flatDepth moet kleiner zijn dan installation.depth',
+  'config.error.nonNegative': 'dimensions.json: "{keyPath}" ontbreekt of is geen getal van 0 of meer',
   'config.error.missing': 'dimensions.json: "{keyPath}" ontbreekt of is geen positief getal',
   'config.legacyWarning':
     'Waarschuwing: {file} gebruikt oude Nederlandse sleutels ({keys}); hernoem ze naar de Engelse namen, zie dimensions.json.',
@@ -91,10 +98,13 @@ module.exports = {
   'explodedCabinet.assembly':
     'Montage: bodem plat op de vloer, zijwanden rechtop, dan tussenschot en bovenblad met afstandsblokken ({lowerCompartment} en {upperCompartment} mm).',
   'explodedCabinet.backPanel': 'Achterwand: schroeven 4×30, ca. elke 150 mm, op alle randen.',
+  'explodedCabinet.bevel1NoTop': 'Achterkanten van bodem en tussenschot {bevel}° afgeschuind,',
   'explodedCabinet.bevel1': 'Achterkanten van bodem, tussenschot en bovenblad {bevel}° afgeschuind,',
   'explodedCabinet.bevel2': 'zodat de schuine achterwand er vlak tegenaan ligt.',
   'explodedCabinet.joints1': 'Verbindingen: schroeven 5×60 vanuit de buitenzijde van de zijwand',
+  'explodedCabinet.joints2NoTop': 'in de kopse kant van bodem en tussenschot',
   'explodedCabinet.joints2': 'in de kopse kant van bodem, tussenschot en bovenblad',
+  'explodedCabinet.joints3NoTop': '(voorboren).',
   'explodedCabinet.joints3': '(5, 3 en 2 per hoek, voorboren).',
   'explodedCabinet.title': 'Explosietekening kast',
   'explodedDrawers.back': 'Achterpaneel is laag ({backHeight} mm): de zijkant loopt schuin naar beneden.',
@@ -114,6 +124,8 @@ module.exports = {
   'material.plywood9': 'multiplex 9',
   'model.drawerLower': 'onderste',
   'model.drawerUpper': 'bovenste',
+  'model.error.flatTooShallow':
+    'dimensions.json: ceiling.flatDepth ({flatDepth} mm) is te klein: de zijwanden komen {overshoot} mm voor de voorrand uit. Gebruik minimaal {minimum} mm, of 0 voor een dak dat helemaal tot de voorkant schuin loopt (geen bovenblad)',
   'model.error.compartmentLow':
     'dimensions.json: het {drawer} vak ({comp} mm) is te laag voor een lade met geleider (ladevoorkant {frontHeight} mm, minimaal {minHeight} mm); vergroot de inbouwhoogte of pas layout.lowerCompartmentHeight aan',
   'model.error.invalidShape':
@@ -136,6 +148,8 @@ module.exports = {
   'overview.note.handles': 'Per lade 2 greepstangen, 160 mm hartafstand.',
   'overview.note.wedge':
     'Ladebakken hebben een schuine achterkant die de dakhelling volgt; voorpanelen zijn rechthoekig, opliggend, 3 mm voeg.',
+  'overview.subheadingNoFlat':
+    'Kast {cabinetWidth} × {cabinetHeight} mm, achterkant schuin, geen vlak plafond: {angle}° schuin vanaf de voorkant naar de vloer op {roomDepth} mm',
   'overview.subheading':
     'Kast {cabinetWidth} × {cabinetHeight} mm, achterkant schuin: plafond {flatDepth} mm vlak, daarna {angle}° schuin naar de vloer op {roomDepth} mm',
   'overview.title': 'Overzicht',
@@ -204,6 +218,7 @@ module.exports = {
   'parts.sideWall.dotted': 'Gestippeld: panelen en geleiders (binnenzijde)',
   'parts.sideWall.front': 'Voorkant = linkerkant (verticale rand {cabinetHeight})',
   'parts.sideWall.holes': 'Gaten Ø5,5 verzonken aan de buitenzijde',
+  'parts.sideWall.rowsNoTop': 'Rijen: onder {bottomRows}, schot {dividerRows} gaten',
   'parts.sideWall.rows': 'Rijen: onder {bottomRows}, schot {dividerRows}, boven {topRows} gaten',
   'parts.title': 'Onderdelen {page}/{pageCount}',
   'partsList.backAndBottoms': 'achterwand en ladebodems',
@@ -312,8 +327,10 @@ module.exports = {
   'site.group.sheets': 'Plaatmateriaal',
   'site.group.slides': 'Kogelgeleiders',
   'site.hint.clearance': '13 mm voor 45 mm geleiders',
-  'site.hint.flatDepth': 'hoe ver het plafond horizontaal naar achteren loopt',
-  'site.hint.lowerCompartment': 'binnenmaat; het bovenste vak is de rest',
+  'site.hint.flatDepth':
+    'hoe ver het plafond horizontaal naar achteren loopt; 0 = schuin tot aan de voorkant (geen bovenblad), anders minimaal {flatMin} mm voor de getoonde maten',
+  'site.hint.lowerCompartment':
+    'binnenmaat, tussen {compMin} en {compMax} mm voor de getoonde maten; het bovenste vak is de rest',
   'site.hint.roomDepth': 'gemeten op de vloer, vanaf de voorkant',
   'site.hint.slideUpper': 'door de dakhelling beperkt',
   'site.intro':
@@ -351,6 +368,8 @@ module.exports = {
     '{innerWidth} − 2 × {clearanceRaw} mm (geleider, {clearance} mm per zijde) = ladebak {boxWidth}',
   'views.notes.boxes':
     'Ladebak onder: {lowerSlideLength} diep, achterkant {lowerBackHeight} hoog; boven: {upperSlideLength} diep, {upperBackHeight} hoog',
+  'views.notes.ceilingNoFlat':
+    'Plafond: geen vlak deel, {angle}° schuin vanaf de voorkant naar de vloer ({roomDepth} mm)',
   'views.notes.ceiling': 'Plafond: {flatDepth} mm vlak, dan {angle}° schuin naar de vloer ({roomDepth} mm)',
   'views.notes.heading': 'SPELING EN MATEN',
   'views.notes.height':

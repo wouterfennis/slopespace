@@ -1,4 +1,5 @@
 'use strict';
+const { minFlatDepth } = require('./limits');
 const {
   THICKNESS,
   THICKNESS_9,
@@ -43,11 +44,28 @@ function buildModel(cfg, t) {
   const yi = (z) => yo(z) - PHk; // inner face of the back panel
   const zlim = (u) => OZ1 - (u + DRAWER_SIDE_CLEARANCE - yi(OZ1)) / slope; // highest point for the drawer side at depth u
 
-  const cabinet = { W: IN.B - 2 * SIDE_CLEARANCE, H: IN.H - HEIGHT_CLEARANCE, clr: SLIDE_CLEARANCE };
+  // flatDepth 0 = no flat ceiling: the roof slopes all the way to the front, so the cabinet has no top panel and is
+  // only as high as the sloped back panel still reaches the front edge (the side walls end in a point).
+  const hasTop = FLAT_DEPTH > 0;
+  const maxHeight = IN.H - HEIGHT_CLEARANCE;
+  const apexHeight = Math.floor(OZ1 - (BACK_PANEL_CLEARANCE + PHk - OYT) / slope);
+  const cabinet = {
+    W: IN.B - 2 * SIDE_CLEARANCE,
+    H: hasTop ? maxHeight : Math.min(maxHeight, apexHeight),
+    clr: SLIDE_CLEARANCE,
+  };
+  if (hasTop && yi(cabinet.H) < 0)
+    throw new Error(
+      t('model.error.flatTooShallow', {
+        flatDepth: FLAT_DEPTH,
+        overshoot: (-yi(cabinet.H)).toFixed(1),
+        minimum: minFlatDepth({ width: IN.B, height: IN.H, depth: IN.D }),
+      }),
+    );
   cabinet.inW = cabinet.W - 2 * THICKNESS;
   cabinet.boxW = cabinet.inW - 2 * cabinet.clr;
   cabinet.compLow = config.layout.lowerCompartmentHeight;
-  cabinet.compUp = cabinet.H - 3 * THICKNESS - cabinet.compLow;
+  cabinet.compUp = cabinet.H - (hasTop ? 3 : 2) * THICKNESS - cabinet.compLow;
   cabinet.shelf0 = THICKNESS + cabinet.compLow;
   cabinet.shelf1 = cabinet.shelf0 + THICKNESS;
   // Longest slide (mm) for which the back of the drawer is still at least SLIDE_HEIGHT high.
@@ -111,7 +129,7 @@ function buildModel(cfg, t) {
     const m = d > 300 ? 50 : 12;
     return Array.from({ length: n }, (_, i) => m + (i * (d - 2 * m)) / (n - 1));
   };
-  const jointZ = [9, (cabinet.shelf0 + cabinet.shelf1) / 2, cabinet.H - 9];
+  const jointZ = [9, (cabinet.shelf0 + cabinet.shelf1) / 2, ...(hasTop ? [cabinet.H - 9] : [])];
   const crow = (H) => {
     if (H <= 70) return [Math.round(H * 0.25), Math.round(H * 0.75)];
     const n = Math.max(2, Math.round((H - 50) / 90) + 1); // at least 2 rows: otherwise division by zero
@@ -149,16 +167,20 @@ function buildModel(cfg, t) {
         cabinetHeight: cabinet.H,
       }),
     },
-    {
-      id: 'top',
-      name: t('part.top.name'),
-      qty: 1,
-      L: cabinet.inW,
-      W: Math.round(yi(cabinet.H - THICKNESS)),
-      t: 18,
-      mat: t('material.plywood18'),
-      note: t('part.bevelNote', { bevel: fmt(BEVEL), depth: Math.round(yi(cabinet.H)) }),
-    },
+    ...(hasTop
+      ? [
+          {
+            id: 'top',
+            name: t('part.top.name'),
+            qty: 1,
+            L: cabinet.inW,
+            W: Math.round(yi(cabinet.H - THICKNESS)),
+            t: 18,
+            mat: t('material.plywood18'),
+            note: t('part.bevelNote', { bevel: fmt(BEVEL), depth: Math.round(yi(cabinet.H)) }),
+          },
+        ]
+      : []),
     {
       id: 'base',
       name: t('part.base.name'),
@@ -344,6 +366,7 @@ function buildModel(cfg, t) {
   });
 
   return {
+    hasTop,
     THICKNESS,
     THICKNESS_9,
     slope,

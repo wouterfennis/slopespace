@@ -8,6 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { generate } = require('../generate');
 const C = require('../src/constants');
+const { minFlatDepth, MIN_COMPARTMENT, maxLowerCompartment } = require('../src/limits');
 const { createTranslator, LOCALES, DEFAULT_LOCALE } = require('../src/i18n');
 const { renderPdf: defaultRenderPdf, findChromium } = require('../src/output/pdf');
 const { pdfFileName, bookFile } = require('../src/output/files');
@@ -156,14 +157,33 @@ ${content}
 </body></html>`;
 }
 
+// Limits for the dimensions in the form (flat ceiling and compartment), from the values shown; the defaults when those
+// are unusable. The page is static, so these follow the values as they were when the page was made.
+function limitsFor(values) {
+  const num = (keyPath) => {
+    const v = getPath(values, keyPath);
+    return typeof v === 'number' && isFinite(v) && v > 0 ? v : getPath(DEFAULTS, keyPath);
+  };
+  const installation = {
+    width: num('installation.width'),
+    height: num('installation.height'),
+    depth: num('installation.depth'),
+  };
+  const flat = getPath(values, 'ceiling.flatDepth');
+  const compartmentMax = maxLowerCompartment(installation, typeof flat === 'number' && flat > 0 ? flat : 0);
+  return { flatMin: minFlatDepth(installation), compMin: MIN_COMPARTMENT, compMax: compartmentMax };
+}
+
 function formPage(t, nonce, values, errorMessage) {
+  const limits = limitsFor(values);
+  const ranges = { 'layout.lowerCompartmentHeight': [limits.compMin, limits.compMax] };
   const groups = FIELDS.map(([groupKey, fields]) => {
     const rows = fields
       .map(
         ([keyPath, labelKey, hintKey]) => `
       <label class="row"><span>${esc(t(labelKey))} (mm)</span>
-        <input type="number" name="${keyPath}" value="${esc(getPath(values, keyPath) ?? '')}" min="1" step="any" required inputmode="decimal">
-        ${hintKey ? `<small>${esc(t(hintKey))}</small>` : ''}</label>`,
+        <input type="number" name="${keyPath}" value="${esc(getPath(values, keyPath) ?? '')}" min="${ranges[keyPath]?.[0] ?? (keyPath === 'ceiling.flatDepth' ? 0 : 1)}"${ranges[keyPath] ? ` max="${ranges[keyPath][1]}"` : ''} step="any" required inputmode="decimal">
+        ${hintKey ? `<small>${esc(t(hintKey, limits))}</small>` : ''}</label>`,
       )
       .join('');
     return `<fieldset><h2>${esc(t(groupKey))}</h2>${rows}</fieldset>`;

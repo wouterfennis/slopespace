@@ -4,7 +4,7 @@ const { COL } = require('../page');
 
 module.exports = function ({ cfg, model, addPage, t }) {
   const { fmt } = t;
-  const { THICKNESS, BEVEL, slope, yo, yi, cabinet, sidePoly, nr, part } = model;
+  const { THICKNESS, BEVEL, slope, yo, yi, cabinet, sidePoly, nr, part, hasTop } = model;
 
   addPage(t('explodedCabinet.title'), t('scale.isometric3'), (svg) => {
     const I = fitIso(
@@ -44,18 +44,22 @@ module.exports = function ({ cfg, model, addPage, t }) {
         ],
         col: COL.ply2,
       },
-      {
-        n: nr('top'),
-        x: [THICKNESS, cabinet.W - THICKNESS],
-        poly: [
-          [0, cabinet.H - THICKNESS],
-          [yi(cabinet.H - THICKNESS), cabinet.H - THICKNESS],
-          [yi(cabinet.H), cabinet.H],
-          [0, cabinet.H],
-        ],
-        off: [0, 0, 200],
-        col: COL.ply2,
-      },
+      ...(hasTop
+        ? [
+            {
+              n: nr('top'),
+              x: [THICKNESS, cabinet.W - THICKNESS],
+              poly: [
+                [0, cabinet.H - THICKNESS],
+                [yi(cabinet.H - THICKNESS), cabinet.H - THICKNESS],
+                [yi(cabinet.H), cabinet.H],
+                [0, cabinet.H],
+              ],
+              off: [0, 0, 200],
+              col: COL.ply2,
+            },
+          ]
+        : []),
       {
         n: nr('backPanel'),
         x: [0, cabinet.W / 2],
@@ -87,12 +91,12 @@ module.exports = function ({ cfg, model, addPage, t }) {
       t('explodedCabinet.assembly', { lowerCompartment: cabinet.compLow, upperCompartment: cabinet.compUp }),
       { anchor: 'start', size: 14, halo: false },
     );
-    legend(svg, 960, 180, ['sideWall', 'top', 'base', 'divider', 'backPanel'], part, t);
+    legend(svg, 960, 180, ['sideWall', ...(hasTop ? ['top'] : []), 'base', 'divider', 'backPanel'], part, t);
     [
       t('explodedCabinet.joints1'),
-      t('explodedCabinet.joints2'),
-      t('explodedCabinet.joints3'),
-      t('explodedCabinet.bevel1', { bevel: fmt(BEVEL) }),
+      t(hasTop ? 'explodedCabinet.joints2' : 'explodedCabinet.joints2NoTop'),
+      t(hasTop ? 'explodedCabinet.joints3' : 'explodedCabinet.joints3NoTop'),
+      t(hasTop ? 'explodedCabinet.bevel1' : 'explodedCabinet.bevel1NoTop', { bevel: fmt(BEVEL) }),
       t('explodedCabinet.bevel2'),
       t('explodedCabinet.backPanel'),
     ].forEach((l, i) => svg.text(960, 360 + i * 22, l, { anchor: 'start', size: 13, halo: false }));
