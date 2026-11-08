@@ -1,0 +1,148 @@
+'use strict';
+// The website: language choice (dropdown, cookie, browser language), generating, files per language, errors.
+const test = require('node:test');
+const assert = require('node:assert');
+const { createServer, fromAcceptLanguage } = require('../site/server');
+const { dimensions } = require('./helpers');
+
+// Form body for the default dimensions, with optional changes: formBody(['slides.lengthUpper', 360]).
+function formBody(...changes) {
+  const d = dimensions(...changes);
+  const fields = {
+    'installation.width': d.installation.width,
+    'installation.height': d.installation.height,
+    'installation.depth': d.installation.depth,
+    'ceiling.flatDepth': d.ceiling.flatDepth,
+    'layout.lowerCompartmentHeight': d.layout.lowerCompartmentHeight,
+    'slides.lengthLower': d.slides.lengthLower,
+    'slides.lengthUpper': d.slides.lengthUpper,
+    'slides.clearance': d.slides.clearance,
+    'sheet.length': d.sheet.length,
+    'sheet.width': d.sheet.width,
+    'sheet.kerf': d.sheet.kerf,
+  };
+  return new URLSearchParams(fields).toString();
+}
+
+async function withServer(fn) {
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const get = (path, headers = {}) => fetch(base + path, { redirect: 'manual', headers });
+  const post = (path, body, headers = {}) =>
+    fetch(base + path, {
+      method: 'POST',
+      redirect: 'manual',
+      body,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...headers },
+    });
+  try {
+    await fn({ get, post });
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+test('fromAcceptLanguage picks the first supported language', () => {
+  assert.strictEqual(fromAcceptLanguage('nl-NL,nl;q=0.9,en;q=0.8'), 'nl');
+  assert.strictEqual(fromAcceptLanguage('fr-FR,fr;q=0.9,en;q=0.8'), 'en');
+  assert.strictEqual(fromAcceptLanguage('fr-FR'), null);
+  assert.strictEqual(fromAcceptLanguage(undefined), null);
+});
+
+test('form: English by default, dropdown with both languages, nonce-based CSP', async () => {
+  await withServer(async ({ get }) => {
+    const res = await get('/');
+    const html = await res.text();
+    assert.strictEqual(res.status, 200);
+    assert.match(html, /<html lang="en">/);
+    assert.match(html, /Knee wall drawer unit/);
+    assert.match(html, /<option value="en" selected>English<\/option>/);
+    assert.match(html, /<option value="nl">Nederlands<\/option>/);
+    const csp = res.headers.get('content-security-policy');
+    assert.match(csp, /script-src 'nonce-[\w+/=]+'/);
+    assert.doesNotMatch(csp.match(/script-src[^;]*/)[0], /unsafe/);
+  });
+});
+
+test('language: browser language, ?lang= (remembered in a cookie), cookie, unknown value ignored', async () => {
+  await withServer(async ({ get }) => {
+    assert.match(await (await get('/', { 'Accept-Language': 'nl-NL,nl;q=0.9' })).text(), /<html lang="nl">/);
+
+    const asked = await get('/?lang=nl');
+    assert.match(await asked.text(), /Ladeblok knieschot/);
+    assert.match(asked.headers.get('set-cookie'), /^lang=nl;/);
+
+    // the cookie wins over the browser language
+    const cookie = await get('/', { Cookie: 'lang=nl', 'Accept-Language': 'en' });
+    assert.match(await cookie.text(), /<html lang="nl">/);
+
+    const unknown = await get('/?lang=xx', { Cookie: 'lang=nl' });
+    assert.match(await unknown.text(), /<html lang="nl">/);
+    assert.strictEqual(unknown.headers.get('set-cookie'), null);
+  });
+});
+
+test('generate: result page and files per language, CSV always English', async () => {
+  await withServer(async ({ get, post }) => {
+    const created = await post('/generate', formBody());
+    assert.strictEqual(created.status, 303);
+    const location = created.headers.get('location');
+    assert.match(location, /^\/b\/[0-9a-f]{24}\/$/);
+
+    const en = await (await get(location, { Cookie: 'lang=en' })).text();
+    assert.match(en, /Your drawings are ready/);
+    assert.match(en, new RegExp(`${location}en/drawing-book\\.html`));
+    const bookEn = await get(`${location}en/drawing-book.html`);
+    assert.strictEqual(bookEn.status, 200);
+    assert.match(await bookEn.text(), /Assembly sequence/);
+
+    // the same result in the other language, without entering the dimensions again
+    const nl = await (await get(`${location}?lang=nl`)).text();
+    assert.match(nl, /Je tekeningen zijn klaar/);
+    assert.match(nl, new RegExp(`${location}nl/tekeningenboek\\.html`));
+    const bookNl = await get(`${location}nl/tekeningenboek.html`);
+    assert.match(await bookNl.text(), /Montagevolgorde/);
+    const svgNl = await get(`${location}nl/01-overzicht.svg`);
+    assert.strictEqual(svgNl.headers.get('content-type'), 'image/svg+xml');
+
+    const csv = await get(`${location}nl/cut-list.csv`);
+    assert.match(csv.headers.get('content-disposition'), /attachment/);
+    const bytes = new Uint8Array(await csv.arrayBuffer());
+    assert.deepStrictEqual([...bytes.slice(0, 3)], [0xef, 0xbb, 0xbf], 'UTF-8 BOM for Excel');
+    assert.match(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes), /^\uFEFFNo,Part,Quantity,/);
+  });
+});
+
+test('bad dimensions: 422 with the message in the chosen language', async () => {
+  await withServer(async ({ post }) => {
+    const bad = formBody(['slides.lengthUpper', 360]);
+    const en = await post('/generate', bad, { Cookie: 'lang=en' });
+    assert.strictEqual(en.status, 422);
+    assert.match(await en.text(), /is too long for the upper drawer/);
+    const nl = await post('/generate', bad, { Cookie: 'lang=nl' });
+    assert.strictEqual(nl.status, 422);
+    assert.match(await nl.text(), /is te lang voor de bovenste lade/);
+  });
+});
+
+test('not found: unknown result, unknown language, file outside the output', async () => {
+  await withServer(async ({ get, post }) => {
+    assert.strictEqual((await get('/b/000000000000000000000000/')).status, 404);
+    assert.strictEqual((await get('/nope')).status, 404);
+    const location = (await post('/generate', formBody())).headers.get('location');
+    assert.strictEqual((await get(`${location}xx/cut-list.csv`)).status, 404);
+    assert.strictEqual((await get(`${location}en/..%2Fdimensions.json`)).status, 404);
+    assert.strictEqual((await get(`${location}en/does-not-exist.svg`)).status, 404);
+  });
+});
+
+test('health check and oversized request', async () => {
+  await withServer(async ({ get, post }) => {
+    assert.strictEqual(await (await get('/health')).text(), 'ok');
+    const tooLarge = await post('/generate', 'x='.padEnd(20000, 'a')).catch((e) => e);
+    // either a clean 413 or the connection is closed because the body is rejected
+    if (tooLarge instanceof Error) assert.ok(tooLarge);
+    else assert.strictEqual(tooLarge.status, 413);
+  });
+});

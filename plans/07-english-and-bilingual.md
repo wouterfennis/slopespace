@@ -16,9 +16,12 @@
 
 ## Status
 - **7.1 done** (commit 295832f, tag `before-english`): everything in English; output unchanged.
-- **7.2 and 7.3 done together**: all user-visible text is in `src/i18n/nl.js` and `en.js` (about 250 keys, generated from the code with a script and then reviewed), the Dutch output is byte-identical to before, and English output works with `--lang en`. Tests: catalogue key/parameter parity, no unused or missing keys, English smoke run, default language.
-- **7.4 partly done**: `--lang` option, locale validation, `<html lang>`. Still open: default language `en` (it is `nl` for now so the example and snapshots stay as they are), English CSV (`,` separator, decimal point, fixed English file names) and localised SVG/book file names.
-- **Open**: 7.4 remainder, 7.5 website, 7.6 (label width check, snapshots per language), 7.7 (docs and `example/en`).
+- **7.2 and 7.3 done** (commit 7fa1e17): all user-visible text is in `src/i18n/nl.js` and `en.js`; Dutch output was byte-identical to before; English works.
+- **7.4 done**: `--lang`, default language English, CSV files always English (comma separated, decimal point, fixed English names `cut-list.csv`, `sheet-layout.csv`, `saw-cuts.csv`, `parts-list.csv`; produced from a second English run when another language is selected), book and SVG names follow the language.
+- **7.5 done**: website with a language dropdown (cookie, `?lang=`, browser language), result pages and files per language without re-entering dimensions, errors in the chosen language, nonce-based CSP.
+- **7.6 done**: tests for catalogue parity, used/unused keys, English and Dutch runs, the website, snapshots (CSV is English only, so one set) and a label-width check. The check found text running off the page (also in the old Dutch text); the exploded-cabinet note is now split over three lines.
+- **7.7 done**: README, CONTRIBUTING, CLAUDE.md and `example/en` + `example/nl`.
+- Plan 07 is complete. PDF output is plan 08.
 
 ## Decisions for the user (before starting)
 1. **File and config names. Decided: rename everything to English** (`genereer.js` -> `generate.js`, `maten.json` -> `dimensions.json`, English config keys such as `inbouwruimte` -> `installation`). `loadConfig` still accepts the old Dutch keys with a one-time warning, so existing files keep working; the shim can be removed later.

@@ -10,6 +10,9 @@ const nodeGlobals = {
   URL: 'readonly',
   URLSearchParams: 'readonly',
   setInterval: 'readonly',
+  clearInterval: 'readonly',
+  TextDecoder: 'readonly',
+  fetch: 'readonly',
 };
 
 module.exports = [

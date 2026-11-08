@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { dimensions, generate } = require('./helpers');
 
-for (const f of ['zaaglijst.csv', 'stuklijst.csv', 'plaatindeling.csv', 'zaagsneden.csv']) {
+for (const f of ['cut-list.csv', 'parts-list.csv', 'sheet-layout.csv', 'saw-cuts.csv']) {
   test('snapshot ' + f, () => {
     const r = generate(dimensions());
     try {

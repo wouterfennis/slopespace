@@ -1,7 +1,7 @@
 # Ladeblok knieschot – working agreements for Claude
 
 Generator (Node.js ≥ 22, no runtime dependencies) that turns `dimensions.json` into a drawing book for a
-two-drawer unit under a sloped roof ("knieschot", knee wall): SVG sheets, `tekeningenboek.html` and four CSV files.
+two-drawer unit under a sloped roof ("knieschot", knee wall): SVG sheets, `drawing-book.html` (HTML) and four CSV files.
 See [README.md](README.md) for usage and [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules.
 
 ## Language
@@ -9,13 +9,13 @@ The project is **English**: identifiers, code comments, commit messages and proj
 plans, `.claude/`). All user-visible text (drawings, book, CSVs, messages) comes from the catalogues in
 `src/i18n/` (`nl.js`, `en.js`): never put Dutch or English prose directly in code, use `t('key', { param })` with named
 parameters, and keep both catalogues in sync (a test checks keys and parameters). `--lang nl|en` selects the language
-(default still `nl`; see [plan 07](plans/07-english-and-bilingual.md) for what is left). Old commit messages stay Dutch.
+(default `en`; CSV files are always English; see [plan 07](plans/07-english-and-bilingual.md) for what is left). Old commit messages stay Dutch.
 
 ## Commands
 - `npm run check` – Prettier check, ESLint and tests. Must be green before every commit (also runs in CI, Node 22 and 24).
 - `npm run format` – apply Prettier.
 - `npm test` / `npm run test:update` – run tests / deliberately update snapshots.
-- `npm run example` – regenerate `example/` with the default dimensions.
+- `npm run example` – regenerate `example/nl` and `example/en` with the default dimensions.
 - `node generate.js [dimensions.json] [output dir] [--lang nl|en] [--verbose]` – run the generator. `out/` is gitignored.
 - `npm run site` – web server (`site/server.js`), also shipped as a Docker image (Podman works too).
 

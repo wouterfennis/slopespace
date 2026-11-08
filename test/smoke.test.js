@@ -11,7 +11,7 @@ test('default dimensions: all files are created and clean', () => {
     assert.strictEqual(r.status, 0, r.stderr);
     const svgs = files(r.map, '.svg');
     assert.strictEqual(svgs.length, 17);
-    for (const f of ['zaaglijst.csv', 'plaatindeling.csv', 'stuklijst.csv', 'tekeningenboek.html']) {
+    for (const f of ['cut-list.csv', 'sheet-layout.csv', 'parts-list.csv', 'drawing-book.html']) {
       assert.ok(fs.existsSync(path.join(r.map, f)), f + ' is missing');
     }
     for (const f of fs.readdirSync(r.map)) {
@@ -32,11 +32,11 @@ test('default dimensions: all files are created and clean', () => {
   }
 });
 
-test('unusable dimensions give a Fout: message without a stack trace', () => {
+test('unusable dimensions give an Error: message without a stack trace', () => {
   const r = generate(dimensions(['slides.lengthUpper', 600]));
   try {
     assert.strictEqual(r.status, 1);
-    assert.match(r.stderr, /^Fout: dimensions\.json: /);
+    assert.match(r.stderr, /^Error: dimensions\.json: /);
     assert.doesNotMatch(r.stderr, /\n\s+at /);
   } finally {
     r.cleanUp();

@@ -10,7 +10,7 @@ const { writeOutput } = require('./src/output');
 const { createTranslator } = require('./src/i18n');
 
 // Language of the generated output when --lang is not given.
-const DEFAULT_LOCALE = 'nl';
+const DEFAULT_LOCALE = 'en';
 
 // The order of the sheets is the order in this list (followed by the sheet layouts).
 const pageModules = [
@@ -23,16 +23,35 @@ const pageModules = [
 ];
 
 // Generates all sheets and files. Throws an Error for unusable dimensions.
-function generate({ configFile, outDir, verbose = false, locale = DEFAULT_LOCALE }) {
-  const t = createTranslator(locale);
-  const cfg = makeCfg(loadConfig(configFile, t));
+// Model, drawing sheets and sheet layout for one language.
+function buildAll(cfg, t) {
   const model = buildModel(cfg, t);
   const register = makeRegister();
   const ctx = { cfg, model, addPage: register.addPage, t };
   pageModules.forEach((pageModule) => pageModule(ctx));
   const nesting = sheetLayout(ctx);
+  return { model, pages: register.pages, nesting, t };
+}
+
+// quiet: no progress messages on the console (used by the website).
+function generate({ configFile, outDir, verbose = false, quiet = false, locale = DEFAULT_LOCALE }) {
+  const t = createTranslator(locale);
+  const cfg = makeCfg(loadConfig(configFile, t));
+  const main = buildAll(cfg, t);
+  // The CSV files are always English: use a second, English run when another language is selected.
+  const csvSource = locale === 'en' ? main : buildAll(cfg, createTranslator('en'));
   fs.mkdirSync(outDir, { recursive: true });
-  writeOutput({ cfg, model, pages: register.pages, nesting, outDir, verbose, t });
+  writeOutput({
+    cfg,
+    model: main.model,
+    pages: main.pages,
+    nesting: main.nesting,
+    outDir,
+    verbose,
+    quiet,
+    t,
+    csvSource,
+  });
 }
 
 // Splits the command line into positional arguments and options.

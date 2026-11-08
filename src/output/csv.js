@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { sawCuts } = require('../nesting');
 
-// Rows -> CSV text (semicolon, BOM for Excel, quotes where needed).
+// Rows -> CSV text (comma separated, BOM for Excel, quotes where needed).
 const csv = (rows) =>
   '\uFEFF' +
   rows
@@ -11,9 +11,9 @@ const csv = (rows) =>
       r
         .map((c) => {
           const t = String(c);
-          return /[;"\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+          return /[,"\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
         })
-        .join(';'),
+        .join(','),
     )
     .join('\r\n') +
   '\r\n';

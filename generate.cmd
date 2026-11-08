@@ -6,6 +6,6 @@ if errorlevel 1 (
   echo Something went wrong. Check dimensions.json and that Node.js is installed.
 ) else (
   echo.
-  echo Done. Open out\tekeningenboek.html
+  echo Done. Open out\drawing-book.html
 )
 pause

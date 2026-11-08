@@ -1,5 +1,5 @@
 'use strict';
-// Every variation of the dimensions must succeed without NaN, or give a clean "Fout:" message. This would have caught the crow() bug.
+// Every variation of the dimensions must succeed without NaN, or give a clean "Error:" message. This would have caught the crow() bug.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -25,7 +25,7 @@ for (const [keyPath, value] of variants) {
         }
       } else {
         assert.strictEqual(r.status, 1);
-        assert.match(r.stderr, /^Fout: /, r.stderr.slice(0, 300));
+        assert.match(r.stderr, /^Error: /, r.stderr.slice(0, 300));
         assert.doesNotMatch(r.stderr, /\n\s+at /, 'stack trace in error message');
       }
     } finally {

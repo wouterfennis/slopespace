@@ -14,31 +14,31 @@ No dependencies to run it: only [Node.js](https://nodejs.org) (version 22 or new
 
 | Output | Contents |
 | --- | --- |
-| `tekeningenboek.html` | The whole book in one file, printable on A3 landscape: cut and parts list, assembly steps, all drawings |
-| `*.svg` (17 sheets) | Isometric overview, front and side views, sections, exploded views, parts with holes and dimensions, sheet layouts |
-| `zaaglijst.csv` | All parts with dimensions, quantity, material and grain |
-| `plaatindeling.csv` | Position of every part on every sheet |
-| `zaagsneden.csv` | Saw cuts per sheet in executable order |
-| `stuklijst.csv` | Sheets, slides, screws and other hardware |
+| `drawing-book.html` (Dutch: `tekeningenboek.html`) | The whole book in one file, printable on A3 landscape: cut and parts list, assembly steps, all drawings |
+| `*.svg` (17 sheets, names follow the language) | Isometric overview, front and side views, sections, exploded views, parts with holes and dimensions, sheet layouts |
+| `cut-list.csv` | All parts with dimensions, quantity, material and grain |
+| `sheet-layout.csv` | Position of every part on every sheet |
+| `saw-cuts.csv` | Saw cuts per sheet in executable order |
+| `parts-list.csv` | Sheets, slides, screws and other hardware |
 
-A ready-made example with the default dimensions is in [example/](example/); open
-[example/tekeningenboek.html](example/tekeningenboek.html) in a browser.
+The drawings, the book and the messages are available in English and Dutch (`--lang en` / `--lang nl`, default
+English). The CSV files are always English (comma separated, decimal point), so they work the same in every language.
 
-> The generated output (drawings, book, CSV files and messages) is available in Dutch and English: add
-> `--lang en` or `--lang nl` (default `nl` for now). The example in [example/](example/) is Dutch. A language
-> dropdown on the website and English CSV file names are planned, see [plans/07-english-and-bilingual.md](plans/07-english-and-bilingual.md).
+Ready-made examples with the default dimensions are in [example/en/](example/en/) and [example/nl/](example/nl/);
+open [example/en/drawing-book.html](example/en/drawing-book.html) in a browser.
+
 
 ## Example
 
 From the default dimensions (installation space 1600 × 700 × 800 mm):
 
-![Isometric overview of the drawer unit](example/01-overzicht.svg)
+![Isometric overview of the drawer unit](example/en/01-overview.svg)
 
-![Exploded view of the cabinet](example/04-explosietekening-kast.svg)
+![Exploded view of the cabinet](example/en/04-exploded-view-of-the-cabinet.svg)
 
-![Layout of the first 18 mm sheet](example/13-plaatindeling-1-5-18-mm.svg)
+![Layout of the first 18 mm sheet](example/en/13-sheet-layout-1-5-18-mm.svg)
 
-The other sheets (views, sections, the sixteen parts with holes and dimensions, assembly steps) are in [example/](example/).
+The other sheets (views, sections, the sixteen parts with holes and dimensions, assembly steps) are in [example/en/](example/en/).
 
 ## Quick start
 
@@ -48,7 +48,7 @@ cd ladeblok-knieschot
 node generate.js
 ```
 
-Then open `out/tekeningenboek.html`. On Windows you can also double-click `generate.cmd`.
+Then open `out/drawing-book.html`. On Windows you can also double-click `generate.cmd`.
 
 Your own dimensions or another output directory: `node generate.js my-dimensions.json my-output`.
 Choose the language of the output with `--lang en` or `--lang nl`.
@@ -57,13 +57,16 @@ With `--verbose` the script also shows the calculated drawer dimensions and the 
 With unusable dimensions the script stops with a clear message, for example:
 
 ```text
-Fout: dimensions.json: "slides.lengthUpper" (360 mm) is te lang voor de bovenste lade; door de dakhelling is maximaal 350 mm mogelijk
+Error: dimensions.json: "slides.lengthUpper" (360 mm) is too long for the upper drawer; the roof slope allows at most 350 mm (back height 35.7 mm)
 ```
 
 ## As a website (Docker)
 
 A small web server ([site/server.js](site/server.js)) puts the generator behind a form: enter dimensions, open the
-drawing book, download the individual SVGs and CSVs. Results are kept for one hour.
+drawing book, download the individual SVGs and CSVs. A dropdown in the top right switches the whole site, and the
+drawings and book you get, between English and Dutch; the choice is remembered in a cookie, and the browser language
+is used the first time. On the result page you can switch language without entering the dimensions again. Results
+are kept for one hour.
 
 ```bash
 docker compose up --build        # then http://localhost:3000
@@ -123,7 +126,7 @@ Background, decisions and open points are in [notes.md](notes.md).
 
 ## Sheet layout and grain
 
-- The layout is guillotine: every cut runs through to the edge of the piece, so everything can be cut on a table saw. `zaagsneden.csv` gives the cuts per sheet in executable order (large cuts first).
+- The layout is guillotine: every cut runs through to the edge of the piece, so everything can be cut on a table saw. `saw-cuts.csv` gives the cuts per sheet in executable order (large cuts first).
 - Grain runs along the length of the sheet. Parts may only be rotated if they have free grain (`grain` in `src/model.js`: back panel, drawer bottoms, battens and the inner fronts and backs of the drawers). The Nerf column in the cut list shows this.
 - The layout tries four placement orders and picks the one with the fewest sheets.
 
@@ -134,7 +137,7 @@ npm install
 npm run check        # formatting, lint and tests
 npm test             # tests only
 npm run format       # Prettier
-npm run example      # regenerate example/
+npm run example      # regenerate example/nl and example/en
 npm run test:update  # update snapshots after a deliberate change
 ```
 

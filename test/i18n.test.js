@@ -21,11 +21,16 @@ function sourceFiles(dir = ROOT, out = []) {
   return out;
 }
 
+// Keys called directly as t('key'), and every quoted string in the source (keys can also be kept in tables).
 const usedKeys = () => {
-  const keys = new Set();
-  for (const file of sourceFiles())
-    for (const m of fs.readFileSync(file, 'utf8').matchAll(/\bt\(\s*'([\w.]+)'/g)) keys.add(m[1]);
-  return keys;
+  const called = new Set(),
+    quoted = new Set();
+  for (const file of sourceFiles()) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const m of text.matchAll(/\bt\(\s*'([\w.]+)'/g)) called.add(m[1]);
+    for (const m of text.matchAll(/'([\w.]+)'/g)) quoted.add(m[1]);
+  }
+  return { called, quoted };
 };
 
 test('all languages have exactly the same keys', () => {
@@ -55,10 +60,10 @@ test('all languages use the same parameters per key, and no text is empty', () =
 });
 
 test('every key used in the source exists, and every key in the catalogue is used', () => {
-  const used = usedKeys();
+  const { called, quoted } = usedKeys();
   const defined = new Set(Object.keys(catalogs.en));
-  for (const key of used) assert.ok(defined.has(key), `key ${key} is used but not defined`);
-  for (const key of defined) assert.ok(used.has(key), `key ${key} is defined but not used`);
+  for (const key of called) assert.ok(defined.has(key), `key ${key} is used but not defined`);
+  for (const key of defined) assert.ok(quoted.has(key), `key ${key} is defined but not used`);
 });
 
 test('translator: fills parameters, rejects missing keys, parameters and unknown languages', () => {
@@ -78,7 +83,7 @@ test('English output: all files are created and nothing is left unfilled', () =>
       const text = fs.readFileSync(path.join(r.map, f), 'utf8');
       assert.ok(!/NaN|undefined|Infinity|\{\w+\}/.test(text), `${f} contains NaN/undefined/{param}`);
     }
-    const html = fs.readFileSync(path.join(r.map, 'tekeningenboek.html'), 'utf8');
+    const html = fs.readFileSync(path.join(r.map, 'drawing-book.html'), 'utf8');
     assert.match(html, /<html lang="en">/);
     assert.match(html, /Assembly sequence/);
   } finally {
@@ -86,12 +91,27 @@ test('English output: all files are created and nothing is left unfilled', () =>
   }
 });
 
-test('Dutch output is the default', () => {
+test('English is the default language', () => {
   const r = generate(dimensions());
+  try {
+    assert.strictEqual(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^Done: 17 pages/);
+    assert.ok(fs.existsSync(path.join(r.map, 'drawing-book.html')));
+  } finally {
+    r.cleanUp();
+  }
+});
+
+test('Dutch output: book and drawings are Dutch, the CSV files stay English', () => {
+  const r = generate(dimensions(), ['--lang', 'nl']);
   try {
     assert.strictEqual(r.status, 0, r.stderr);
     assert.match(r.stdout, /^Klaar: 17 bladen/);
     assert.match(fs.readFileSync(path.join(r.map, 'tekeningenboek.html'), 'utf8'), /<html lang="nl">/);
+    assert.ok(files(r.map, '.svg').includes('01-overzicht.svg'));
+    const cutList = fs.readFileSync(path.join(r.map, 'cut-list.csv'), 'utf8');
+    assert.match(cutList, /^\uFEFFNo,Part,Quantity,/);
+    assert.match(cutList, /Side wall of cabinet/);
   } finally {
     r.cleanUp();
   }

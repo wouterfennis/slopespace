@@ -1,11 +1,11 @@
 'use strict';
-// File names of the generated output.
+// File names of the generated output. The CSV files are always English; the book name follows the language.
 const CSV_FILES = {
-  cutList: 'zaaglijst.csv',
-  sheetLayout: 'plaatindeling.csv',
-  sawCuts: 'zaagsneden.csv',
-  partsList: 'stuklijst.csv',
+  cutList: 'cut-list.csv',
+  sheetLayout: 'sheet-layout.csv',
+  sawCuts: 'saw-cuts.csv',
+  partsList: 'parts-list.csv',
 };
-const BOOK_FILE = 'tekeningenboek.html';
+const bookFile = (t) => t('book.file');
 
-module.exports = { CSV_FILES, BOOK_FILE };
+module.exports = { CSV_FILES, bookFile };

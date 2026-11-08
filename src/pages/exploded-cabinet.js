@@ -91,6 +91,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
     [
       t('explodedCabinet.joints1'),
       t('explodedCabinet.joints2'),
+      t('explodedCabinet.joints3'),
       t('explodedCabinet.bevel1', { bevel: fmt(BEVEL) }),
       t('explodedCabinet.bevel2'),
       t('explodedCabinet.backPanel'),

@@ -1,50 +1,52 @@
 'use strict';
 // Small web server around the generator: form with dimensions -> drawing book and files.
-// No dependencies, only Node.js.
+// The language (English or Dutch) is chosen with a dropdown. No dependencies, only Node.js.
 const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { generate } = require('../generate');
+const { createTranslator, LOCALES, DEFAULT_LOCALE } = require('../src/i18n');
 
-const PORT = Number(process.env.PORT) || 3000;
 const MAX_BODY = 10 * 1024;
 const RETENTION_MS = 60 * 60 * 1000;
-const WORK_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblok-'));
 const DEFAULTS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dimensions.json'), 'utf8'));
 
-// Form fields: [group name, [[key path in dimensions.json, label, hint], ...]]
+// Names of the languages, shown in their own language in the dropdown.
+const LANGUAGE_NAMES = { en: 'English', nl: 'Nederlands' };
+
+// Form fields: [group label key, [[key path in dimensions.json, label key, hint key or null], ...]]
 const FIELDS = [
   [
-    'Inbouwruimte',
+    'site.group.room',
     [
-      ['installation.width', 'Breedte', ''],
-      ['installation.height', 'Hoogte', ''],
-      ['installation.depth', 'Diepte', 'gemeten op de vloer, vanaf de voorkant'],
+      ['installation.width', 'site.field.roomWidth', null],
+      ['installation.height', 'site.field.roomHeight', null],
+      ['installation.depth', 'site.field.roomDepth', 'site.hint.roomDepth'],
     ],
   ],
   [
-    'Plafond en indeling',
+    'site.group.ceiling',
     [
-      ['ceiling.flatDepth', 'Vlak plafond', 'hoe ver het plafond horizontaal naar achteren loopt'],
-      ['layout.lowerCompartmentHeight', 'Hoogte onderste vak', 'binnenmaat; het bovenste vak is de rest'],
+      ['ceiling.flatDepth', 'site.field.flatDepth', 'site.hint.flatDepth'],
+      ['layout.lowerCompartmentHeight', 'site.field.lowerCompartment', 'site.hint.lowerCompartment'],
     ],
   ],
   [
-    'Kogelgeleiders',
+    'site.group.slides',
     [
-      ['slides.lengthLower', 'Lengte onderste lade', ''],
-      ['slides.lengthUpper', 'Lengte bovenste lade', 'door de dakhelling beperkt'],
-      ['slides.clearance', 'Speling per zijde', '13 mm voor 45 mm geleiders'],
+      ['slides.lengthLower', 'site.field.slideLower', null],
+      ['slides.lengthUpper', 'site.field.slideUpper', 'site.hint.slideUpper'],
+      ['slides.clearance', 'site.field.clearance', 'site.hint.clearance'],
     ],
   ],
   [
-    'Plaatmateriaal',
+    'site.group.sheets',
     [
-      ['sheet.length', 'Plaatlengte', ''],
-      ['sheet.width', 'Plaatbreedte', ''],
-      ['sheet.kerf', 'Zaagbreedte', ''],
+      ['sheet.length', 'site.field.sheetLength', null],
+      ['sheet.width', 'site.field.sheetWidth', null],
+      ['sheet.kerf', 'site.field.kerf', null],
     ],
   ],
 ];
@@ -57,11 +59,38 @@ function setPath(obj, keyPath, value) {
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-function page(title, content) {
-  return `<!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title>
-<style>
+// ---------- language ----------
+
+function parseCookies(header = '') {
+  const cookies = {};
+  for (const part of header.split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) cookies[part.slice(0, i).trim()] = part.slice(i + 1).trim();
+  }
+  return cookies;
+}
+
+// First supported language in an Accept-Language header, e.g. "nl-NL,nl;q=0.9,en;q=0.8".
+function fromAcceptLanguage(header = '') {
+  for (const entry of header.split(',')) {
+    const code = entry.split(';')[0].trim().toLowerCase().split('-')[0];
+    if (LOCALES.includes(code)) return code;
+  }
+  return null;
+}
+
+// Order of choice: ?lang= (also remembered in a cookie), cookie, browser language, default.
+function chooseLocale(req, url) {
+  const asked = url.searchParams.get('lang');
+  if (LOCALES.includes(asked)) return { locale: asked, setCookie: true };
+  const cookie = parseCookies(req.headers.cookie).lang;
+  if (LOCALES.includes(cookie)) return { locale: cookie, setCookie: false };
+  return { locale: fromAcceptLanguage(req.headers['accept-language']) || DEFAULT_LOCALE, setCookie: false };
+}
+
+// ---------- pages ----------
+
+const STYLE = `
   :root { --bg:#fafaf7; --fg:#222; --muted:#666; --acc:#8a5a2b; --line:#d8d4c8; --card:#fff; --err:#b00020; }
   @media (prefers-color-scheme: dark) { :root { --bg:#1b1a17; --fg:#eee; --muted:#aaa; --acc:#d9a066; --line:#3a372f; --card:#25231f; --err:#ff6b81; } }
   * { box-sizing:border-box }
@@ -69,67 +98,117 @@ function page(title, content) {
   main { max-width:44rem; margin:0 auto; padding:1.5rem 1rem 3rem }
   h1 { margin:.2rem 0 .3rem } h2 { font-size:1.05rem; margin:0 0 .6rem; color:var(--acc) }
   p.lead { color:var(--muted); margin-top:0 }
+  header { display:flex; justify-content:flex-end }
+  header form { display:flex; gap:.5rem; align-items:center; color:var(--muted) }
+  select { font:inherit; padding:.3rem; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg) }
   fieldset { border:1px solid var(--line); background:var(--card); border-radius:8px; margin:0 0 1rem; padding:1rem }
-  .rij { display:grid; grid-template-columns:1fr 7rem; gap:.2rem .8rem; align-items:center; margin-bottom:.6rem }
-  .rij small { grid-column:1; color:var(--muted) }
+  .row { display:grid; grid-template-columns:1fr 7rem; gap:.2rem .8rem; align-items:center; margin-bottom:.6rem }
+  .row small { grid-column:1; color:var(--muted) }
   input { font:inherit; padding:.4rem; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); width:100%; text-align:right }
-  button, a.knop { font:inherit; background:var(--acc); color:#fff; border:0; border-radius:6px; padding:.6rem 1.2rem; cursor:pointer; text-decoration:none; display:inline-block }
-  .fout { border:1px solid var(--err); color:var(--err); border-radius:8px; padding:.8rem 1rem; margin-bottom:1rem }
-  ul.bestanden { columns:2; padding-left:1.1rem } a { color:var(--acc) } a.knop { color:#fff }
+  button, a.button { font:inherit; background:var(--acc); color:#fff; border:0; border-radius:6px; padding:.6rem 1.2rem; cursor:pointer; text-decoration:none; display:inline-block }
+  .error { border:1px solid var(--err); color:var(--err); border-radius:8px; padding:.8rem 1rem; margin-bottom:1rem }
+  ul.files { columns:2; padding-left:1.1rem } a { color:var(--acc) } a.button { color:#fff }
   footer { color:var(--muted); font-size:.85rem; margin-top:2rem }
-  @media (max-width:30rem) { .rij { grid-template-columns:1fr 6rem } ul.bestanden { columns:1 } }
-</style></head><body><main>${content}
-<footer>Tekeningen zijn niet fysiek getest. Bouw eerst één proefladebak en meet de inbouwruimte na vóór je zaagt. Gebruik op eigen risico (MIT-licentie).</footer>
-</main></body></html>`;
+  @media (max-width:30rem) { .row { grid-template-columns:1fr 6rem } ul.files { columns:1 } }
+`;
+
+// langAction: where the language dropdown sends its choice (the same page, as ?lang=xx).
+function page(t, nonce, title, content, langAction) {
+  const options = LOCALES.map(
+    (code) => `<option value="${code}"${code === t.locale ? ' selected' : ''}>${esc(LANGUAGE_NAMES[code])}</option>`,
+  ).join('');
+  return `<!doctype html>
+<html lang="${t.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<style>${STYLE}</style></head><body><main>
+<header><form method="get" action="${esc(langAction)}"><label for="lang">${esc(t('site.language'))}</label>
+<select id="lang" name="lang">${options}</select><noscript><button type="submit">OK</button></noscript></form></header>
+${content}
+<footer>${esc(t('site.disclaimer'))}</footer>
+</main>
+<script nonce="${nonce}">document.getElementById('lang').addEventListener('change', function () { this.form.submit(); });</script>
+</body></html>`;
 }
 
-function form(values, errorMessage) {
-  const groups = FIELDS.map(([name, fields]) => {
+function formPage(t, nonce, values, errorMessage) {
+  const groups = FIELDS.map(([groupKey, fields]) => {
     const rows = fields
       .map(
-        ([keyPath, label, hint]) => `
-      <label class="rij"><span>${esc(label)} (mm)</span>
+        ([keyPath, labelKey, hintKey]) => `
+      <label class="row"><span>${esc(t(labelKey))} (mm)</span>
         <input type="number" name="${keyPath}" value="${esc(getPath(values, keyPath) ?? '')}" min="1" step="any" required inputmode="decimal">
-        ${hint ? `<small>${esc(hint)}</small>` : ''}</label>`,
+        ${hintKey ? `<small>${esc(t(hintKey))}</small>` : ''}</label>`,
       )
       .join('');
-    return `<fieldset><h2>${esc(name)}</h2>${rows}</fieldset>`;
+    return `<fieldset><h2>${esc(t(groupKey))}</h2>${rows}</fieldset>`;
   }).join('');
   return page(
-    'Ladeblok knieschot',
+    t,
+    nonce,
+    t('site.title'),
     `
-    <h1>Ladeblok knieschot</h1>
-    <p class="lead">Werktekeningen voor een ladeblok met twee laden onder een schuin knieschot. Vul je maten in en krijg een compleet tekeningenboek met zaaglijst, stuklijst en plaatindeling.</p>
-    ${errorMessage ? `<div class="fout" role="alert">${esc(errorMessage)}</div>` : ''}
-    <form method="post" action="/genereer">${groups}<button type="submit">Genereer tekeningen</button></form>`,
+    <h1>${esc(t('site.title'))}</h1>
+    <p class="lead">${esc(t('site.intro'))}</p>
+    ${errorMessage ? `<div class="error" role="alert">${esc(errorMessage)}</div>` : ''}
+    <form method="post" action="/generate">${groups}<button type="submit">${esc(t('site.submit'))}</button></form>`,
+    '/',
   );
 }
 
-function result(id, files) {
-  const list = files.map((f) => `<li><a href="/b/${id}/${encodeURIComponent(f)}">${esc(f)}</a></li>`).join('');
+function resultPage(t, nonce, id, files, bookName) {
+  const list = files
+    .map((f) => `<li><a href="/b/${id}/${t.locale}/${encodeURIComponent(f)}">${esc(f)}</a></li>`)
+    .join('');
   return page(
-    'Tekeningenboek',
+    t,
+    nonce,
+    t('site.result.title'),
     `
-    <h1>Je tekeningen zijn klaar</h1>
-    <p><a class="knop" href="/b/${id}/tekeningenboek.html">Open tekeningenboek</a> <a href="/">Andere maten</a></p>
-    <p class="lead">Het boek is afdrukbaar op A3 liggend. Deze bestanden worden een uur bewaard.</p>
-    <h2>Alle bestanden</h2><ul class="bestanden">${list}</ul>`,
+    <h1>${esc(t('site.result.heading'))}</h1>
+    <p><a class="button" href="/b/${id}/${t.locale}/${encodeURIComponent(bookName)}">${esc(t('site.result.open'))}</a> <a href="/">${esc(t('site.result.other'))}</a></p>
+    <p class="lead">${esc(t('site.result.lead'))}</p>
+    <h2>${esc(t('site.result.files'))}</h2><ul class="files">${list}</ul>`,
+    `/b/${id}/`,
   );
 }
+
+const notFoundPage = (t, nonce) =>
+  page(
+    t,
+    nonce,
+    t('site.notFound'),
+    `<h1>${esc(t('site.notFound'))}</h1><p><a href="/">${esc(t('site.toForm'))}</a></p>`,
+    '/',
+  );
+
+const expiredPage = (t, nonce) =>
+  page(
+    t,
+    nonce,
+    t('site.expired.title'),
+    `<h1>${esc(t('site.notFound'))}</h1><p>${esc(t('site.expired.text'))} <a href="/">${esc(t('site.expired.again'))}</a></p>`,
+    '/',
+  );
+
+// ---------- http ----------
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.csv': 'text/csv; charset=utf-8' };
-const CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";
+const FILE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";
 
-function send(res, status, type, body, extra = {}) {
-  res.writeHead(status, {
-    'Content-Type': type,
-    'X-Content-Type-Options': 'nosniff',
-    'Content-Security-Policy': CSP + "; form-action 'self'",
-    ...extra,
-  });
+function send(res, status, type, body, headers = {}) {
+  res.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', ...headers });
   res.end(body);
 }
-const html = (res, status, body) => send(res, status, 'text/html; charset=utf-8', body);
+
+// HTML page with a nonce-based Content-Security-Policy (the only script is the dropdown handler).
+function sendPage(res, status, build, locale, setCookie) {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  const headers = {
+    'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; form-action 'self'; base-uri 'none'`,
+  };
+  if (setCookie) headers['Set-Cookie'] = `lang=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  send(res, status, 'text/html; charset=utf-8', build(createTranslator(locale), nonce), headers);
+}
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -137,7 +216,7 @@ function readBody(req) {
     req.on('data', (c) => {
       data += c;
       if (data.length > MAX_BODY) {
-        reject(new Error('Aanvraag te groot'));
+        reject(Object.assign(new Error('Request too large'), { status: 413 }));
         req.destroy();
       }
     });
@@ -146,83 +225,101 @@ function readBody(req) {
   });
 }
 
-function cleanUp() {
-  const cutoff = Date.now() - RETENTION_MS;
-  for (const d of fs.readdirSync(WORK_DIR)) {
-    const p = path.join(WORK_DIR, d);
-    try {
-      if (fs.statSync(p).mtimeMs < cutoff) fs.rmSync(p, { recursive: true, force: true });
-    } catch {
-      // Already gone or in use: the next round tries again.
-    }
-  }
-}
-
-function generateQuietly(options) {
-  const log = console.log;
-  console.log = () => {};
-  try {
-    generate(options);
-  } finally {
-    console.log = log;
-  }
-}
-
-async function handle(req, res) {
-  const url = new URL(req.url, 'http://x');
-  if (req.method === 'GET' && url.pathname === '/') return html(res, 200, form(DEFAULTS));
-  if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, 'text/plain', 'ok');
-
-  if (req.method === 'POST' && url.pathname === '/genereer') {
-    const input = new URLSearchParams(await readBody(req));
-    const config = { project: { date: new Date().toISOString().slice(0, 10) } };
-    for (const [, fields] of FIELDS)
-      for (const [keyPath] of fields) setPath(config, keyPath, Number(input.get(keyPath)));
-    const id = crypto.randomBytes(12).toString('hex');
-    const map = path.join(WORK_DIR, id);
-    try {
-      fs.mkdirSync(map);
-      const configFile = path.join(map, 'dimensions.json');
-      fs.writeFileSync(configFile, JSON.stringify(config));
-      generateQuietly({ configFile, outDir: path.join(map, 'out') });
-      return send(res, 303, 'text/plain', '', { Location: `/b/${id}/` });
-    } catch (e) {
-      fs.rmSync(map, { recursive: true, force: true });
-      // Dimension errors from the generator are meant for the user.
-      return html(res, 422, form(config, e.message));
+function createServer({ workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblok-')) } = {}) {
+  function cleanUp() {
+    const cutoff = Date.now() - RETENTION_MS;
+    for (const d of fs.readdirSync(workDir)) {
+      const p = path.join(workDir, d);
+      try {
+        if (fs.statSync(p).mtimeMs < cutoff) fs.rmSync(p, { recursive: true, force: true });
+      } catch {
+        // Already gone or in use: the next round tries again.
+      }
     }
   }
 
-  const m = /^\/b\/([0-9a-f]{24})\/(.*)$/.exec(url.pathname);
-  if (req.method === 'GET' && m) {
-    const output = path.join(WORK_DIR, m[1], 'out');
-    if (!fs.existsSync(output))
-      return html(
-        res,
-        404,
-        page(
-          'Verlopen',
-          '<h1>Niet gevonden</h1><p>Deze tekeningen zijn verlopen. <a href="/">Genereer ze opnieuw</a>.</p>',
-        ),
-      );
-    const files = fs.readdirSync(output).sort();
-    const name = decodeURIComponent(m[2]);
-    if (!name) return html(res, 200, result(m[1], files));
-    if (!files.includes(name)) return html(res, 404, page('Niet gevonden', '<h1>Niet gevonden</h1>'));
-    const ext = path.extname(name);
-    return send(res, 200, TYPES[ext] || 'application/octet-stream', fs.readFileSync(path.join(output, name)), {
-      'Content-Security-Policy': CSP,
-      ...(ext === '.csv' ? { 'Content-Disposition': `attachment; filename="${name}"` } : {}),
+  // Output of one result in one language, generated on first request.
+  function ensureGenerated(id, locale) {
+    const outDir = path.join(workDir, id, 'out', locale);
+    if (!fs.existsSync(outDir))
+      generate({ configFile: path.join(workDir, id, 'dimensions.json'), outDir, locale, quiet: true });
+    return outDir;
+  }
+
+  async function handle(req, res) {
+    const url = new URL(req.url, 'http://x');
+    const { locale, setCookie } = chooseLocale(req, url);
+    const html = (status, build) => sendPage(res, status, build, locale, setCookie);
+
+    if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, 'text/plain', 'ok');
+    if (req.method === 'GET' && url.pathname === '/') return html(200, (t, nonce) => formPage(t, nonce, DEFAULTS));
+
+    if (req.method === 'POST' && url.pathname === '/generate') {
+      const input = new URLSearchParams(await readBody(req));
+      const config = { project: { date: new Date().toISOString().slice(0, 10) } };
+      for (const [, fields] of FIELDS)
+        for (const [keyPath] of fields) setPath(config, keyPath, Number(input.get(keyPath)));
+      const id = crypto.randomBytes(12).toString('hex');
+      const dir = path.join(workDir, id);
+      try {
+        fs.mkdirSync(dir);
+        fs.writeFileSync(path.join(dir, 'dimensions.json'), JSON.stringify(config));
+        ensureGenerated(id, locale);
+        const headers = { Location: `/b/${id}/` };
+        if (setCookie) headers['Set-Cookie'] = `lang=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+        return send(res, 303, 'text/plain', '', headers);
+      } catch (e) {
+        fs.rmSync(dir, { recursive: true, force: true });
+        // Dimension errors from the generator are meant for the user (already in the chosen language).
+        return html(422, (t, nonce) => formPage(t, nonce, config, e.message));
+      }
+    }
+
+    const m = /^\/b\/([0-9a-f]{24})\/(?:([a-z]{2})\/(.*))?$/.exec(url.pathname);
+    if (req.method === 'GET' && m) {
+      const [, id, fileLocale, fileName] = m;
+      if (!fs.existsSync(path.join(workDir, id, 'dimensions.json')))
+        return html(404, (t, nonce) => expiredPage(t, nonce));
+      if (fileLocale === undefined) {
+        const outDir = ensureGenerated(id, locale);
+        const files = fs.readdirSync(outDir).sort();
+        const bookName = createTranslator(locale)('book.file');
+        return html(200, (t, nonce) => resultPage(t, nonce, id, files, bookName));
+      }
+      if (!LOCALES.includes(fileLocale)) return html(404, (t, nonce) => notFoundPage(t, nonce));
+      const outDir = ensureGenerated(id, fileLocale);
+      const name = decodeURIComponent(fileName);
+      if (!fs.readdirSync(outDir).includes(name)) return html(404, (t, nonce) => notFoundPage(t, nonce));
+      const ext = path.extname(name);
+      return send(res, 200, TYPES[ext] || 'application/octet-stream', fs.readFileSync(path.join(outDir, name)), {
+        'Content-Security-Policy': FILE_CSP,
+        ...(ext === '.csv' ? { 'Content-Disposition': `attachment; filename="${name}"` } : {}),
+      });
+    }
+    html(404, (t, nonce) => notFoundPage(t, nonce));
+  }
+
+  const server = http.createServer((req, res) => {
+    handle(req, res).catch((e) => {
+      if (!res.headersSent) {
+        const t = createTranslator(chooseLocale(req, new URL(req.url, 'http://x')).locale);
+        send(res, e.status || 500, 'text/plain; charset=utf-8', e.status ? e.message : t('site.error'));
+      }
+      if (!e.status) console.error(e);
     });
-  }
-  html(res, 404, page('Niet gevonden', '<h1>Niet gevonden</h1><p><a href="/">Naar het formulier</a></p>'));
+  });
+  const timer = setInterval(cleanUp, 10 * 60 * 1000);
+  timer.unref();
+  server.on('close', () => {
+    clearInterval(timer);
+    fs.rmSync(workDir, { recursive: true, force: true });
+  });
+  return server;
 }
 
-const server = http.createServer((req, res) => {
-  handle(req, res).catch((e) => {
-    console.error(e);
-    if (!res.headersSent) html(res, 500, page('Fout', '<h1>Er ging iets mis</h1><p><a href="/">Terug</a></p>'));
-  });
-});
-setInterval(cleanUp, 10 * 60 * 1000).unref();
-server.listen(PORT, () => console.log(`Luistert op http://localhost:${PORT}`));
+if (require.main === module) {
+  const port = Number(process.env.PORT) || 3000;
+  createServer().listen(port, () => console.log(`Listening on http://localhost:${port}`));
+}
+
+module.exports = { createServer, chooseLocale, fromAcceptLanguage };

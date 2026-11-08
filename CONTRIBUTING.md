@@ -12,7 +12,7 @@ Thanks for wanting to help. This project is small; an issue or pull request is a
 ```
 npm install
 npm run check      # formatting, lint and tests
-npm run example    # generates example/ with the default dimensions
+npm run example    # generates example/nl and example/en with the default dimensions
 ```
 
 ## What we ask
