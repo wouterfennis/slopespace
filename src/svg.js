@@ -198,11 +198,11 @@ function explode(svg, I, items, calls = true) {
     });
 }
 
-// ids: sleutels van de onderdelen die in de legenda komen
-const legend = (svg, x, y, ids, onderdeel) => {
+// ids: keys of the parts that appear in the legend
+const legend = (svg, x, y, ids, part) => {
   svg.text(x, y, 'ONDERDELEN', { anchor: 'start', size: 15, weight: 'bold', halo: false });
   ids.forEach((id, i) => {
-    const p = onderdeel(id);
+    const p = part(id);
     callout(svg, [x + 10, y + 28 + i * 28], p.n);
     svg.text(x + 30, y + 33 + i * 28, `${p.qty}× ${p.name} — ${p.L} × ${p.W} × ${p.t}`, {
       anchor: 'start',

@@ -7,14 +7,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "genereer": "node genereer.js maten.json uitvoer",
+    "generate": "node generate.js dimensions.json out",
     "site": "node site/server.js",
-    "voorbeeld": "node genereer.js maten.json voorbeeld",
-    "format": "prettier --write genereer.js site src test scripts eslint.config.js",
-    "format:check": "prettier --check genereer.js site src test scripts eslint.config.js",
+    "example": "node generate.js dimensions.json example",
+    "format": "prettier --write generate.js site src test scripts eslint.config.js",
+    "format:check": "prettier --check generate.js site src test scripts eslint.config.js",
     "lint": "eslint .",
     "test": "node --test \"test/*.test.js\"",
-    "test:update": "node scripts/snapshots-bijwerken.js",
+    "test:update": "node scripts/update-snapshots.js",
     "check": "npm run format:check && npm run lint && npm test"
   },
   "devDependencies": {

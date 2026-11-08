@@ -1,5 +1,5 @@
 node_modules/
-/uitvoer/
+/out/
 
 # Claude Code
 .claude/settings.local.json

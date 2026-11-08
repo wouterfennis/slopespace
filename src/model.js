@@ -1,104 +1,105 @@
 'use strict';
 const {
-  DIKTE,
-  DIKTE_9,
-  ZIJ_SPELING,
-  HOOGTE_SPELING,
-  ACHTERWAND_SPELING,
-  VOEG,
-  GELEIDER_HOOGTE,
-  LADE_SPELING_ONDER,
-  LADE_HOOGTEVERLIES,
-  LADE_ZIJ_SPELING,
-  DICHTHEID,
-  AANGENOMEN_INHOUD_KG,
-} = require('./constanten');
+  THICKNESS,
+  THICKNESS_9,
+  SIDE_CLEARANCE,
+  HEIGHT_CLEARANCE,
+  BACK_PANEL_CLEARANCE,
+  GAP,
+  SLIDE_HEIGHT,
+  DRAWER_CLEARANCE_BOTTOM,
+  DRAWER_HEIGHT_LOSS,
+  DRAWER_SIDE_CLEARANCE,
+  DENSITY,
+  ASSUMED_CONTENTS_KG,
+} = require('./constants');
 const { fmt } = require('./util');
 
-// Alle afgeleide maten en onderdelen voor de gegeven invoer (zie config.js: maakCfg).
-function maakModel(cfg) {
-  const { config, IN, VLAK, GELEIDER_ONDER, GELEIDER_BOVEN, GELEIDER_SPELING, PLAAT_LENGTE, PLAAT_BREEDTE } = cfg;
+// All derived dimensions and parts for the given input (see config.js: makeCfg).
+function buildModel(cfg) {
+  const { config, IN, FLAT_DEPTH, SLIDE_LENGTH_LOWER, SLIDE_LENGTH_UPPER, SLIDE_CLEARANCE, SHEET_LENGTH, SHEET_WIDTH } =
+    cfg;
 
-  // Afkortingen in dit bestand:
-  //   parts       - onderdelen met sleutel (id); het nummer n volgt de volgorde. Gebruik onderdeel(id) en nr(id).
-  //   kast        - afgeleide maten van de kast en de twee laden (W breedte, H hoogte, inW binnenbreedte, boxW ladebak)
-  //   DIKTE / DIKTE_9 - plaatdikte 18 en 9 mm
-  //   helling     - hoeveel de dakschuin naar achteren opschuift per mm hoogte (dy per dz)
-  //   yo(z), yi(z) - achterwand: buitenvlak en binnenvlak op hoogte z (diepte vanaf de kastvoorkant)
-  //   OX*/OYT/OYF/OZ* - randen van de inbouwruimte; OYT = diepte plafond bovenaan, OYF = diepte op de vloer
-  // ================= geometry (x breedte, y diepte vanaf kastvoorkant, z hoogte vanaf kastbodem) =================
-  const helling = (IN.D - VLAK) / IN.H; // dy per dz van de dakschuin
-  const ANG = (Math.atan(1 / helling) * 180) / Math.PI;
-  const BEVEL = 90 - ANG; // kantelhoek zaagblad voor de afgeschuinde achterkanten (bodem, schot, bovenblad)
-  const OX0 = -ZIJ_SPELING,
-    OZ0 = -HOOGTE_SPELING / 2,
+  // Abbreviations in this file:
+  // parts       - parts with a key (id); the number n follows the order. Use part(id) and nr(id).
+  // cabinet     - derived dimensions of the cabinet and the two drawers (W width, H height, inW inner width, boxW drawer box)
+  // THICKNESS / THICKNESS_9 - sheet thickness 18 and 9 mm
+  // slope       - how far the sloped roof moves backwards per mm of height (dy per dz)
+  // yo(z), yi(z) - back panel: outer face and inner face at height z (depth from the cabinet front)
+  // OX*/OYT/OYF/OZ* - edges of the installation space; OYT = ceiling depth at the top, OYF = depth at the floor
+  // ================= geometry (x width, y depth from the cabinet front, z height from the cabinet base) =================
+  const slope = (IN.D - FLAT_DEPTH) / IN.H; // dy per dz of the sloped roof
+  const ANG = (Math.atan(1 / slope) * 180) / Math.PI;
+  const BEVEL = 90 - ANG; // saw blade tilt angle for the bevelled back edges (base, divider, top)
+  const OX0 = -SIDE_CLEARANCE,
+    OZ0 = -HEIGHT_CLEARANCE / 2,
     OYF = IN.D - 18,
-    OYT = VLAK - 18,
-    OX1 = IN.B - ZIJ_SPELING,
-    OZ1 = IN.H - HOOGTE_SPELING / 2; // inbouwruimte-rand (y vanaf kastvoorkant; voorpaneel y=-18)
-  const PHk = Math.round(9 * Math.hypot(1, helling)); // horizontale dikte van de 9 mm schuine achterwand
-  const roofY = (z) => OYT + (OZ1 - z) * helling; // plafondlijn
-  const yo = (z) => roofY(z) - ACHTERWAND_SPELING; // buitenvlak achterwand
-  const yi = (z) => yo(z) - PHk; // binnenvlak achterwand
-  const zlim = (u) => OZ1 - (u + LADE_ZIJ_SPELING - yi(OZ1)) / helling; // hoogste punt voor ladezij op diepte u
+    OYT = FLAT_DEPTH - 18,
+    OX1 = IN.B - SIDE_CLEARANCE,
+    OZ1 = IN.H - HEIGHT_CLEARANCE / 2; // edge of the installation space (y from the cabinet front; front panel y=-18)
+  const PHk = Math.round(9 * Math.hypot(1, slope)); // horizontal thickness of the 9 mm sloped back panel
+  const roofY = (z) => OYT + (OZ1 - z) * slope; // ceiling line
+  const yo = (z) => roofY(z) - BACK_PANEL_CLEARANCE; // outer face of the back panel
+  const yi = (z) => yo(z) - PHk; // inner face of the back panel
+  const zlim = (u) => OZ1 - (u + DRAWER_SIDE_CLEARANCE - yi(OZ1)) / slope; // highest point for the drawer side at depth u
 
-  const kast = { W: IN.B - 2 * ZIJ_SPELING, H: IN.H - HOOGTE_SPELING, clr: GELEIDER_SPELING };
-  kast.inW = kast.W - 2 * DIKTE;
-  kast.boxW = kast.inW - 2 * kast.clr;
-  kast.compLow = config.indeling.hoogteOnderVak;
-  kast.compUp = kast.H - 3 * DIKTE - kast.compLow;
-  kast.shelf0 = DIKTE + kast.compLow;
-  kast.shelf1 = kast.shelf0 + DIKTE;
-  // Langste geleider (mm) waarbij de achterkant van de lade nog minstens GELEIDER_HOOGTE hoog is.
-  const maxGeleiderLengte = (zs) => Math.floor((OZ1 - zs - GELEIDER_HOOGTE) * helling - LADE_ZIJ_SPELING + yi(OZ1));
+  const cabinet = { W: IN.B - 2 * SIDE_CLEARANCE, H: IN.H - HEIGHT_CLEARANCE, clr: SLIDE_CLEARANCE };
+  cabinet.inW = cabinet.W - 2 * THICKNESS;
+  cabinet.boxW = cabinet.inW - 2 * cabinet.clr;
+  cabinet.compLow = config.layout.lowerCompartmentHeight;
+  cabinet.compUp = cabinet.H - 3 * THICKNESS - cabinet.compLow;
+  cabinet.shelf0 = THICKNESS + cabinet.compLow;
+  cabinet.shelf1 = cabinet.shelf0 + THICKNESS;
+  // Longest slide (mm) for which the back of the drawer is still at least SLIDE_HEIGHT high.
+  const maxSlideLength = (zs) => Math.floor((OZ1 - zs - SLIDE_HEIGHT) * slope - DRAWER_SIDE_CLEARANCE + yi(OZ1));
   function mkDrawer(D, z, comp, name) {
-    const cfgVeld = name === 'onder' ? 'geleiders.lengteOnder' : 'geleiders.lengteBoven';
+    const configField = name === 'onder' ? 'slides.lengthLower' : 'slides.lengthUpper';
     const d = { D, z, comp, name };
-    d.tot = comp - LADE_HOOGTEVERLIES;
-    d.Hf = d.tot - DIKTE_9;
-    d.zs = z + DIKTE_9;
-    d.zt = d.zs + GELEIDER_HOOGTE;
-    if (d.Hf < GELEIDER_HOOGTE)
+    d.to = comp - DRAWER_HEIGHT_LOSS;
+    d.Hf = d.to - THICKNESS_9;
+    d.zs = z + THICKNESS_9;
+    d.zt = d.zs + SLIDE_HEIGHT;
+    if (d.Hf < SLIDE_HEIGHT)
       throw new Error(
-        `maten.json: het ${name}ste vak (${comp} mm) is te laag voor een lade met geleider ` +
-          `(ladevoorkant ${d.Hf} mm, minimaal ${GELEIDER_HOOGTE} mm); vergroot de inbouwhoogte of pas indeling.hoogteOnderVak aan`,
+        `dimensions.json: het ${name}ste vak (${comp} mm) is te laag voor een lade met geleider ` +
+          `(ladevoorkant ${d.Hf} mm, minimaal ${SLIDE_HEIGHT} mm); vergroot de inbouwhoogte of pas layout.lowerCompartmentHeight aan`,
       );
     const hbRaw = zlim(D) - d.zs;
     d.hb = Math.floor(hbRaw / 5) * 5;
-    if (d.hb < GELEIDER_HOOGTE)
+    if (d.hb < SLIDE_HEIGHT)
       throw new Error(
-        `maten.json: "${cfgVeld}" (${D} mm) is te lang voor de ${name}ste lade; ` +
-          `door de dakhelling is maximaal ${maxGeleiderLengte(d.zs)} mm mogelijk (achterhoogte ${hbRaw.toFixed(1)} mm)`,
+        `dimensions.json: "${configField}" (${D} mm) is te lang voor de ${name}ste lade; ` +
+          `door de dakhelling is maximaal ${maxSlideLength(d.zs)} mm mogelijk (achterhoogte ${hbRaw.toFixed(1)} mm)`,
       );
-    d.u1 = D - (d.Hf - d.hb) * helling;
+    d.u1 = D - (d.Hf - d.hb) * slope;
     if (d.u1 < 0)
       throw new Error(
-        `maten.json: de ${name}ste lade krijgt een ongeldige vorm (schuine zijde komt ${(-d.u1).toFixed(1)} mm voor de voorkant uit); verkort "${cfgVeld}" of vergroot het vak`,
+        `dimensions.json: de ${name}ste lade krijgt een ongeldige vorm (schuine zijde komt ${(-d.u1).toFixed(1)} mm voor de voorkant uit); verkort "${configField}" of vergroot het vak`,
       );
     d.batt =
       d.D > 500
-        ? [1, 2].map((i) => Math.round((DIKTE + ((D - 2 * DIKTE) * i) / 3) / 5) * 5)
-        : [Math.round((DIKTE + (D - 2 * DIKTE) / 2) / 5) * 5];
+        ? [1, 2].map((i) => Math.round((THICKNESS + ((D - 2 * THICKNESS) * i) / 3) / 5) * 5)
+        : [Math.round((THICKNESS + (D - 2 * THICKNESS) / 2) / 5) * 5];
     return d;
   }
-  kast.low = mkDrawer(GELEIDER_ONDER, DIKTE + LADE_SPELING_ONDER, kast.compLow, 'onder');
-  kast.up = mkDrawer(GELEIDER_BOVEN, kast.shelf1 + LADE_SPELING_ONDER, kast.compUp, 'boven');
-  const fh = Math.round((kast.shelf0 + kast.shelf1) / 2 - VOEG / 2 + 0.5);
-  kast.fLow = { z0: 0, h: fh };
-  kast.fUp = { z0: fh + VOEG, h: kast.H - fh - VOEG };
-  if (kast.fLow.h + VOEG + kast.fUp.h !== kast.H)
+  cabinet.low = mkDrawer(SLIDE_LENGTH_LOWER, THICKNESS + DRAWER_CLEARANCE_BOTTOM, cabinet.compLow, 'onder');
+  cabinet.up = mkDrawer(SLIDE_LENGTH_UPPER, cabinet.shelf1 + DRAWER_CLEARANCE_BOTTOM, cabinet.compUp, 'boven');
+  const fh = Math.round((cabinet.shelf0 + cabinet.shelf1) / 2 - GAP / 2 + 0.5);
+  cabinet.fLow = { z0: 0, h: fh };
+  cabinet.fUp = { z0: fh + GAP, h: cabinet.H - fh - GAP };
+  if (cabinet.fLow.h + GAP + cabinet.fUp.h !== cabinet.H)
     throw new Error(
-      `interne controle: voorpanelen (${kast.fLow.h} + ${VOEG} + ${kast.fUp.h}) vullen de kasthoogte ${kast.H} niet; controleer indeling.hoogteOnderVak`,
+      `interne controle: voorpanelen (${cabinet.fLow.h} + ${GAP} + ${cabinet.fUp.h}) vullen de kasthoogte ${cabinet.H} niet; controleer layout.lowerCompartmentHeight`,
     );
-  if (Math.abs(kast.fLow.h + VOEG / 2 - (kast.shelf0 + kast.shelf1) / 2) > 1)
+  if (Math.abs(cabinet.fLow.h + GAP / 2 - (cabinet.shelf0 + cabinet.shelf1) / 2) > 1)
     throw new Error(
-      `interne controle: de voeg tussen de voorpanelen (op ${kast.fLow.h + VOEG / 2} mm) ligt niet op het midden van het tussenschot (${(kast.shelf0 + kast.shelf1) / 2} mm)`,
+      `interne controle: de voeg tussen de voorpanelen (op ${cabinet.fLow.h + GAP / 2} mm) ligt niet op het midden van het tussenschot (${(cabinet.shelf0 + cabinet.shelf1) / 2} mm)`,
     );
-  const hx = [kast.W / 4, (kast.W * 3) / 4];
-  const BFL = kast.boxW - 2 * DIKTE,
+  const hx = [cabinet.W / 4, (cabinet.W * 3) / 4];
+  const BFL = cabinet.boxW - 2 * THICKNESS,
     BFP = Math.min(185, (BFL - 200) / 7);
   if (BFL <= 200 || BFP <= 0)
-    throw new Error('maten.json: inbouwruimte.breedte is te klein voor de ladebak (binnenbreedte ' + BFL + ' mm)');
+    throw new Error('dimensions.json: installation.width is te klein voor de ladebak (binnenbreedte ' + BFL + ' mm)');
   const boxFrontU = Array.from({ length: 8 }, (_, i) => (BFL - 7 * BFP) / 2 + BFP * i);
   const rowsAt = (zm) => {
     const d = yi(zm);
@@ -106,19 +107,19 @@ function maakModel(cfg) {
     const m = d > 300 ? 50 : 12;
     return Array.from({ length: n }, (_, i) => m + (i * (d - 2 * m)) / (n - 1));
   };
-  const jointZ = [9, (kast.shelf0 + kast.shelf1) / 2, kast.H - 9];
+  const jointZ = [9, (cabinet.shelf0 + cabinet.shelf1) / 2, cabinet.H - 9];
   const crow = (H) => {
     if (H <= 70) return [Math.round(H * 0.25), Math.round(H * 0.75)];
-    const n = Math.max(2, Math.round((H - 50) / 90) + 1); // minstens 2 rijen: anders deling door nul
+    const n = Math.max(2, Math.round((H - 50) / 90) + 1); // at least 2 rows: otherwise division by zero
     return Array.from({ length: n }, (_, i) => 25 + (i * (H - 50)) / (n - 1));
   };
   // ================= parts =================
   const sidePoly = [
     [0, 0],
-    [yi(kast.H), 0],
-    [yi(0), kast.H],
-    [0, kast.H],
-  ]; // (u, v van boven)
+    [yi(cabinet.H), 0],
+    [yi(0), cabinet.H],
+    [0, cabinet.H],
+  ]; // (u, v from the top)
   const dsPoly = (d) => [
     [0, d.Hf],
     [d.D, d.Hf],
@@ -126,15 +127,15 @@ function maakModel(cfg) {
     [d.u1, 0],
     [0, 0],
   ];
-  const backLen = kast.H * Math.hypot(1, helling);
+  const backLen = cabinet.H * Math.hypot(1, slope);
   const parts = [
     {
-      id: 'zijwand',
-      paar: [1, 2], // twee stuks uit één rechthoek: zaaglijn = zijde van punt 1 naar punt 2
+      id: 'sideWall',
+      pairEdge: [1, 2], // two pieces from one rectangle: saw line = edge from point 1 to point 2
       name: 'Zijwand kast',
       qty: 2,
       L: Math.round(yi(0)),
-      W: kast.H,
+      W: cabinet.H,
       t: 18,
       mat: 'multiplex 18',
       poly: sidePoly,
@@ -142,208 +143,208 @@ function maakModel(cfg) {
         'Trapezium: ' +
         Math.round(yi(0)) +
         ' onder, ' +
-        Math.round(yi(kast.H)) +
+        Math.round(yi(cabinet.H)) +
         ' boven, ' +
-        kast.H +
+        cabinet.H +
         ' hoog; links/rechts gespiegeld',
     },
     {
-      id: 'bovenblad',
+      id: 'top',
       name: 'Bovenblad kast',
       qty: 1,
-      L: kast.inW,
-      W: Math.round(yi(kast.H - DIKTE)),
+      L: cabinet.inW,
+      W: Math.round(yi(cabinet.H - THICKNESS)),
       t: 18,
       mat: 'multiplex 18',
-      note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(kast.H)) + ' diep',
+      note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(cabinet.H)) + ' diep',
     },
     {
-      id: 'bodem',
+      id: 'base',
       name: 'Bodem kast',
       qty: 1,
-      L: kast.inW,
+      L: cabinet.inW,
       W: Math.round(yi(0)),
       t: 18,
       mat: 'multiplex 18',
       note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(18)) + ' diep',
     },
     {
-      id: 'tussenschot',
+      id: 'divider',
       name: 'Tussenschot kast',
       qty: 1,
-      L: kast.inW,
-      W: Math.round(yi(kast.shelf0)),
+      L: cabinet.inW,
+      W: Math.round(yi(cabinet.shelf0)),
       t: 18,
       mat: 'multiplex 18',
-      note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(kast.shelf1)) + ' diep',
+      note: 'Achterkant onder ' + fmt(BEVEL) + '° afgeschuind; bovenzijde ' + Math.round(yi(cabinet.shelf1)) + ' diep',
     },
     {
-      id: 'voorpaneelOnder',
+      id: 'frontPanelLower',
       name: 'Voorpaneel onderste lade',
       qty: 1,
-      L: kast.W,
-      W: kast.fLow.h,
+      L: cabinet.W,
+      W: cabinet.fLow.h,
       t: 18,
       mat: 'multiplex 18',
       note: 'Nerf horizontaal',
     },
     {
-      id: 'voorpaneelBoven',
+      id: 'frontPanelUpper',
       name: 'Voorpaneel bovenste lade',
       qty: 1,
-      L: kast.W,
-      W: kast.fUp.h,
+      L: cabinet.W,
+      W: cabinet.fUp.h,
       t: 18,
       mat: 'multiplex 18',
       note: 'Nerf horizontaal',
     },
     {
-      id: 'achterwand',
+      id: 'backPanel',
       name: 'Achterwand (helft, schuin)',
       qty: 2,
-      L: kast.W / 2,
+      L: cabinet.W / 2,
       W: Math.ceil(backLen / 5) * 5,
       t: 9,
       mat: 'multiplex 9',
       note: 'Haaks gezaagd; onderkant na montage gelijk zagen met vloer',
     },
     {
-      id: 'ladezijdeOnder',
-      // Bewust geen paar: paarsgewijs nesten geeft hier geen plaat minder (3 platen 18 mm, laatste plaat 28% i.p.v. 19%)
-      // en vraagt een extra schuine zaagsnede.
+      id: 'drawerSideLower',
+      // Deliberately not paired: nesting in pairs does not save a sheet here (3 sheets of 18 mm, last sheet 28% instead of 19%)
+      // and needs an extra diagonal saw cut.
       name: 'Ladezijde onder',
       qty: 2,
-      L: kast.low.D,
-      W: kast.low.Hf,
+      L: cabinet.low.D,
+      W: cabinet.low.Hf,
       t: 18,
       mat: 'multiplex 18',
-      poly: dsPoly(kast.low),
+      poly: dsPoly(cabinet.low),
       note: 'Vijfhoek, zie tekening',
     },
     {
-      id: 'ladevoorOnder',
+      id: 'drawerFrontLower',
       name: 'Lade voorpaneel onder',
       qty: 1,
-      L: kast.boxW - 2 * DIKTE,
-      W: kast.low.Hf,
+      L: cabinet.boxW - 2 * THICKNESS,
+      W: cabinet.low.Hf,
       t: 18,
       mat: 'multiplex 18',
       note: '',
     },
     {
-      id: 'ladeachterOnder',
+      id: 'drawerBackLower',
       name: 'Lade achterpaneel onder',
       qty: 1,
-      L: kast.boxW - 2 * DIKTE,
-      W: kast.low.hb,
+      L: cabinet.boxW - 2 * THICKNESS,
+      W: cabinet.low.hb,
       t: 18,
       mat: 'multiplex 18',
       note: 'Laag achterpaneel',
     },
     {
-      id: 'ladezijdeBoven',
-      paar: [2, 3],
+      id: 'drawerSideUpper',
+      pairEdge: [2, 3],
       name: 'Ladezijde boven',
       qty: 2,
-      L: kast.up.D,
-      W: kast.up.Hf,
+      L: cabinet.up.D,
+      W: cabinet.up.Hf,
       t: 18,
       mat: 'multiplex 18',
-      poly: dsPoly(kast.up),
+      poly: dsPoly(cabinet.up),
       note: 'Vijfhoek, zie tekening',
     },
     {
-      id: 'ladevoorBoven',
+      id: 'drawerFrontUpper',
       name: 'Lade voorpaneel boven',
       qty: 1,
-      L: kast.boxW - 2 * DIKTE,
-      W: kast.up.Hf,
+      L: cabinet.boxW - 2 * THICKNESS,
+      W: cabinet.up.Hf,
       t: 18,
       mat: 'multiplex 18',
       note: '',
     },
     {
-      id: 'ladeachterBoven',
+      id: 'drawerBackUpper',
       name: 'Lade achterpaneel boven',
       qty: 1,
-      L: kast.boxW - 2 * DIKTE,
-      W: kast.up.hb,
+      L: cabinet.boxW - 2 * THICKNESS,
+      W: cabinet.up.hb,
       t: 18,
       mat: 'multiplex 18',
       note: 'Laag achterpaneel',
     },
     {
-      id: 'ladebodemOnder',
+      id: 'drawerBottomLower',
       name: 'Ladebodem onder',
       qty: 1,
-      L: kast.boxW,
-      W: kast.low.D,
+      L: cabinet.boxW,
+      W: cabinet.low.D,
       t: 9,
       mat: 'multiplex 9',
       note: 'Onder de zijkanten geschroefd',
     },
     {
-      id: 'ladebodemBoven',
+      id: 'drawerBottomUpper',
       name: 'Ladebodem boven',
       qty: 1,
-      L: kast.boxW,
-      W: kast.up.D,
+      L: cabinet.boxW,
+      W: cabinet.up.D,
       t: 9,
       mat: 'multiplex 9',
       note: 'Onder de zijkanten geschroefd',
     },
     {
-      id: 'lat',
+      id: 'batten',
       name: 'Verstijvingslat ladebodem',
-      qty: kast.low.batt.length + kast.up.batt.length,
-      L: kast.boxW - 2 * DIKTE,
+      qty: cabinet.low.batt.length + cabinet.up.batt.length,
+      L: cabinet.boxW - 2 * THICKNESS,
       W: 40,
       t: 18,
       mat: 'multiplex 18',
-      note: kast.low.batt.length + ' in onderste lade, ' + kast.up.batt.length + ' in bovenste; op de kant',
+      note: cabinet.low.batt.length + ' in onderste lade, ' + cabinet.up.batt.length + ' in bovenste; op de kant',
     },
   ];
-  // Nerf: standaard loopt die langs de lengte van de plaat (onderdeel mag niet gedraaid worden).
-  // Alleen onderdelen die niet in het zicht zitten of waar het niet uitmaakt hebben vrije nerf.
-  const VRIJE_NERF = [
-    'achterwand',
-    'ladevoorOnder',
-    'ladeachterOnder',
-    'ladevoorBoven',
-    'ladeachterBoven',
-    'ladebodemOnder',
-    'ladebodemBoven',
-    'lat',
+  // Grain: by default it runs along the length of the sheet (the part may not be rotated).
+  // Only parts that are out of sight or where it does not matter have free grain.
+  const FREE_GRAIN_IDS = [
+    'backPanel',
+    'drawerFrontLower',
+    'drawerBackLower',
+    'drawerFrontUpper',
+    'drawerBackUpper',
+    'drawerBottomLower',
+    'drawerBottomUpper',
+    'batten',
   ];
-  parts.forEach((p) => (p.nerf = VRIJE_NERF.includes(p.id) ? 'vrij' : 'lengte'));
-  parts.forEach((p, i) => (p.n = i + 1)); // volgnummer op tekeningen en lijsten
-  const onderdeel = (id) => {
+  parts.forEach((p) => (p.grain = FREE_GRAIN_IDS.includes(p.id) ? 'free' : 'length'));
+  parts.forEach((p, i) => (p.n = i + 1)); // sequence number on drawings and lists
+  const part = (id) => {
     const p = parts.find((q) => q.id === id);
     if (!p) throw new Error('onbekend onderdeel: ' + id);
     return p;
   };
-  const nr = (id) => onderdeel(id).n;
+  const nr = (id) => part(id).n;
 
-  // Past elk onderdeel op de plaat? (bounding box; trapezium-paren worden in plaatindeling.js apart gecontroleerd)
+  // Does every part fit on the sheet? (bounding box; trapezoid pairs are checked separately in sheet-layout.js)
   parts.forEach((p) => {
-    const [kort, lang] = [PLAAT_BREEDTE, PLAAT_LENGTE].sort((a, b) => a - b);
+    const [shortSide, longSide] = [SHEET_WIDTH, SHEET_LENGTH].sort((a, b) => a - b);
     const [pk, pl] = [p.L, p.W].sort((a, b) => a - b);
-    if (pk > kort || pl > lang)
+    if (pk > shortSide || pl > longSide)
       throw new Error(
-        `maten.json: onderdeel ${p.n} (${p.name}, ${fmt(p.L)} × ${fmt(p.W)} mm) past niet op een plaat van ${PLAAT_LENGTE} × ${PLAAT_BREEDTE} mm`,
+        `dimensions.json: onderdeel ${p.n} (${p.name}, ${fmt(p.L)} × ${fmt(p.W)} mm) past niet op een plaat van ${SHEET_LENGTH} × ${SHEET_WIDTH} mm`,
       );
   });
 
   return {
-    DIKTE,
-    DIKTE_9,
-    helling,
+    THICKNESS,
+    THICKNESS_9,
+    slope,
     ANG,
     BEVEL,
-    DICHTHEID,
-    AANGENOMEN_INHOUD_KG,
-    GELEIDER_HOOGTE,
-    maxGeleiderLengte,
+    DENSITY,
+    ASSUMED_CONTENTS_KG,
+    SLIDE_HEIGHT,
+    maxSlideLength,
     OX0,
     OZ0,
     OYF,
@@ -355,8 +356,8 @@ function maakModel(cfg) {
     yo,
     yi,
     zlim,
-    LADE_HOOGTEVERLIES,
-    kast,
+    DRAWER_HEIGHT_LOSS,
+    cabinet,
     mkDrawer,
     fh,
     hx,
@@ -370,9 +371,9 @@ function maakModel(cfg) {
     dsPoly,
     backLen,
     parts,
-    onderdeel,
+    part,
     nr,
   };
 }
 
-module.exports = { maakModel };
+module.exports = { buildModel };

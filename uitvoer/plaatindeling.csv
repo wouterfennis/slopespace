@@ -1,0 +1,21 @@
+﻿Plaat;Dikte;Onderdeel nr;Onderdeel;x (mm);y (mm);Lengte x (mm);Breedte y (mm);Gedraaid
+1;18 mm;3;Bodem kast;0;0;1560;765;nee
+1;18 mm;1;Zijwand kast (2×, paar);1563;0;805;701;nee
+1;18 mm;8;Ladezijde onder;1563;704;650;248;nee
+1;18 mm;4;Tussenschot kast;0;768;1560;446;nee
+1;18 mm;8;Ladezijde onder;1563;955;650;248;nee
+2;18 mm;6;Voorpaneel bovenste lade;0;0;1596;381;nee
+2;18 mm;11;Ladezijde boven (2×, paar);1599;0;420;364;nee
+2;18 mm;5;Voorpaneel onderste lade;0;384;1596;314;nee
+2;18 mm;12;Lade voorpaneel boven;0;701;1498;316;nee
+2;18 mm;10;Lade achterpaneel onder;0;1020;1498;60;nee
+2;18 mm;2;Bovenblad kast;0;1083;1560;56;nee
+2;18 mm;13;Lade achterpaneel boven;0;1142;1498;45;nee
+3;18 mm;9;Lade voorpaneel onder;0;0;1498;248;nee
+3;18 mm;16;Verstijvingslat ladebodem;0;251;1498;40;nee
+3;18 mm;16;Verstijvingslat ladebodem;0;294;1498;40;nee
+3;18 mm;16;Verstijvingslat ladebodem;0;337;1498;40;nee
+4;9 mm;14;Ladebodem onder;0;0;1534;650;nee
+4;9 mm;7;Achterwand (helft, schuin);1537;0;798;1010;nee
+4;9 mm;15;Ladebodem boven;0;653;1534;350;nee
+5;9 mm;7;Achterwand (helft, schuin);0;0;798;1010;nee

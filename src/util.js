@@ -1,9 +1,9 @@
 'use strict';
 
-// Getal met maximaal 1 decimaal en decimale komma.
+// Number with at most 1 decimal and a decimal comma.
 const fmt = (n) => (Math.round(n * 10) / 10).toString().replace('.', ',');
 
-// Oppervlak van een polygoon (formule van Gauss).
+// Area of a polygon (shoelace formula).
 const area = (pts) => {
   let a = 0;
   for (let i = 0; i < pts.length; i++) {

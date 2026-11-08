@@ -1,12 +1,12 @@
 'use strict';
 const { area } = require('./util');
 
-// Plaatindeling zonder tekenwerk: onderdelen -> platen met posities en zaagsneden.
-// Alle posities in mm vanaf de linkerbovenhoek van de plaat (x langs de lengte, y over de breedte).
-// De indeling is guillotine: elke vrije rechthoek wordt met twee doorlopende sneden afgesplitst,
-// dus elke indeling is met een gewone tafelzaag uit te voeren.
+// Sheet layout without drawing: parts -> sheets with positions and saw cuts.
+// All positions in mm from the top-left corner of the sheet (x along the length, y across the width).
+// The layout is guillotine: every free rectangle is split off with two through-cuts,
+// so every layout can be cut on an ordinary table saw.
 
-// Twee gelijke veelhoeken (180° gedraaid) tegen elkaar langs de zijde i->j, met een zaagbreedte ertussen.
+// Two identical polygons (rotated 180°) against each other along edge i->j, with a saw kerf between them.
 function pair(poly, i, j, kerf) {
   const sx = poly[i][0] + poly[j][0],
     sy = poly[i][1] + poly[j][1];
@@ -33,14 +33,14 @@ function pair(poly, i, j, kerf) {
   return { w: Math.ceil(w), h: Math.ceil(h), shapes: [sh(poly), sh(B)] };
 }
 
-// Te plaatsen stukken voor één materiaal. Nerf 'lengte' (standaard) mag niet gedraaid worden, 'vrij' wel.
-function maakItems(parts, mat, kerf) {
+// Pieces to place for one material. Grain 'length' (default) may not be rotated, 'free' may.
+function makeItems(parts, mat, kerf) {
   const r = [];
   parts
     .filter((p) => p.mat === mat)
     .forEach((p) => {
-      if (p.paar) {
-        const pr = pair(p.poly, p.paar[0], p.paar[1], kerf);
+      if (p.pairEdge) {
+        const pr = pair(p.poly, p.pairEdge[0], p.pairEdge[1], kerf);
         r.push({
           n: p.n,
           name: p.name + ' (2×, paar)',
@@ -52,20 +52,20 @@ function maakItems(parts, mat, kerf) {
         });
       } else
         for (let i = 0; i < p.qty; i++)
-          r.push({ n: p.n, name: p.name, w: p.L, h: p.W, noRot: p.nerf !== 'vrij', area: p.L * p.W });
+          r.push({ n: p.n, name: p.name, w: p.L, h: p.W, noRot: p.grain !== 'free', area: p.L * p.W });
     });
   return r;
 }
 
-// Volgordes waarin de stukken worden geplaatst; de beste uitkomst wint (eerste bij gelijkspel).
-const VOLGORDES = [
-  ['oppervlak', (a, b) => b.w * b.h - a.w * a.h],
+// Orders in which the pieces are placed; the best result wins (first one on a tie).
+const ORDERS = [
+  ['area', (a, b) => b.w * b.h - a.w * a.h],
   ['langste zijde', (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || b.w * b.h - a.w * a.h],
   ['hoogte', (a, b) => b.h - a.h || b.w - a.w],
   ['breedte', (a, b) => b.w - a.w || b.h - a.h],
 ];
 
-function packMet(its, { lengte, breedte, kerf }, sorteer) {
+function packWith(its, { length, width, kerf }, sortBy) {
   const sheets = [];
   const place = (s, it) => {
     let best = null;
@@ -88,58 +88,58 @@ function packMet(its, { lengte, breedte, kerf }, sorteer) {
     s.placed.push({ ...it, x: f.x, y: f.y, pw, ph, rot: best.rot });
     const rw = f.w - best.w,
       rh = f.h - best.h;
-    const eindX = Math.min(f.x + f.w, lengte),
-      eindY = Math.min(f.y + f.h, breedte);
-    const snede = (dir, pos, van, tot, diepte) => s.cuts.push({ dir, pos, van, tot, depth: diepte });
+    const endX = Math.min(f.x + f.w, length),
+      eindY = Math.min(f.y + f.h, width);
+    const cut = (dir, pos, from, to, depth) => s.cuts.push({ dir, pos, from, to, depth: depth });
     let r, b;
     if (rw < rh) {
-      // eerst over de volle breedte van de vrije rechthoek, daarna naast het stuk
+      // first across the full width of the free rectangle, then next to the piece
       r = { x: f.x + best.w, y: f.y, w: rw, h: best.h, depth: d + 1 };
       b = { x: f.x, y: f.y + best.h, w: f.w, h: rh, depth: d + 1 };
-      if (rh > 0) snede('y', f.y + ph, f.x, eindX, d);
-      if (rw > 0) snede('x', f.x + pw, f.y, f.y + ph, d + 1);
+      if (rh > 0) cut('y', f.y + ph, f.x, endX, d);
+      if (rw > 0) cut('x', f.x + pw, f.y, f.y + ph, d + 1);
     } else {
       r = { x: f.x + best.w, y: f.y, w: rw, h: f.h, depth: d + 1 };
       b = { x: f.x, y: f.y + best.h, w: best.w, h: rh, depth: d + 1 };
-      if (rw > 0) snede('x', f.x + pw, f.y, eindY, d);
-      if (rh > 0) snede('y', f.y + ph, f.x, f.x + pw, d + 1);
+      if (rw > 0) cut('x', f.x + pw, f.y, eindY, d);
+      if (rh > 0) cut('y', f.y + ph, f.x, f.x + pw, d + 1);
     }
     [r, b].forEach((q) => {
       if (q.w > 0 && q.h > 0) s.free.push(q);
     });
     return true;
   };
-  [...its].sort(sorteer).forEach((it) => {
+  [...its].sort(sortBy).forEach((it) => {
     for (const s of sheets) if (place(s, it)) return;
-    const s = { free: [{ x: 0, y: 0, w: lengte + kerf, h: breedte + kerf, depth: 0 }], placed: [], cuts: [] };
+    const s = { free: [{ x: 0, y: 0, w: length + kerf, h: width + kerf, depth: 0 }], placed: [], cuts: [] };
     sheets.push(s);
     if (!place(s, it)) throw new Error('past niet: ' + it.name);
   });
   return sheets;
 }
 
-// Probeert alle volgordes; minste aantal platen wint, daarna de minst gevulde laatste plaat (grootste restplaat).
-function pack(its, opties) {
-  let beste = null;
-  for (const [naam, sorteer] of VOLGORDES) {
-    const sheets = packMet(its, opties, sorteer);
-    const laatste = sheets[sheets.length - 1].placed.reduce((a, q) => a + q.area, 0);
+// Tries all orders; the fewest sheets wins, then the least filled last sheet (largest offcut).
+function pack(its, options) {
+  let bestResult = null;
+  for (const [name, sortBy] of ORDERS) {
+    const sheets = packWith(its, options, sortBy);
+    const last = sheets[sheets.length - 1].placed.reduce((a, q) => a + q.area, 0);
     if (
-      !beste ||
-      sheets.length < beste.sheets.length ||
-      (sheets.length === beste.sheets.length && laatste < beste.laatste)
+      !bestResult ||
+      sheets.length < bestResult.sheets.length ||
+      (sheets.length === bestResult.sheets.length && last < bestResult.last)
     )
-      beste = { sheets, laatste, volgorde: naam };
+      bestResult = { sheets, last, order: name };
   }
-  beste.sheets.forEach((s) => (s.volgorde = beste.volgorde));
-  return beste.sheets;
+  bestResult.sheets.forEach((s) => (s.order = bestResult.order));
+  return bestResult.sheets;
 }
 
-// Zaagsneden van één plaat in uitvoerbare volgorde (grote sneden eerst, dan per deelstuk).
-function zaagsneden(sheet) {
+// Saw cuts of one sheet in an executable order (large cuts first, then per sub-piece).
+function sawCuts(sheet) {
   return [...sheet.cuts].sort(
     (a, b) => a.depth - b.depth || (a.dir < b.dir ? -1 : a.dir > b.dir ? 1 : 0) || a.pos - b.pos,
   );
 }
 
-module.exports = { pair, maakItems, pack, packMet, zaagsneden, VOLGORDES };
+module.exports = { pair, makeItems, pack, packWith, sawCuts, ORDERS };

@@ -1,0 +1,9 @@
+{
+  "_explanation": "All dimensions in mm. Adjust and run generate.cmd (or: node generate.js).",
+  "installation": { "width": 1600, "height": 700, "depth": 800 },
+  "project": { "date": "2026-11-07" },
+  "ceiling": { "flatDepth": 70 },
+  "layout": { "lowerCompartmentHeight": 288 },
+  "slides": { "lengthLower": 650, "lengthUpper": 350, "clearance": 13 },
+  "sheet": { "length": 2440, "width": 1220, "kerf": 3 }
+}
