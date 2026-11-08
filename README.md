@@ -78,6 +78,27 @@ podman build --format docker -t ladeblok . && podman run -p 3000:3000 ladeblok
 npm run site
 ```
 
+### PDF
+
+The book can also be made as a real PDF (A3 landscape, all sheets, in the chosen language) with headless Chromium, the same
+rendering as printing the HTML book from a browser. Without a browser everything else keeps working.
+
+```bash
+node generate.js dimensions.json out --pdf             # writes out/drawing-book.pdf next to the HTML
+CHROMIUM_PATH=/path/to/chromium node generate.js ... --pdf   # if the browser is not found automatically
+```
+
+Chromium, Chrome and Edge are found on the `PATH` and in the usual install locations on Windows and macOS.
+On the website a *Download PDF* button appears when a browser is found; the PDF is made on the first request and kept
+with the result. Only one PDF is rendered at a time and at most 6 new ones per minute.
+
+The container image is small by default. For the PDF button build it with Chromium (several hundred MB larger; measured 987 MB in total):
+
+```bash
+docker build --build-arg WITH_PDF=1 -t ladeblok-pdf . && docker run -p 3000:3000 ladeblok-pdf
+podman build --format docker --build-arg WITH_PDF=1 -t ladeblok-pdf . && podman run -p 3000:3000 ladeblok-pdf
+```
+
 Set the port with the `PORT` environment variable. There is a health check at `/health`. Put the site behind a
 reverse proxy (for example Caddy or nginx) for HTTPS if you make it publicly reachable.
 

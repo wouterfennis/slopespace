@@ -16,12 +16,12 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 - `npm run format` – apply Prettier.
 - `npm test` / `npm run test:update` – run tests / deliberately update snapshots.
 - `npm run example` – regenerate `example/nl` and `example/en` with the default dimensions.
-- `node generate.js [dimensions.json] [output dir] [--lang nl|en] [--verbose]` – run the generator. `out/` is gitignored.
+- `node generate.js [dimensions.json] [output dir] [--lang nl|en] [--pdf] [--verbose]` – run the generator. `out/` is gitignored.
 - `npm run site` – web server (`site/server.js`), also shipped as a Docker image (Podman works too).
 
 ## Structure
 - `src/config.js` reads/validates dimensions · `src/model.js` computes everything · `src/constants.js` fixed design choices · `src/i18n/` translator and text catalogues
-- `src/pages/*` drawing sheets · `src/svg.js`, `src/page.js` drawing helpers · `src/output/*` CSV/HTML/parts list/weight/assembly
+- `src/pages/*` drawing sheets · `src/svg.js`, `src/page.js` drawing helpers · `src/output/*` CSV/HTML/PDF (headless Chromium)/parts list/weight/assembly
 - `src/nesting.js`, `src/sheet-layout.js` sheet layout and saw cuts
 - `test/` unit, sensitivity, smoke and snapshot tests; `test/snapshot/*.csv` are the expected outputs
 - `plans/` improvement plans (history and ongoing work) · `notes.md` design decisions and open risks

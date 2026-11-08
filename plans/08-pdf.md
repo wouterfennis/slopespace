@@ -7,6 +7,9 @@ A real PDF of the drawing book (A3 landscape, all sheets), in the selected langu
 - The book is one HTML file with `@page { size: A3 landscape }`; users print it to PDF from a browser. There is no PDF generation in the repo.
 - The repo has no runtime dependencies, and the container image is small (node:22-alpine).
 
+## Status
+Done with option A (see the tasks below). Verified: Podman build with `WITH_PDF=1` (image 987 MB), running as user `node` with `--pdf`; also the PDF with Edge on Windows (19 pages = 17 sheets + 2 text pages, A3 landscape).
+
 ## Depends on
 Plan 07 (English codebase, `--lang`, language dropdown). The PDF is generated from the HTML book, so it follows the language for free.
 

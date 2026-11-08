@@ -1,5 +1,5 @@
 'use strict';
-// Usage: node generate.js [dimensions.json] [outdir] [--lang nl|en] [--verbose]
+// Usage: node generate.js [dimensions.json] [outdir] [--lang nl|en] [--pdf] [--verbose]
 const fs = require('fs');
 const path = require('path');
 const { loadConfig, makeCfg } = require('./src/config');
@@ -8,6 +8,8 @@ const { makeRegister } = require('./src/page');
 const sheetLayout = require('./src/sheet-layout');
 const { writeOutput } = require('./src/output');
 const { createTranslator } = require('./src/i18n');
+const { renderPdf } = require('./src/output/pdf');
+const { bookFile, pdfFileName } = require('./src/output/files');
 
 // Language of the generated output when --lang is not given.
 const DEFAULT_LOCALE = 'en';
@@ -58,28 +60,36 @@ function generate({ configFile, outDir, verbose = false, quiet = false, locale =
 function parseArgs(argv) {
   const args = [];
   let verbose = false,
+    pdf = false,
     lang;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--verbose') verbose = true;
+    else if (a === '--pdf') pdf = true;
     else if (a === '--lang') lang = argv[++i];
     else if (a.startsWith('--lang=')) lang = a.slice('--lang='.length);
     else if (!a.startsWith('--')) args.push(a);
   }
-  return { args, lang, verbose };
+  return { args, lang, pdf, verbose };
 }
 
-function main(argv) {
-  const { args, lang, verbose } = parseArgs(argv);
+async function main(argv) {
+  const { args, lang, pdf, verbose } = parseArgs(argv);
   let t;
   try {
     t = createTranslator(lang || DEFAULT_LOCALE);
+    const outDir = args[1] || path.join(__dirname, 'out');
     generate({
       configFile: args[0] || path.join(__dirname, 'dimensions.json'),
-      outDir: args[1] || path.join(__dirname, 'out'),
+      outDir,
       verbose,
       locale: t.locale,
     });
+    if (pdf) {
+      const pdfFile = path.join(outDir, pdfFileName(t));
+      await renderPdf({ htmlFile: path.join(outDir, bookFile(t)), pdfFile, t });
+      console.log(t('cli.pdf', { file: pdfFile }));
+    }
   } catch (e) {
     // Errors about the dimensions are meant for the user: no stack trace.
     console.error(t ? t('cli.error', { message: e.message }) : 'Error: ' + e.message);

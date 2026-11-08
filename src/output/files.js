@@ -7,5 +7,7 @@ const CSV_FILES = {
   partsList: 'parts-list.csv',
 };
 const bookFile = (t) => t('book.file');
+// The PDF has the name of the book, with .pdf.
+const pdfFileName = (t) => bookFile(t).replace(/\.html$/, '.pdf');
 
-module.exports = { CSV_FILES, bookFile };
+module.exports = { CSV_FILES, bookFile, pdfFileName };

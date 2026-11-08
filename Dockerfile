@@ -1,5 +1,8 @@
 FROM node:22-alpine
 ENV NODE_ENV=production PORT=3000
+# PDF download needs Chromium (several hundred MB extra): build with --build-arg WITH_PDF=1.
+ARG WITH_PDF=0
+RUN if [ "$WITH_PDF" = "1" ]; then apk add --no-cache chromium font-noto; fi
 WORKDIR /app
 COPY package.json dimensions.json generate.js ./
 COPY src ./src

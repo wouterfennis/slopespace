@@ -20,12 +20,15 @@ function dimensions(...changes) {
 }
 
 // Runs the generator; returns { status, stdout, stderr, map, cleanUp }. map is the temporary output directory.
-function generate(config, extraArgs = []) {
+function generate(config, extraArgs = [], env = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblok-'));
   const cfg = path.join(tmp, 'dimensions.json');
   const map = path.join(tmp, 'out');
   fs.writeFileSync(cfg, JSON.stringify(config));
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'generate.js'), cfg, map, ...extraArgs], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'generate.js'), cfg, map, ...extraArgs], {
+    encoding: 'utf8',
+    env: { ...process.env, ...env },
+  });
   return {
     status: r.status,
     stdout: r.stdout,

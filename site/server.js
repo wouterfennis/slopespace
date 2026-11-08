@@ -8,9 +8,13 @@ const path = require('path');
 const crypto = require('crypto');
 const { generate } = require('../generate');
 const { createTranslator, LOCALES, DEFAULT_LOCALE } = require('../src/i18n');
+const { renderPdf: defaultRenderPdf, findChromium } = require('../src/output/pdf');
+const { pdfFileName, bookFile } = require('../src/output/files');
 
 const MAX_BODY = 10 * 1024;
 const RETENTION_MS = 60 * 60 * 1000;
+// Rendering a PDF is heavy: one at a time, and at most this many new renders per minute.
+const PDF_PER_MINUTE = 6;
 const DEFAULTS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dimensions.json'), 'utf8'));
 
 // Names of the languages, shown in their own language in the dropdown.
@@ -155,17 +159,20 @@ function formPage(t, nonce, values, errorMessage) {
   );
 }
 
-function resultPage(t, nonce, id, files, bookName) {
+function resultPage(t, nonce, id, files, bookName, withPdf) {
   const list = files
     .map((f) => `<li><a href="/b/${id}/${t.locale}/${encodeURIComponent(f)}">${esc(f)}</a></li>`)
     .join('');
+  const pdfLink = withPdf
+    ? ` <a class="button" href="/b/${id}/${t.locale}/${encodeURIComponent(pdfFileName(t))}">${esc(t('site.result.pdf'))}</a>`
+    : '';
   return page(
     t,
     nonce,
     t('site.result.title'),
     `
     <h1>${esc(t('site.result.heading'))}</h1>
-    <p><a class="button" href="/b/${id}/${t.locale}/${encodeURIComponent(bookName)}">${esc(t('site.result.open'))}</a> <a href="/">${esc(t('site.result.other'))}</a></p>
+    <p><a class="button" href="/b/${id}/${t.locale}/${encodeURIComponent(bookName)}">${esc(t('site.result.open'))}</a>${pdfLink} <a href="/">${esc(t('site.result.other'))}</a></p>
     <p class="lead">${esc(t('site.result.lead'))}</p>
     <h2>${esc(t('site.result.files'))}</h2><ul class="files">${list}</ul>`,
     `/b/${id}/`,
@@ -192,7 +199,12 @@ const expiredPage = (t, nonce) =>
 
 // ---------- http ----------
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.csv': 'text/csv; charset=utf-8' };
+const TYPES = {
+  '.pdf': 'application/pdf',
+  '.html': 'text/html; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.csv': 'text/csv; charset=utf-8',
+};
 const FILE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";
 
 function send(res, status, type, body, headers = {}) {
@@ -225,7 +237,14 @@ function readBody(req) {
   });
 }
 
-function createServer({ workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblok-')) } = {}) {
+// renderPdf and chromium can be replaced (tests); chromium: false means no PDF support.
+function createServer({
+  workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblok-')),
+  renderPdf = defaultRenderPdf,
+  chromium = findChromium(),
+} = {}) {
+  let pdfQueue = Promise.resolve();
+  let pdfStarts = [];
   function cleanUp() {
     const cutoff = Date.now() - RETENTION_MS;
     for (const d of fs.readdirSync(workDir)) {
@@ -244,6 +263,31 @@ function createServer({ workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblo
     if (!fs.existsSync(outDir))
       generate({ configFile: path.join(workDir, id, 'dimensions.json'), outDir, locale, quiet: true });
     return outDir;
+  }
+
+  // PDF of one result in one language: made on first request, then served from the result folder.
+  // Returns null when no PDF can be made right now (too many requests, or rendering failed).
+  async function ensurePdf(id, locale) {
+    const outDir = ensureGenerated(id, locale);
+    const t = createTranslator(locale);
+    const pdfFile = path.join(outDir, pdfFileName(t));
+    if (fs.existsSync(pdfFile)) return pdfFile;
+    const now = Date.now();
+    pdfStarts = pdfStarts.filter((start) => now - start < 60 * 1000);
+    if (pdfStarts.length >= PDF_PER_MINUTE) return null;
+    pdfStarts.push(now);
+    const job = pdfQueue.then(async () => {
+      if (fs.existsSync(pdfFile)) return;
+      await renderPdf({ htmlFile: path.join(outDir, bookFile(t)), pdfFile, t, chromium });
+    });
+    pdfQueue = job.catch(() => {});
+    try {
+      await job;
+      return pdfFile;
+    } catch (e) {
+      console.error(e.message);
+      return null;
+    }
   }
 
   async function handle(req, res) {
@@ -284,11 +328,22 @@ function createServer({ workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblo
         const outDir = ensureGenerated(id, locale);
         const files = fs.readdirSync(outDir).sort();
         const bookName = createTranslator(locale)('book.file');
-        return html(200, (t, nonce) => resultPage(t, nonce, id, files, bookName));
+        return html(200, (t, nonce) => resultPage(t, nonce, id, files, bookName, Boolean(chromium)));
       }
       if (!LOCALES.includes(fileLocale)) return html(404, (t, nonce) => notFoundPage(t, nonce));
-      const outDir = ensureGenerated(id, fileLocale);
       const name = decodeURIComponent(fileName);
+      if (chromium && name === pdfFileName(createTranslator(fileLocale))) {
+        const pdfFile = await ensurePdf(id, fileLocale);
+        if (!pdfFile)
+          return send(res, 503, 'text/plain; charset=utf-8', createTranslator(locale)('site.result.pdfBusy'), {
+            'Retry-After': '60',
+          });
+        return send(res, 200, TYPES['.pdf'], fs.readFileSync(pdfFile), {
+          'Content-Security-Policy': FILE_CSP,
+          'Content-Disposition': `attachment; filename="${name}"`,
+        });
+      }
+      const outDir = ensureGenerated(id, fileLocale);
       if (!fs.readdirSync(outDir).includes(name)) return html(404, (t, nonce) => notFoundPage(t, nonce));
       const ext = path.extname(name);
       return send(res, 200, TYPES[ext] || 'application/octet-stream', fs.readFileSync(path.join(outDir, name)), {

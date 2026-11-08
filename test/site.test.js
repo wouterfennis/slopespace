@@ -24,8 +24,8 @@ function formBody(...changes) {
   return new URLSearchParams(fields).toString();
 }
 
-async function withServer(fn) {
-  const server = createServer();
+async function withServer(fn, options) {
+  const server = createServer(options);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   const get = (path, headers = {}) => fetch(base + path, { redirect: 'manual', headers });
@@ -145,4 +145,57 @@ test('health check and oversized request', async () => {
     if (tooLarge instanceof Error) assert.ok(tooLarge);
     else assert.strictEqual(tooLarge.status, 413);
   });
+});
+
+// A fake renderer: writes a small file instead of starting a browser.
+function fakePdf(calls) {
+  return async ({ pdfFile }) => {
+    calls.push(pdfFile);
+    require('fs').writeFileSync(pdfFile, '%PDF-fake');
+  };
+}
+
+test('PDF: download per language, rendered once and cached', async () => {
+  const calls = [];
+  await withServer(
+    async ({ get, post }) => {
+      const location = (await post('/generate', formBody())).headers.get('location');
+      assert.match(await (await get(location, { Cookie: 'lang=en' })).text(), /Download PDF/);
+      const first = await get(`${location}en/drawing-book.pdf`);
+      assert.strictEqual(first.status, 200);
+      assert.strictEqual(first.headers.get('content-type'), 'application/pdf');
+      assert.match(first.headers.get('content-disposition'), /attachment; filename="drawing-book\.pdf"/);
+      assert.strictEqual(await first.text(), '%PDF-fake');
+      await get(`${location}en/drawing-book.pdf`);
+      assert.strictEqual(calls.length, 1, 'second request comes from the cache');
+      assert.strictEqual((await get(`${location}nl/tekeningenboek.pdf`)).status, 200);
+      assert.strictEqual(calls.length, 2);
+    },
+    { renderPdf: fakePdf(calls), chromium: '/fake/chromium' },
+  );
+});
+
+test('PDF: no link or route without Chromium; failure gives 503', async () => {
+  await withServer(
+    async ({ get, post }) => {
+      const location = (await post('/generate', formBody())).headers.get('location');
+      assert.doesNotMatch(await (await get(location)).text(), /Download PDF/);
+      assert.strictEqual((await get(`${location}en/drawing-book.pdf`)).status, 404);
+    },
+    { chromium: false },
+  );
+  await withServer(
+    async ({ get, post }) => {
+      const location = (await post('/generate', formBody())).headers.get('location');
+      const res = await get(`${location}en/drawing-book.pdf`);
+      assert.strictEqual(res.status, 503);
+      assert.strictEqual(res.headers.get('retry-after'), '60');
+    },
+    {
+      renderPdf: async () => {
+        throw new Error('boom');
+      },
+      chromium: '/fake/chromium',
+    },
+  );
 });
