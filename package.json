@@ -8,9 +8,10 @@
   },
   "scripts": {
     "genereer": "node genereer.js maten.json uitvoer",
+    "site": "node site/server.js",
     "voorbeeld": "node genereer.js maten.json voorbeeld",
-    "format": "prettier --write genereer.js src test scripts eslint.config.js",
-    "format:check": "prettier --check genereer.js src test scripts eslint.config.js",
+    "format": "prettier --write genereer.js site src test scripts eslint.config.js",
+    "format:check": "prettier --check genereer.js site src test scripts eslint.config.js",
     "lint": "eslint .",
     "test": "node --test \"test/*.test.js\"",
     "test:update": "node scripts/snapshots-bijwerken.js",

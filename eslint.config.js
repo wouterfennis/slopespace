@@ -7,6 +7,9 @@ const nodeGlobals = {
   process: 'readonly',
   console: 'readonly',
   __dirname: 'readonly',
+  URL: 'readonly',
+  URLSearchParams: 'readonly',
+  setInterval: 'readonly',
 };
 
 module.exports = [

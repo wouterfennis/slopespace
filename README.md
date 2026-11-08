@@ -55,6 +55,24 @@ Bij onbruikbare maten stopt het script met een duidelijke melding, bijvoorbeeld:
 Fout: maten.json: "geleiders.lengteBoven" (360 mm) is te lang voor de bovenste lade; door de dakhelling is maximaal 350 mm mogelijk
 ```
 
+## Als website (Docker)
+
+Een kleine webserver ([site/server.js](site/server.js)) zet de generator achter een formulier: maten invullen,
+tekeningenboek openen, losse SVG's en CSV's downloaden. Resultaten worden een uur bewaard.
+
+```bash
+docker compose up --build        # daarna http://localhost:3000
+# of zonder compose:
+docker build -t ladeblok . && docker run -p 3000:3000 ladeblok
+# Podman (--format docker behoudt de gezondheidscontrole):
+podman build --format docker -t ladeblok . && podman run -p 3000:3000 ladeblok
+# of zonder container:
+npm run site
+```
+
+De poort stel je in met de omgevingsvariabele `PORT`. Er is een gezondheidscontrole op `/gezond`. Zet de site
+achter een reverse proxy (bijvoorbeeld Caddy of nginx) voor HTTPS als je hem publiek bereikbaar maakt.
+
 ## maten.json
 
 Alle maten in mm.
