@@ -1,18 +1,18 @@
 ﻿Sheet,Thickness,Part no,Part,x (mm),y (mm),Length x (mm),Width y (mm),Rotated
-1,18 mm,3,Base of cabinet,0,0,1560,765,no
-1,18 mm,1,"Side wall of cabinet (2×, pair)",1563,0,805,701,no
+1,18 mm,3,Base of cabinet,0,0,1560,774,no
+1,18 mm,1,"Side wall of cabinet (2×, pair)",1563,0,823,701,no
 1,18 mm,8,Drawer side lower,1563,704,650,257,no
-1,18 mm,4,Divider of cabinet,0,768,1560,446,no
-2,18 mm,6,Front panel of upper drawer,0,0,1596,381,no
-2,18 mm,8,Drawer side lower,1599,0,650,257,no
-2,18 mm,11,"Drawer side upper (2×, pair)",1599,260,416,378,no
-2,18 mm,5,Front panel of lower drawer,0,384,1596,314,no
-2,18 mm,12,Drawer front panel upper,0,701,1498,325,no
-2,18 mm,10,Drawer back panel lower,0,1029,1498,70,no
-2,18 mm,2,Top of cabinet,0,1102,1560,56,no
-2,18 mm,13,Drawer back panel upper,0,1161,1498,50,no
-3,18 mm,9,Drawer front panel lower,0,0,1498,257,no
+1,18 mm,2,Top of cabinet,0,777,1560,65,no
+1,18 mm,12,Drawer front panel upper,0,845,1498,325,no
+2,18 mm,4,Divider of cabinet,0,0,1560,455,no
+2,18 mm,11,"Drawer side upper (2×, pair)",1563,0,426,388,no
+2,18 mm,9,Drawer front panel lower,0,458,1498,257,no
+2,18 mm,10,Drawer back panel lower,0,718,1498,80,no
+2,18 mm,13,Drawer back panel upper,0,801,1498,60,no
+2,18 mm,8,Drawer side lower,0,864,650,257,no
+3,9 mm,6,Front panel of upper drawer,0,0,1596,381,no
+3,9 mm,7,"Back panel (half, sloped)",1599,0,798,1010,no
+3,9 mm,5,Front panel of lower drawer,0,384,1596,314,no
+3,9 mm,15,Drawer bottom upper,0,701,1514,330,no
 4,9 mm,14,Drawer bottom lower,0,0,1514,630,no
 4,9 mm,7,"Back panel (half, sloped)",1517,0,798,1010,no
-4,9 mm,15,Drawer bottom upper,0,633,1514,330,no
-5,9 mm,7,"Back panel (half, sloped)",0,0,798,1010,no

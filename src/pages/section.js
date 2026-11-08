@@ -1,7 +1,7 @@
 'use strict';
 const { dim } = require('../svg');
 const { COL } = require('../page');
-const { GROOVE_DEPTH, BOTTOM_RISE } = require('../constants');
+const { GROOVE_DEPTH, BOTTOM_RISE, FRONT_THICKNESS } = require('../constants');
 
 module.exports = function ({ cfg, model, addPage, t }) {
   const { fmt } = t;
@@ -10,10 +10,10 @@ module.exports = function ({ cfg, model, addPage, t }) {
 
   // ================= PAGE 3: side section =================
   addPage(t('section.title'), '1:1,2', (svg) => {
-    const s = Math.min(0.8, 680 / (OYF + 18), 600 / (OZ1 - OZ0)),
+    const s = Math.min(0.8, 680 / (OYF + FRONT_THICKNESS), 600 / (OZ1 - OZ0)),
       ox = 60,
       oy = 150;
-    const Y = (y) => ox + (y + 18) * s,
+    const Y = (y) => ox + (y + FRONT_THICKNESS) * s,
       Z = (z) => oy + (OZ1 - z) * s;
     const pp = (pts) => pts.map((p) => [Y(p[0]), Z(p[1])]);
     const hch = { fill: 'url(#hatch)', sw: 1 };
@@ -25,10 +25,10 @@ module.exports = function ({ cfg, model, addPage, t }) {
     });
     svg.poly(
       pp([
-        [-18, OZ0],
+        [-FRONT_THICKNESS, OZ0],
         [OYF, OZ0],
         [OYT, OZ1],
-        [-18, OZ1],
+        [-FRONT_THICKNESS, OZ1],
       ]),
       { dash: '8,5', stroke: '#888' },
     );
@@ -60,7 +60,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
       hch,
     );
     [cabinet.fLow, cabinet.fUp].forEach((fr) =>
-      svg.rect(Y(-18), Z(fr.z0 + fr.h), 18 * s, fr.h * s, { fill: COL.front }),
+      svg.rect(Y(-FRONT_THICKNESS), Z(fr.z0 + fr.h), FRONT_THICKNESS * s, fr.h * s, { fill: COL.front }),
     );
     [cabinet.low, cabinet.up].forEach((d) => {
       const zs = d.zs;
@@ -110,7 +110,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
       },
     );
     // slide lines + dimension chain on the right
-    const xr = Y(OYF + 18);
+    const xr = Y(OYF + FRONT_THICKNESS);
     [THICKNESS, cabinet.shelf0, cabinet.shelf1, hasTop ? cabinet.H - THICKNESS : cabinet.H].forEach((z) =>
       svg.line(Y(yo(z)) + 4, Z(z), xr, Z(z), { stroke: '#bbb', sw: 0.6, dash: '3,3' }),
     );
@@ -121,16 +121,17 @@ module.exports = function ({ cfg, model, addPage, t }) {
     dim(svg, xr, Z(cabinet.shelf0), xr, Z(THICKNESS), -26, String(cabinet.compLow));
     dim(svg, xr, Z(THICKNESS), xr, Z(0), -26, '18');
     dim(svg, xr, Z(cabinet.H), xr, Z(0), -58, String(cabinet.H));
-    const xl = Y(-18);
+    const xl = Y(-FRONT_THICKNESS);
     dim(svg, xl, Z(cabinet.H), xl, Z(cabinet.fUp.z0), 30, String(cabinet.fUp.h));
     dim(svg, xl, Z(cabinet.fLow.h), xl, Z(0), 30, String(cabinet.fLow.h));
     dim(svg, xl, Z(cabinet.fUp.z0), xl, Z(cabinet.fLow.h), 30, '3', { arrow: 4 });
     const zb = Z(OZ0);
     dim(svg, Y(0), zb, Y(cabinet.low.D), zb, 24, t('section.dim.lowerSlide', { lowerSlideLength: cabinet.low.D }));
     dim(svg, Y(0), zb, Y(yi(0)), zb, 50, t('section.dim.sideBottom', { sideDepthLower: Math.round(yi(0)) }));
-    dim(svg, Y(-18), zb, Y(OYF), zb, 76, String(IN.D));
+    dim(svg, Y(-FRONT_THICKNESS), zb, Y(OYF), zb, 76, String(IN.D));
     const zt = Z(OZ1);
-    if (hasTop) dim(svg, Y(-18), zt, Y(OYT), zt, -22, t('section.dim.flatCeiling', { flatDepth: FLAT_DEPTH }));
+    if (hasTop)
+      dim(svg, Y(-FRONT_THICKNESS), zt, Y(OYT), zt, -22, t('section.dim.flatCeiling', { flatDepth: FLAT_DEPTH }));
     dim(
       svg,
       Y(0),
@@ -181,8 +182,8 @@ module.exports = function ({ cfg, model, addPage, t }) {
     rr(18, 0, 18 + cabinet.clr, 100, { fill: '#aab', sw: 1 });
     rr(18 + cabinet.clr, 0, 36 + cabinet.clr, 100, hch);
     rr(36 + cabinet.clr, 0, 120, 18, hch);
-    rr(0, -18, 120, 0, { fill: COL.front, sw: 1.2 });
-    svg.text(Xd(60), Yd(-8) + 4, t('section.detail.frontPanel'), { size: 12, halo: false });
+    rr(0, -FRONT_THICKNESS, 120, 0, { fill: COL.front, sw: 1.2 });
+    svg.text(Xd(60), Yd(-FRONT_THICKNESS / 2) + 4, t('section.detail.frontPanel'), { size: 12, halo: false });
     svg.text(Xd(85), Yd(9) + 4, t('section.detail.drawerFront'), { size: 12, halo: false });
     svg.text(Xd(9), Yd(60), t('section.detail.sideWall'), { size: 12, rot: -90, halo: false });
     svg.text(Xd(40), Yd(60), t('section.detail.drawerSide'), { size: 12, rot: -90, halo: false });
@@ -193,7 +194,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
     dim(svg, Xd(18), yt, Xd(18 + cabinet.clr), yt, 22, String(cabinet.clr));
     dim(svg, Xd(18 + cabinet.clr), yt, Xd(36 + cabinet.clr), yt, 22, '18');
     dim(svg, Xd(0), yt, Xd(18 + cabinet.clr), yt, 52, t('section.dim.cabinetToBox', { frontToBox: 18 + cabinet.clr }));
-    dim(svg, Xd(120), Yd(-18), Xd(120), Yd(0), -22, '18');
+    dim(svg, Xd(120), Yd(-FRONT_THICKNESS), Xd(120), Yd(0), -22, String(FRONT_THICKNESS));
     [
       t('section.note.clearance', { clearance: fmt(cabinet.clr) }),
       t('section.note.front'),

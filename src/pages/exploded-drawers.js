@@ -1,6 +1,6 @@
 'use strict';
 const { fitIso, rectYZ, explode, legend } = require('../svg');
-const { GROOVE_DEPTH, GROOVE_OFFSET, BOTTOM_RISE } = require('../constants');
+const { GROOVE_DEPTH, GROOVE_OFFSET, BOTTOM_RISE, FRONT_THICKNESS } = require('../constants');
 const { COL } = require('../page');
 
 module.exports = function ({ cfg, model, addPage, t }) {
@@ -63,7 +63,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
       {
         n: nr(nums.panel),
         x: [-31, bw + 31],
-        poly: rectYZ(-18, frontBottom, 0, frontBottom + fr.h),
+        poly: rectYZ(-FRONT_THICKNESS, frontBottom, 0, frontBottom + fr.h),
         off: [0, -420, 0],
         col: COL.front,
       },

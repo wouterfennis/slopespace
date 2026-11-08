@@ -10,7 +10,7 @@ test('default dimensions: all files are created and clean', () => {
   try {
     assert.strictEqual(r.status, 0, r.stderr);
     const svgs = files(r.map, '.svg');
-    assert.strictEqual(svgs.length, 16);
+    assert.strictEqual(svgs.length, 15);
     for (const f of ['cut-list.csv', 'sheet-layout.csv', 'parts-list.csv', 'drawing-book.html']) {
       assert.ok(fs.existsSync(path.join(r.map, f)), f + ' is missing');
     }
@@ -92,8 +92,8 @@ test('drawers.battens: none by default, stiffening battens everywhere when true'
     assert.doesNotMatch(fs.readFileSync(path.join(off.map, 'cut-list.csv'), 'utf8'), /stiffening batten/);
     assert.doesNotMatch(fs.readFileSync(path.join(off.map, 'parts-list.csv'), 'utf8'), /battens/);
     assert.match(fs.readFileSync(path.join(on.map, 'cut-list.csv'), 'utf8'), /stiffening batten,3,/);
-    assert.match(fs.readFileSync(path.join(on.map, 'parts-list.csv'), 'utf8'), /drawer bottoms and battens/);
-    assert.strictEqual(files(on.map, '.svg').length, 17);
+    assert.match(fs.readFileSync(path.join(on.map, 'parts-list.csv'), 'utf8'), /front panels and battens/);
+    assert.strictEqual(files(on.map, '.svg').length, 16);
   } finally {
     off.cleanUp();
     on.cleanUp();

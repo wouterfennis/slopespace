@@ -134,7 +134,7 @@ Fixed assumptions in the code (see [src/constants.js](src/constants.js)):
 - Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints. The drawer bottom sits in a groove (9 wide × 8 deep, 8 mm from the lower edge; `GROOVE_DEPTH` / `GROOVE_OFFSET` in `src/constants.js`) in the two sides and the front panel, so those need a router or dado blade; the back panel has no groove and rests flat on the bottom.
 - Sloped back panel, 3 mm below the ceiling, in two halves.
 - Wedge-shaped drawers: the sides follow the roof slope with 10 mm clearance; ball-bearing slides 45 mm high.
-- Overlay drawer fronts with a 3 mm gap, the gap at the middle of the divider; two handle bars per drawer, 160 mm centre to centre.
+- Overlay drawer fronts of 9 mm plywood (`FRONT_THICKNESS` in `src/constants.js`), glued and screwed (4×25 from the inside) onto the 18 mm front of the drawer box, with a 3 mm gap, the gap at the middle of the divider; two handle bars per drawer, 160 mm centre to centre.
 - Weights calculated with plywood of 680 kg/m³ and 10 to 20 kg of clothes per drawer.
 
 Derived from your dimensions (so not fixed): the bevel angle of base, divider and top, the thickness of the sloped

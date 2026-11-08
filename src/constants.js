@@ -6,6 +6,8 @@ const THICKNESS_9 = 9; // thickness of the "thin" plywood (back panel, drawer bo
 
 const SIDE_CLEARANCE = 2; // clearance per side between cabinet and installation space
 const HEIGHT_CLEARANCE = 2; // total clearance in height (1 mm below, 1 mm above)
+// Overlay drawer front panels (in front of the cabinet, glued and screwed onto the 18 mm front of the drawer box).
+const FRONT_THICKNESS = THICKNESS_9;
 const BACK_PANEL_CLEARANCE = 3; // the back panel sits this far below the ceiling
 const GAP = 3; // gap between the two drawer fronts
 
@@ -29,6 +31,7 @@ const ASSUMED_CONTENTS_KG = [10, 20]; // assumed weight of clothes in a drawer (
 module.exports = {
   THICKNESS,
   THICKNESS_9,
+  FRONT_THICKNESS,
   SIDE_CLEARANCE,
   HEIGHT_CLEARANCE,
   BACK_PANEL_CLEARANCE,

@@ -10,22 +10,16 @@ function weights({ cabinet, part }) {
     const p = part(id);
     return (p.poly ? area(p.poly) : p.L * p.W) / 1e6;
   };
-  const wLow =
-    (2 * A('drawerSideLower') +
-      A('drawerFrontLower') +
-      A('drawerBackLower') +
-      cabinet.low.batt.length * (cabinet.low.batt.length ? A('batten') : 0) +
-      A('frontPanelLower')) *
+  // Side, inner front and back panel and battens are 18 mm; bottom and overlay front panel are 9 mm.
+  const w = (k, d) =>
+    (2 * A('drawerSide' + k) +
+      A('drawerFront' + k) +
+      A('drawerBack' + k) +
+      d.batt.length * (d.batt.length ? A('batten') : 0)) *
       kg18 +
-    A('drawerBottomLower') * kg9;
-  const wUp =
-    (2 * A('drawerSideUpper') +
-      A('drawerFrontUpper') +
-      A('drawerBackUpper') +
-      cabinet.up.batt.length * (cabinet.up.batt.length ? A('batten') : 0) +
-      A('frontPanelUpper')) *
-      kg18 +
-    A('drawerBottomUpper') * kg9;
+    (A('drawerBottom' + k) + A('frontPanel' + k)) * kg9;
+  const wLow = w('Lower', cabinet.low);
+  const wUp = w('Upper', cabinet.up);
   return { wLow, wUp };
 }
 

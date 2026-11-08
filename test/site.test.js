@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const { createServer, fromAcceptLanguage } = require('../site/server');
 const { dimensions } = require('./helpers');
 
-// Form body for the default dimensions, with optional changes: formBody(['slides.lengthUpper', 360]).
+// Form body for the default dimensions, with optional changes: formBody(['slides.lengthUpper', 500]).
 function formBody(...changes) {
   const d = dimensions(...changes);
   const fields = {
@@ -129,7 +129,7 @@ test('generate: result page and files per language, CSV always English', async (
 
 test('bad dimensions: 422 with the message in the chosen language', async () => {
   await withServer(async ({ post }) => {
-    const bad = formBody(['slides.lengthUpper', 360]);
+    const bad = formBody(['slides.lengthUpper', 500]);
     const en = await post('/generate', bad, { Cookie: 'lang=en' });
     assert.strictEqual(en.status, 422);
     assert.match(await en.text(), /is too long for the upper drawer/);

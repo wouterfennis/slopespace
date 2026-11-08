@@ -1,16 +1,16 @@
 ﻿No,Part,Quantity,Length (mm),Width (mm),Thickness (mm),Material,Grain,Remark
-1,Side wall of cabinet,2,765,698,18,plywood 18,along length,"Trapezoid: 765 bottom, 37 top, 698 high; left/right mirrored"
-2,Top of cabinet,1,1560,56,18,plywood 18,along length,Back edge bevelled 46.2° at the bottom; top side 37 deep
-3,Base of cabinet,1,1560,765,18,plywood 18,along length,Back edge bevelled 46.2° at the bottom; top side 746 deep
-4,Divider of cabinet,1,1560,446,18,plywood 18,along length,Back edge bevelled 46.2° at the bottom; top side 427 deep
-5,Front panel of lower drawer,1,1596,314,18,plywood 18,along length,Grain horizontal
-6,Front panel of upper drawer,1,1596,381,18,plywood 18,along length,Grain horizontal
+1,Side wall of cabinet,2,774,698,18,plywood 18,along length,"Trapezoid: 774 bottom, 46 top, 698 high; left/right mirrored"
+2,Top of cabinet,1,1560,65,18,plywood 18,along length,Back edge bevelled 46.2° at the bottom; top side 46 deep
+3,Base of cabinet,1,1560,774,18,plywood 18,along length,Back edge bevelled 46.2° at the bottom; top side 755 deep
+4,Divider of cabinet,1,1560,455,18,plywood 18,along length,Back edge bevelled 46.2° at the bottom; top side 436 deep
+5,Front panel of lower drawer,1,1596,314,9,plywood 9,along length,Grain horizontal
+6,Front panel of upper drawer,1,1596,381,9,plywood 9,along length,Grain horizontal
 7,"Back panel (half, sloped)",2,798,1010,9,plywood 9,free,Square cut; trim the bottom flush with the floor after assembly
 8,Drawer side lower,2,650,257,18,plywood 18,along length,"Pentagon, see drawing; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length (open at the back)"
 9,Drawer front panel lower,1,1498,257,18,plywood 18,free,"Groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
-10,Drawer back panel lower,1,1498,70,18,plywood 18,free,"Low back panel; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
+10,Drawer back panel lower,1,1498,80,18,plywood 18,free,"Low back panel; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
 11,Drawer side upper,2,350,325,18,plywood 18,along length,"Pentagon, see drawing; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length (open at the back)"
 12,Drawer front panel upper,1,1498,325,18,plywood 18,free,"Groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
-13,Drawer back panel upper,1,1498,50,18,plywood 18,free,"Low back panel; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
+13,Drawer back panel upper,1,1498,60,18,plywood 18,free,"Low back panel; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
 14,Drawer bottom lower,1,1514,630,9,plywood 9,free,Slides into the grooves from the back (the groove in the sides is open at the back)
 15,Drawer bottom upper,1,1514,330,9,plywood 9,free,Slides into the grooves from the back (the groove in the sides is open at the back)

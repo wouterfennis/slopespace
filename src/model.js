@@ -3,6 +3,7 @@ const { minFlatDepth } = require('./limits');
 const {
   THICKNESS,
   THICKNESS_9,
+  FRONT_THICKNESS,
   GROOVE_DEPTH,
   GROOVE_OFFSET,
   SIDE_CLEARANCE,
@@ -45,10 +46,10 @@ function buildModel(cfg, t) {
   const BEVEL = 90 - ANG; // saw blade tilt angle for the bevelled back edges (base, divider, top)
   const OX0 = -SIDE_CLEARANCE,
     OZ0 = -HEIGHT_CLEARANCE / 2,
-    OYF = IN.D - 18,
-    OYT = FLAT_DEPTH - 18,
+    OYF = IN.D - FRONT_THICKNESS,
+    OYT = FLAT_DEPTH - FRONT_THICKNESS,
     OX1 = IN.B - SIDE_CLEARANCE,
-    OZ1 = IN.H - HEIGHT_CLEARANCE / 2; // edge of the installation space (y from the cabinet front; front panel y=-18)
+    OZ1 = IN.H - HEIGHT_CLEARANCE / 2; // edge of the installation space (y from the cabinet front; front panel y=-FRONT_THICKNESS)
   const PHk = Math.round(9 * Math.hypot(1, slope)); // horizontal thickness of the 9 mm sloped back panel
   const roofY = (z) => OYT + (OZ1 - z) * slope; // ceiling line
   const yo = (z) => roofY(z) - BACK_PANEL_CLEARANCE; // outer face of the back panel
@@ -223,8 +224,8 @@ function buildModel(cfg, t) {
       qty: 1,
       L: cabinet.W,
       W: cabinet.fLow.h,
-      t: 18,
-      mat: t('material.plywood18'),
+      t: FRONT_THICKNESS,
+      mat: t('material.plywood9'),
       note: t('part.frontPanel.note'),
     },
     {
@@ -233,8 +234,8 @@ function buildModel(cfg, t) {
       qty: 1,
       L: cabinet.W,
       W: cabinet.fUp.h,
-      t: 18,
-      mat: t('material.plywood18'),
+      t: FRONT_THICKNESS,
+      mat: t('material.plywood9'),
       note: t('part.frontPanel.note'),
     },
     {

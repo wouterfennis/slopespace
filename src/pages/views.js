@@ -1,5 +1,6 @@
 'use strict';
 const { dim } = require('../svg');
+const { FRONT_THICKNESS } = require('../constants');
 const { COL } = require('../page');
 
 module.exports = function ({ cfg, model, addPage, t }) {
@@ -57,7 +58,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
 
     const ZS = 75; // section height
     const oy2 = oy + (OZ1 - OZ0) * sc2 + 135,
-      Y = (y) => oy2 + (y + 18) * sc2;
+      Y = (y) => oy2 + (y + FRONT_THICKNESS) * sc2;
     svg.text(ox, oy2 - 34, t('views.section.heading', { sectionHeight: ZS }), {
       anchor: 'start',
       size: 15,
@@ -66,12 +67,15 @@ module.exports = function ({ cfg, model, addPage, t }) {
     });
     const dBack = yi(ZS),
       dRoof = roofY(ZS);
-    svg.rect(X(OX0), Y(-18), (OX1 - OX0) * sc2, (dRoof + 18) * sc2, { dash: '8,5', stroke: '#888' });
+    svg.rect(X(OX0), Y(-FRONT_THICKNESS), (OX1 - OX0) * sc2, (dRoof + FRONT_THICKNESS) * sc2, {
+      dash: '8,5',
+      stroke: '#888',
+    });
     const h = { fill: 'url(#hatch)', sw: 1 };
     svg.rect(X(0), Y(0), THICKNESS * sc2, dBack * sc2, h);
     svg.rect(X(cabinet.W - THICKNESS), Y(0), THICKNESS * sc2, dBack * sc2, h);
     svg.rect(X(0), Y(dBack), cabinet.W * sc2, PHk * sc2, h);
-    svg.rect(X(0), Y(-18), cabinet.W * sc2, 18 * sc2, { fill: COL.front, sw: 1 });
+    svg.rect(X(0), Y(-FRONT_THICKNESS), cabinet.W * sc2, FRONT_THICKNESS * sc2, { fill: COL.front, sw: 1 });
     const b = cabinet.low,
       bx0 = THICKNESS + cabinet.clr;
     svg.rect(X(bx0), Y(0), THICKNESS * sc2, b.D * sc2, h);
@@ -113,7 +117,15 @@ module.exports = function ({ cfg, model, addPage, t }) {
     const xr = X(OX1);
     dim(svg, xr, Y(0), xr, Y(b.D), -22, t('views.dim.boxDepth', { boxDepth: b.D }));
     dim(svg, xr, Y(0), xr, Y(dBack), -50, t('views.dim.sideDepth', { sideDepth: fmt(dBack) }));
-    dim(svg, xr, Y(-18), xr, Y(dRoof), -78, t('views.dim.roomDepthHere', { roomDepthHere: fmt(dRoof + 18) }));
+    dim(
+      svg,
+      xr,
+      Y(-FRONT_THICKNESS),
+      xr,
+      Y(dRoof),
+      -78,
+      t('views.dim.roomDepthHere', { roomDepthHere: fmt(dRoof + FRONT_THICKNESS) }),
+    );
     const nt = [
       t('views.notes.heading'),
       t('views.notes.width', { roomWidth: IN.B, cabinetWidth: cabinet.W }),

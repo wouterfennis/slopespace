@@ -63,6 +63,7 @@ const FIXED = [
   ['site.fixed.thin', `${C.THICKNESS_9} mm`],
   ['site.fixed.sideClearance', `${C.SIDE_CLEARANCE} mm`],
   ['site.fixed.heightClearance', `${C.HEIGHT_CLEARANCE} mm`],
+  ['site.fixed.frontPanel', `${C.FRONT_THICKNESS} mm`],
   ['site.fixed.grooveDepth', `${C.GROOVE_DEPTH} mm`],
   ['site.fixed.grooveOffset', `${C.GROOVE_OFFSET} mm`],
   ['site.fixed.backPanel', `${C.BACK_PANEL_CLEARANCE} mm`],
