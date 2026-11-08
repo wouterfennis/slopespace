@@ -37,6 +37,7 @@ function findChromium({ env = process.env, platform = process.platform, exists =
 function buildArgs({ htmlFile, pdfFile, profileDir }) {
   return [
     '--headless',
+    // The container has no user namespaces for the sandbox. Safe here: only our own generated local HTML is opened.
     '--no-sandbox',
     '--disable-gpu',
     `--user-data-dir=${profileDir}`,
@@ -46,17 +47,40 @@ function buildArgs({ htmlFile, pdfFile, profileDir }) {
   ];
 }
 
+// Stops the helper processes Chromium left behind after the main process was killed.
+function killGroup(child) {
+  if (!child || !child.pid || process.platform === 'win32') return;
+  try {
+    process.kill(-child.pid, 'SIGKILL');
+  } catch {
+    // Already gone.
+  }
+}
+
 // Writes pdfFile from htmlFile. Rejects with an Error whose message is meant for the user.
 // execFile and chromium can be replaced (tests).
 async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), execFile = nodeExecFile }) {
   if (!chromium) throw new Error(t('pdf.error.noChromium'));
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblok-chromium-'));
   const args = buildArgs({ htmlFile, pdfFile: path.resolve(pdfFile), profileDir });
+  // A file from an earlier run (or a partial one from a failed run) must never pass for the result of this run.
+  fs.rmSync(pdfFile, { force: true });
   try {
     await new Promise((resolve, reject) => {
-      execFile(chromium, args, { timeout: TIMEOUT_MS, windowsHide: true }, (err) => (err ? reject(err) : resolve()));
+      // Own process group (not on Windows) so a timeout can stop Chromium's helper processes too.
+      let child;
+      child = execFile(
+        chromium,
+        args,
+        { timeout: TIMEOUT_MS, windowsHide: true, detached: process.platform !== 'win32' },
+        (err) => {
+          if (err && err.killed) killGroup(child);
+          err ? reject(err) : resolve();
+        },
+      );
     });
   } catch (e) {
+    fs.rmSync(pdfFile, { force: true });
     throw new Error(t('pdf.error.failed', { message: e.killed ? t('pdf.error.timeout') : e.message.split('\n')[0] }));
   } finally {
     fs.rmSync(profileDir, { recursive: true, force: true });

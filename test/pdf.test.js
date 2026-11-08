@@ -68,6 +68,30 @@ test('renderPdf: clear errors without Chromium, on failure, on timeout and when 
   }
 });
 
+test('renderPdf: removes stale and partial files so they never pass for a result', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblok-pdf-'));
+  const pdfFile = path.join(dir, 'b.pdf');
+  const run = (execFile) => renderPdf({ htmlFile: path.join(dir, 'b.html'), pdfFile, t, chromium: 'x', execFile });
+  try {
+    fs.writeFileSync(pdfFile, 'stale');
+    await assert.rejects(
+      run((c, a, o, cb) => cb(null)),
+      /did not write a file/,
+    );
+    assert.ok(!fs.existsSync(pdfFile));
+    await assert.rejects(
+      run((c, a, o, cb) => {
+        fs.writeFileSync(pdfFile, '%PDF partial');
+        cb(Object.assign(new Error('x'), { killed: true }));
+      }),
+      /timed out/,
+    );
+    assert.ok(!fs.existsSync(pdfFile));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('CLI --pdf without Chromium fails with a message, not a stack trace', () => {
   const r = generate(dimensions(), ['--pdf'], { CHROMIUM_PATH: path.join(os.tmpdir(), 'no-such-browser'), PATH: '' });
   assert.strictEqual(r.status, 1);
