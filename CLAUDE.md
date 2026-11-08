@@ -1,4 +1,4 @@
-# Ladeblok knieschot – working agreements for Claude
+# Slopespace – working agreements for Claude
 
 Generator (Node.js ≥ 22, no runtime dependencies) that turns `dimensions.json` into a drawing book for a
 two-drawer unit under a sloped roof ("knieschot", knee wall): SVG sheets, `drawing-book.html` (HTML) and four CSV files.

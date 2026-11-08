@@ -21,7 +21,7 @@ function dimensions(...changes) {
 
 // Runs the generator; returns { status, stdout, stderr, map, cleanUp }. map is the temporary output directory.
 function generate(config, extraArgs = [], env = {}) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblok-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-'));
   const cfg = path.join(tmp, 'dimensions.json');
   const map = path.join(tmp, 'out');
   fs.writeFileSync(cfg, JSON.stringify(config));

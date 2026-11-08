@@ -239,7 +239,7 @@ function readBody(req) {
 
 // renderPdf and chromium can be replaced (tests); chromium: false means no PDF support.
 function createServer({
-  workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblok-')),
+  workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-')),
   renderPdf = defaultRenderPdf,
   chromium = findChromium(),
 } = {}) {

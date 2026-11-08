@@ -1,4 +1,6 @@
-# Ladeblok knieschot
+# Slopespace
+
+**Drawers that fit under your roof.** Measure once, get the full build plan.
 
 [![CI](https://github.com/wouterfennis/ladeblok-knieschot/actions/workflows/ci.yml/badge.svg)](https://github.com/wouterfennis/ladeblok-knieschot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -71,9 +73,9 @@ are kept for one hour.
 ```bash
 docker compose up --build        # then http://localhost:3000
 # or without compose:
-docker build -t ladeblok . && docker run -p 3000:3000 ladeblok
+docker build -t slopespace . && docker run -p 3000:3000 slopespace
 # Podman (--format docker keeps the health check):
-podman build --format docker -t ladeblok . && podman run -p 3000:3000 ladeblok
+podman build --format docker -t slopespace . && podman run -p 3000:3000 slopespace
 # or without a container:
 npm run site
 ```
@@ -95,8 +97,8 @@ with the result. Only one PDF is rendered at a time and at most 6 new ones per m
 The container image is small by default. For the PDF button build it with Chromium (several hundred MB larger; measured 987 MB in total):
 
 ```bash
-docker build --build-arg WITH_PDF=1 -t ladeblok-pdf . && docker run -p 3000:3000 ladeblok-pdf
-podman build --format docker --build-arg WITH_PDF=1 -t ladeblok-pdf . && podman run -p 3000:3000 ladeblok-pdf
+docker build --build-arg WITH_PDF=1 -t slopespace-pdf . && docker run -p 3000:3000 slopespace-pdf
+podman build --format docker --build-arg WITH_PDF=1 -t slopespace-pdf . && podman run -p 3000:3000 slopespace-pdf
 ```
 
 Set the port with the `PORT` environment variable. There is a health check at `/health`. Put the site behind a

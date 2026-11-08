@@ -56,7 +56,7 @@ test('form: English by default, dropdown with both languages, nonce-based CSP', 
     const html = await res.text();
     assert.strictEqual(res.status, 200);
     assert.match(html, /<html lang="en">/);
-    assert.match(html, /Knee wall drawer unit/);
+    assert.match(html, /<h1>Slopespace<\/h1>/);
     assert.match(html, /<option value="en" selected>English<\/option>/);
     assert.match(html, /<option value="nl">Nederlands<\/option>/);
     const csp = res.headers.get('content-security-policy');
@@ -70,7 +70,7 @@ test('language: browser language, ?lang= (remembered in a cookie), cookie, unkno
     assert.match(await (await get('/', { 'Accept-Language': 'nl-NL,nl;q=0.9' })).text(), /<html lang="nl">/);
 
     const asked = await get('/?lang=nl');
-    assert.match(await asked.text(), /Ladeblok knieschot/);
+    assert.match(await asked.text(), /Slopespace/);
     assert.match(asked.headers.get('set-cookie'), /^lang=nl;/);
 
     // the cookie wins over the browser language

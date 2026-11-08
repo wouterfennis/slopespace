@@ -61,7 +61,7 @@ function killGroup(child) {
 // execFile and chromium can be replaced (tests).
 async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), execFile = nodeExecFile }) {
   if (!chromium) throw new Error(t('pdf.error.noChromium'));
-  const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ladeblok-chromium-'));
+  const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-chromium-'));
   const args = buildArgs({ htmlFile, pdfFile: path.resolve(pdfFile), profileDir });
   // A file from an earlier run (or a partial one from a failed run) must never pass for the result of this run.
   fs.rmSync(pdfFile, { force: true });
