@@ -1,2 +1,5 @@
 node_modules/
 /uitvoer/
+
+# Claude Code
+.claude/settings.local.json

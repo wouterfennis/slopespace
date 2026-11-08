@@ -10,6 +10,8 @@ Bron: code review van de hele repo (2026-11-07). Elk punt uit de review staat in
 | [04-tests-en-linting](04-tests-en-linting.md) | Regressietest, eslint, `esc()` | Midden | 03 (package.json) |
 | [05-refactor-structuur](05-refactor-structuur.md) | `main()`, uitvoer.js opsplitsen, benoemde onderdelen, constanten, naamgeving | Laag | 04 (vangnet) |
 | [06-plaatindeling](06-plaatindeling.md) | Onderdeel 8 nesten, nerfcontrole | Laag | 05 (benoemde onderdelen) |
+| [07-english-and-bilingual](07-english-and-bilingual.md) | Repo in English, Dutch/English switch for site, drawings and book (CSV stays English) | Midden | 06 |
+| [08-pdf](08-pdf.md) | Real PDF output (CLI and site) | Laag | 07 |
 
 ## Volgorde
 1. 01 en 02 parallel (raken verschillende regels; 02 raakt wel `model.js` notes, 01 `crow`/`mkDrawer`).
