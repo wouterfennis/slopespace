@@ -2,7 +2,7 @@
 // Dutch texts. Keys are shared with the other language; parameters are written as {name}.
 module.exports = {
   'assembly.note.bottomCapacityNoBattens':
-    'Draagvermogen van de bodem: 9 mm, op alle vier de randen ondersteund, zonder latten. Voor zware inhoud zet je drawers.battens op true in dimensions.json (verstijvingslatten) of gebruik je een dikkere bodem.',
+    'Draagvermogen van de bodem: 9 mm, in een groef aan drie kanten vastgezet en aan het achterpaneel geschroefd, zonder latten. Voor zware inhoud zet je drawers.battens op true in dimensions.json (verstijvingslatten) of gebruik je een dikkere bodem.',
   'assembly.note.bottomCapacity':
     'Draagvermogen van de bodem: 9 mm met latten. Voor zware inhoud een extra lat toevoegen.',
   'assembly.note.profileNoFlat':
@@ -20,11 +20,13 @@ module.exports = {
   'assembly.step.bevel':
     'Afschuinen: zaag de achterkant van bodem ({nBase}), tussenschot ({nDivider}) en bovenblad ({nTop}) met het zaagblad {bevel}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt hier straks vlak tegenaan.',
   'assembly.step.bottomsNoBattens':
-    'Leg de ladebodem ({nDrawerBottomLower} of {nDrawerBottomUpper}) onder de bak en schroef 4×25 rondom, ca. elke {screwPitch} mm.',
+    'Bodems vastzetten: schroef 4×25 van onderaf door de bodem in het achterpaneel, ca. elke {screwPitch} mm.',
+  'assembly.step.grooves':
+    'Groeven: frees aan de binnenzijde van de ladezijkanten ({nDrawerSideLower}, {nDrawerSideUpper}) en de ladevoorpanelen ({nDrawerFrontLower}, {nDrawerFrontUpper}) een groef: {width} mm breed (de dikte van de bodem, probeer met een restje), {depth} mm diep, {offset} mm vanaf de onderkant, over de hele lengte. In de zijkanten is de groef aan de achterkant open zodat de bodem erin kan schuiven. De achterpanelen krijgen geen groef.',
   'assembly.step.bottoms':
-    'Leg de ladebodem ({nDrawerBottomLower} of {nDrawerBottomUpper}) onder de bak en schroef 4×25 rondom, ca. elke {screwPitch} mm. Lijm en schroef de verstijvingslatten ({nBatten}) van onderaf vast op {lowerBattPositions} mm (onder) en {upperBattPositions} mm (boven) van de voorkant.',
+    'Bodems vastzetten: schroef 4×25 van onderaf door de bodem in het achterpaneel, ca. elke {screwPitch} mm. Lijm en schroef de verstijvingslatten ({nBatten}) van onderaf vast op {lowerBattPositions} mm (onder) en {upperBattPositions} mm (boven) van de voorkant.',
   'assembly.step.boxes':
-    'Ladebakken: leg de zijkanten, schroef voorpaneel en achterpaneel ertussen (4,5×50). Let op: het achterpaneel is laag, de zijkant loopt schuin naar beneden. Meet de diagonalen ({lowerDiagonal} mm onder, {upperDiagonal} mm boven).',
+    'Ladebakken: leg de zijkanten, schroef het voorpaneel ertussen (4,5×50). Schuif de ladebodem ({nDrawerBottomLower} of {nDrawerBottomUpper}) van achteren in de groeven van de zijkanten en het voorpaneel (een beetje lijm in de groef). Zet het achterpaneel op de bodem tussen de zijkanten en schroef het vast aan de zijkanten (4,5×50). Let op: het achterpaneel is laag, de zijkant loopt schuin naar beneden. Meet de diagonalen ({lowerDiagonal} mm onder, {upperDiagonal} mm boven).',
   'assembly.step.cabinet':
     'Kast: leg de bodem ({nBase}) plat op een vlakke vloer, afschuining naar achteren. Zet de zijwanden ({nSideWall}) rechtop aan weerszijden: onderkanten gelijk, voorkanten gelijk, de schuine kant naar achteren. Schroef 5×60 ({cornerScrewsBase} per hoek). Laat een helper ondersteunen.',
   'assembly.step.cut':
@@ -113,8 +115,10 @@ module.exports = {
   'explodedCabinet.joints3': '(5, 3 en 2 per hoek, voorboren).',
   'explodedCabinet.title': 'Explosietekening kast',
   'explodedDrawers.back': 'Achterpaneel is laag ({backHeight} mm): de zijkant loopt schuin naar beneden.',
+  'explodedDrawers.groove': 'Groef in zijkanten en voorpaneel: {width} × {depth} mm, {offset} vanaf onderkant.',
   'explodedDrawers.battens': 'Latten: lijmen en van onderaf vastschroeven (8× per lat).',
-  'explodedDrawers.bottom': 'Ladebodem 9 mm: schroeven 4×25 onderlangs, ca. elke 150 mm.',
+  'explodedDrawers.bottom': 'Bodem 9 mm: schuift van achteren in de groeven, achterpaneel erop.',
+  'explodedDrawers.bottomScrews': 'Bodem: schroeven 4×25 van onderaf in het achterpaneel, ca. elke 150 mm.',
   'explodedDrawers.corners1': 'Hoekverbindingen: schroef 4,5×50 door de ladezijde in de kopse kant',
   'explodedDrawers.corners2': 'van voor- en achterpaneel (voorboren 3 mm).',
   'explodedDrawers.front': 'Voorpaneel: van binnenuit met 8 schroeven 4×30.',
@@ -165,15 +169,18 @@ module.exports = {
   'part.batten.note': '{lowerCount} in onderste lade, {upperCount} in bovenste; op de kant',
   'part.bevelNote': 'Achterkant onder {bevel}° afgeschuind; bovenzijde {depth} diep',
   'part.divider.name': 'Tussenschot kast',
-  'part.drawerBack.note': 'Laag achterpaneel',
+  'part.drawerBack.note': 'Laag achterpaneel; geen groef, ligt plat op de bodem',
   'part.drawerBackLower.name': 'Lade achterpaneel onder',
   'part.drawerBackUpper.name': 'Lade achterpaneel boven',
-  'part.drawerBottom.note': 'Onder de zijkanten geschroefd',
+  'part.drawerBottom.note': 'Schuift van achteren in de groeven; omhoog in het achterpaneel geschroefd',
   'part.drawerBottomLower.name': 'Ladebodem onder',
   'part.drawerBottomUpper.name': 'Ladebodem boven',
   'part.drawerFrontLower.name': 'Lade voorpaneel onder',
   'part.drawerFrontUpper.name': 'Lade voorpaneel boven',
-  'part.drawerSide.note': 'Vijfhoek, zie tekening',
+  'part.drawerFront.note':
+    'Groef aan de binnenzijde {width} breed × {depth} diep, {offset} mm vanaf de onderkant, over de hele lengte',
+  'part.drawerSide.note':
+    'Vijfhoek, zie tekening; groef aan de binnenzijde {width} breed × {depth} diep, {offset} mm vanaf de onderkant, over de hele lengte (achter open)',
   'part.drawerSideLower.name': 'Ladezijde onder',
   'part.drawerSideUpper.name': 'Ladezijde boven',
   'part.frontPanel.note': 'Nerf horizontaal',
@@ -195,7 +202,8 @@ module.exports = {
   'parts.divider.height': 'Onderkant tussenschot {dividerZ} mm boven onderkant kast',
   'parts.drawerBottom.battens': 'Gestippeld: latten op {battPositions} mm',
   'parts.drawerBottom.front': 'Bovenkant tekening = voorkant lade',
-  'parts.drawerBottom.screws': 'Schroeven 4×25 verzonken, 9 mm van de rand',
+  'parts.drawerBottom.tongue': 'De bodem zit {depth} mm diep in de groeven (zijkanten en voorkant)',
+  'parts.drawerBottom.screws': 'Schroeven 4×25 langs de achterrand, in het achterpaneel',
   'parts.drawerPanel.frontHoles': '8 gaten Ø4 door het paneel voor het voorpaneel',
   'parts.drawerPanel.holes': 'Kopse gaten Ø3,0, 30 mm diep (uiteinden)',
   'parts.drawerPanel.noFrontHoles': 'Zonder gaten voor voorpaneel',
@@ -212,6 +220,7 @@ module.exports = {
   'parts.info.size': 'Maat: {length} × {width} × {thickness} mm{bbox}',
   'parts.label.boxBehind': 'ladebak erachter',
   'parts.label.lowerSlide': 'geleider onder (onderkant op {lowerSlideZ} van onder)',
+  'parts.label.groove': 'Groen: groef {width} breed × {depth} diep, {offset} vanaf onderkant',
   'parts.label.slideOutside': 'geleider (buitenzijde), voorkant en onderkant gelijk',
   'parts.label.upperSlide': 'geleider boven (onderkant op {upperSlideZ} van onder)',
   'parts.mirrored': 'Links/rechts gespiegeld',
@@ -281,7 +290,7 @@ module.exports = {
   'section.label.upperBack': 'achterkant {upperBackHeight}',
   'section.label.upperBox': 'ladebak boven',
   'section.label.upperSlide': 'geleider {upperSlideLength}',
-  'section.note.bottom': 'Onderkant geleider = onderkant ladezijde (op de ladebodem).',
+  'section.note.bottom': 'Onderkant geleider = onderkant ladezijde.',
   'section.note.clearance': 'Ruimte voor geleider: {clearance} mm per zijde.',
   'section.note.front': 'Voorkant geleider en ladebak liggen gelijk met voorkant kast.',
   'section.title': 'Zijdoorsnede (profiel)',
@@ -321,6 +330,8 @@ module.exports = {
   'site.fixed.drawerTop': 'Ruimte boven de ladebak (aanname)',
   'site.fixed.frontGap': 'Spleet tussen de ladefronten',
   'site.fixed.handle': 'Hartafstand gaten greeplijst',
+  'site.fixed.grooveDepth': 'Groef voor de ladebodem: diepte',
+  'site.fixed.grooveOffset': 'Groef voor de ladebodem: hout onder de groef',
   'site.fixed.heightClearance': 'Speling kast in hoogte (totaal)',
   'site.fixed.intro':
     'Deze waarden liggen vast in het ontwerp en staan niet in het formulier. Ze worden in alle berekeningen en tekeningen gebruikt.',
@@ -336,7 +347,7 @@ module.exports = {
   'site.group.sheets': 'Plaatmateriaal',
   'site.group.slides': 'Kogelgeleiders',
   'site.hint.battens':
-    'zichtbaar in de lade; alleen voor zware inhoud (de bodem is 9 mm, op alle vier de randen ondersteund)',
+    'zichtbaar in de lade; alleen voor zware inhoud (de bodem is 9 mm, aan drie kanten in een groef)',
   'site.hint.clearance': '13 mm voor 45 mm geleiders',
   'site.hint.flatDepth':
     'hoe ver het plafond horizontaal naar achteren loopt; 0 = schuin tot aan de voorkant (geen bovenblad), anders minimaal {flatMin} mm voor de getoonde maten',

@@ -109,3 +109,31 @@ test('drawers.battens must be true or false', () => {
     r.cleanUp();
   }
 });
+
+test('drawer bottom sits in a groove on three sides; the back panel rests on it', () => {
+  const C = require('../src/constants');
+  const r = generate(dimensions());
+  try {
+    assert.strictEqual(r.status, 0, r.stderr);
+    const rows = fs
+      .readFileSync(path.join(r.map, 'cut-list.csv'), 'utf8')
+      .split('\n')
+      .map((l) => l.split(','));
+    const byName = (name) => rows.find((c) => c[1] === name);
+    const num = (v) => Number(v);
+    const innerWidth = (side) => num(byName(side)[3]);
+    // Bottom: inner width + a tongue on both sides; depth = side length minus the front panel minus the groove.
+    const front = byName('Drawer front panel lower');
+    const bottom = byName('Drawer bottom lower');
+    const side = byName('Drawer side lower');
+    assert.strictEqual(num(bottom[3]), innerWidth('Drawer front panel lower') + 2 * C.GROOVE_DEPTH);
+    assert.strictEqual(num(bottom[4]), num(side[3]) - (C.THICKNESS - C.GROOVE_DEPTH));
+    // Back panel: rests on the bottom, so it is lower than the side at the back, and has no groove.
+    assert.match(rows.map((c) => c.join(',')).join('\n'), /Low back panel; no groove, rests flat on the bottom/);
+    // Sides and front panel carry the groove dimensions.
+    for (const c of [front, side])
+      assert.match(c.join(','), new RegExp(`${C.THICKNESS_9} wide × ${C.GROOVE_DEPTH} deep, ${C.GROOVE_OFFSET} mm`));
+  } finally {
+    r.cleanUp();
+  }
+});

@@ -1,14 +1,7 @@
 'use strict';
 // Smallest and largest values the form fields can take, derived from the same constants and geometry as model.js.
 // Used by the website to show the limits; model.js stays the authority (it still validates everything).
-const {
-  THICKNESS,
-  THICKNESS_9,
-  HEIGHT_CLEARANCE,
-  BACK_PANEL_CLEARANCE,
-  SLIDE_HEIGHT,
-  DRAWER_HEIGHT_LOSS,
-} = require('./constants');
+const { THICKNESS, HEIGHT_CLEARANCE, BACK_PANEL_CLEARANCE, SLIDE_HEIGHT, DRAWER_HEIGHT_LOSS } = require('./constants');
 
 // Does a cabinet with a top panel get side walls that do not end in front of the front edge?
 // Same expressions as model.js (yi at the top of the cabinet, 1 mm below the top of the installation space).
@@ -26,7 +19,7 @@ function minFlatDepth(installation) {
 }
 
 // Lowest inner height of a compartment: the drawer front must be at least as high as the slide.
-const MIN_COMPARTMENT = SLIDE_HEIGHT + THICKNESS_9 + DRAWER_HEIGHT_LOSS;
+const MIN_COMPARTMENT = SLIDE_HEIGHT + DRAWER_HEIGHT_LOSS;
 
 // Highest lowerCompartmentHeight that still leaves the upper compartment MIN_COMPARTMENT.
 // Without a flat ceiling (flatDepth 0) there is no top panel and the cabinet stops where the back panel reaches the front.

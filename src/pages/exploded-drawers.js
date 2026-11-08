@@ -1,5 +1,6 @@
 'use strict';
 const { fitIso, rectYZ, explode, legend } = require('../svg');
+const { GROOVE_DEPTH, GROOVE_OFFSET, BOTTOM_RISE } = require('../constants');
 const { COL } = require('../page');
 
 module.exports = function ({ cfg, model, addPage, t }) {
@@ -20,20 +21,26 @@ module.exports = function ({ cfg, model, addPage, t }) {
     const bw = cabinet.boxW,
       bd = d.D;
     const sideP = [
-      [0, THICKNESS_9],
-      [bd, THICKNESS_9],
-      [bd, THICKNESS_9 + d.hb],
-      [d.u1, THICKNESS_9 + d.Hf],
-      [0, THICKNESS_9 + d.Hf],
+      [0, 0],
+      [bd, 0],
+      [bd, d.hb],
+      [d.u1, d.Hf],
+      [0, d.Hf],
     ];
     const fr = d === cabinet.low ? cabinet.fLow : cabinet.fUp;
     const frontBottom = fr.z0 - d.z;
     const items = [
-      { n: nr(nums.bottom), x: [0, bw], poly: rectYZ(0, 0, bd, THICKNESS_9), off: [0, 0, -260], col: COL.ply2 },
+      {
+        n: nr(nums.bottom),
+        x: [THICKNESS - GROOVE_DEPTH, bw - THICKNESS + GROOVE_DEPTH],
+        poly: rectYZ(THICKNESS - GROOVE_DEPTH, GROOVE_OFFSET, bd, BOTTOM_RISE),
+        off: [0, 0, -260],
+        col: COL.ply2,
+      },
       ...d.batt.map((c) => ({
         n: nr('batten'),
         x: [THICKNESS, bw - THICKNESS],
-        poly: rectYZ(c - 9, THICKNESS_9, c + 9, THICKNESS_9 + 40),
+        poly: rectYZ(c - 9, BOTTOM_RISE, c + 9, BOTTOM_RISE + 40),
         off: [0, 0, -120],
         col: COL.ply2,
       })),
@@ -42,14 +49,14 @@ module.exports = function ({ cfg, model, addPage, t }) {
       {
         n: nr(nums.front),
         x: [THICKNESS, bw - THICKNESS],
-        poly: rectYZ(0, THICKNESS_9, THICKNESS, THICKNESS_9 + d.Hf),
+        poly: rectYZ(0, 0, THICKNESS, d.Hf),
         off: [0, -170, 0],
         col: COL.ply,
       },
       {
         n: nr(nums.back),
         x: [THICKNESS, bw - THICKNESS],
-        poly: rectYZ(bd - THICKNESS, THICKNESS_9, bd, THICKNESS_9 + d.hb),
+        poly: rectYZ(bd - THICKNESS, BOTTOM_RISE, bd, d.hb),
         off: [0, 170, 0],
         col: COL.ply,
       },
@@ -73,10 +80,12 @@ module.exports = function ({ cfg, model, addPage, t }) {
     [
       t('explodedDrawers.corners1'),
       t('explodedDrawers.corners2'),
+      t('explodedDrawers.groove', { width: THICKNESS_9, depth: GROOVE_DEPTH, offset: GROOVE_OFFSET }),
       t('explodedDrawers.bottom'),
+      t('explodedDrawers.bottomScrews'),
       ...(hasBattens ? [t('explodedDrawers.battens')] : []),
       t('explodedDrawers.front'),
-      t('explodedDrawers.back', { backHeight: d.hb }),
+      t('explodedDrawers.back', { backHeight: d.hbBack }),
     ].forEach((l, i) => svg.text(960, 390 + i * 22, l, { anchor: 'start', size: 13, halo: false }));
   }
   addPage(t('explodedDrawers.titleLower'), t('scale.isometric3'), (svg) =>

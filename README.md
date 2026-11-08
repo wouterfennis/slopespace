@@ -113,7 +113,7 @@ All dimensions in mm.
 | `installation.width / height / depth` | Dimensions of the space. Depth is measured on the floor, from the front. |
 | `ceiling.flatDepth` | How far the ceiling runs straight (horizontally) backwards from the front, before sloping down to the floor. `0` = no flat ceiling: the roof slopes all the way to the front, the cabinet gets no top panel and is a few cm lower than the room (the side walls end in a point). Values that are too small for a top panel give an error with the minimum. |
 | `layout.lowerCompartmentHeight` | Height of the lower drawer compartment (inner dimension). The upper compartment is the rest. |
-| `drawers.battens` | `true` adds stiffening battens (40 mm high, on edge) on the drawer bottoms; default `false`. The battens stay visible inside the drawer; the 9 mm bottom is supported on all four edges and is normally enough for clothes. Only for heavy contents. |
+| `drawers.battens` | `true` adds stiffening battens (40 mm high, on edge) on the drawer bottoms; default `false`. The battens stay visible inside the drawer; the 9 mm bottom sits in a groove on three sides and is normally enough for clothes. Only for heavy contents. |
 | `slides.lengthLower / lengthUpper` | Length of the ball-bearing slides per drawer. Because of the slope the upper one cannot be longer than the script allows (error message). |
 | `slides.clearance` | Space per side between drawer box and cabinet (default 13 mm, suitable for 45 mm ball-bearing slides). |
 | `sheet.length / width / kerf` | Sheet size and saw kerf for the sheet layout. |
@@ -131,7 +131,7 @@ working; the script prints a warning and uses them as the English keys.
 Fixed assumptions in the code (see [src/constants.js](src/constants.js)):
 
 - 2 mm clearance on each side and 2 mm in height; drawer fronts sit 18 mm in front of the cabinet.
-- Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints, no router work.
+- Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints. The drawer bottom sits in a groove (9 wide × 8 deep, 8 mm from the lower edge; `GROOVE_DEPTH` / `GROOVE_OFFSET` in `src/constants.js`) in the two sides and the front panel, so those need a router or dado blade; the back panel has no groove and rests flat on the bottom.
 - Sloped back panel, 3 mm below the ceiling, in two halves.
 - Wedge-shaped drawers: the sides follow the roof slope with 10 mm clearance; ball-bearing slides 45 mm high.
 - Overlay drawer fronts with a 3 mm gap, the gap at the middle of the divider; two handle bars per drawer, 160 mm centre to centre.

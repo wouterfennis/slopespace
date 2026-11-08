@@ -1,6 +1,7 @@
 'use strict';
 const { dim, chain, callout } = require('../svg');
 const { COL } = require('../page');
+const { THICKNESS_9, GROOVE_DEPTH, GROOVE_OFFSET, BOTTOM_RISE, SCREW_PITCH } = require('../constants');
 
 module.exports = function ({ cfg, model, addPage, t }) {
   const { fmt } = t;
@@ -119,7 +120,14 @@ module.exports = function ({ cfg, model, addPage, t }) {
       const d = id === 'drawerSideLower' ? cabinet.low : cabinet.up;
       o.poly = p.poly;
       crow(d.Hf).forEach((h) => H(9, d.Hf - h, 2.25));
-      crow(d.hb).forEach((h) => H(d.D - 9, d.Hf - h, 2.25));
+      crow(d.hbBack).forEach((h) => H(d.D - 9, d.Hf - BOTTOM_RISE - h, 2.25)); // into the back panel (on the bottom)
+      o.dash.push({
+        u: 0,
+        v: d.Hf - BOTTOM_RISE,
+        w: d.D,
+        h: THICKNESS_9,
+        col: '#2c7',
+      });
       o.dash.push({
         u: 0,
         v: d.Hf - 45,
@@ -137,6 +145,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
         t('parts.drawerSide.corners'),
         `(0;0) (${d.D};0) (${d.D};${d.hb}) (${fmt(d.u1)};${d.Hf}) (0;${d.Hf})`,
         t('parts.drawerSide.slope'),
+        t('parts.label.groove', { width: THICKNESS_9, depth: GROOVE_DEPTH, offset: GROOVE_OFFSET }),
         t('parts.drawerSide.mirrored'),
       ];
     }
@@ -151,29 +160,33 @@ module.exports = function ({ cfg, model, addPage, t }) {
         H(0, v, 1.5);
         H(p.L, v, 1.5);
       });
-      if (front) boxFrontU.forEach((u) => H(u, p.W / 2, 2));
+      if (front) {
+        boxFrontU.forEach((u) => H(u, p.W / 2, 2));
+        o.dash.push({
+          u: 0,
+          v: p.W - BOTTOM_RISE,
+          w: p.L,
+          h: THICKNESS_9,
+          col: '#2c7',
+        });
+      }
       o.chV = [0, ...crow(p.W), p.W];
       o.vLeft = true;
       o.chU = front ? [0, ...boxFrontU, p.L] : null;
       o.notes = [
         t('parts.drawerPanel.holes'),
         front ? t('parts.drawerPanel.frontHoles') : t('parts.drawerPanel.noFrontHoles'),
+        ...(front ? [t('parts.label.groove', { width: THICKNESS_9, depth: GROOVE_DEPTH, offset: GROOVE_OFFSET })] : []),
       ];
     }
     if (id === 'drawerBottomLower' || id === 'drawerBottomUpper') {
       const d = id === 'drawerBottomLower' ? cabinet.low : cabinet.up;
-      const nx = Math.round(p.L / 150),
-        ny = Math.round(p.W / 150);
-      for (let i = 0; i < nx; i++) {
-        const u = ((i + 0.5) * p.L) / nx;
-        H(u, 9, 2);
-        H(u, p.W - 9, 2);
-      }
-      for (let i = 0; i < ny; i++) {
-        const v = ((i + 0.5) * p.W) / ny;
-        H(9, v, 2);
-        H(p.L - 9, v, 2);
-      }
+      // Screws only along the rear edge, from below into the back panel (the other three sides sit in grooves).
+      const inner = p.L - 2 * GROOVE_DEPTH;
+      const nx = Math.round(inner / SCREW_PITCH);
+      for (let i = 0; i < nx; i++) H(GROOVE_DEPTH + ((i + 0.5) * inner) / nx, p.W - 9, 2);
+      o.dash.push({ u: 0, v: 0, w: GROOVE_DEPTH, h: p.W, col: '#2c7' }); // tongue in the groove, left
+      o.dash.push({ u: p.L - GROOVE_DEPTH, v: 0, w: GROOVE_DEPTH, h: p.W, col: '#2c7' }); // right
       d.batt.forEach((c) => {
         o.dash.push({ u: THICKNESS, v: c - 9, w: p.L - 2 * THICKNESS, h: 18, col: '#555' });
         boxFrontU.forEach((u) => H(THICKNESS + u, c, 2));
@@ -185,6 +198,7 @@ module.exports = function ({ cfg, model, addPage, t }) {
         ...(hasBattens
           ? [t('parts.drawerBottom.battens', { battPositions: d.batt.join(' ' + t('common.and') + ' ') })]
           : []),
+        t('parts.drawerBottom.tongue', { depth: GROOVE_DEPTH }),
         t('parts.drawerBottom.front'),
       ];
     }

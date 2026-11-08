@@ -3,6 +3,9 @@ const { minFlatDepth } = require('./limits');
 const {
   THICKNESS,
   THICKNESS_9,
+  GROOVE_DEPTH,
+  GROOVE_OFFSET,
+  BOTTOM_RISE,
   SIDE_CLEARANCE,
   HEIGHT_CLEARANCE,
   BACK_PANEL_CLEARANCE,
@@ -84,8 +87,8 @@ function buildModel(cfg, t) {
     const d = { D, z, comp, name };
     const drawerName = name === 'lower' ? t('model.drawerLower') : t('model.drawerUpper');
     d.to = comp - DRAWER_HEIGHT_LOSS;
-    d.Hf = d.to - THICKNESS_9;
-    d.zs = z + THICKNESS_9;
+    d.Hf = d.to; // sides and front panel run down to the underside of the box; the bottom sits in a groove
+    d.zs = z; // lower edge of the slide = lower edge of the drawer side
     d.zt = d.zs + SLIDE_HEIGHT;
     if (d.Hf < SLIDE_HEIGHT)
       throw new Error(
@@ -103,6 +106,7 @@ function buildModel(cfg, t) {
           backHeight: hbRaw.toFixed(1),
         }),
       );
+    d.hbBack = d.hb - BOTTOM_RISE; // the back panel rests on the bottom: lower than the side at the rear
     d.u1 = D - (d.Hf - d.hb) * slope;
     if (d.u1 < 0)
       throw new Error(
@@ -159,6 +163,11 @@ function buildModel(cfg, t) {
     [0, 0],
   ];
   const backLen = cabinet.H * Math.hypot(1, slope);
+  // Remark with the groove dimensions for the drawer sides and fronts.
+  const groove = (key) => t(key, { width: THICKNESS_9, depth: GROOVE_DEPTH, offset: GROOVE_OFFSET });
+  // The bottom runs `GROOVE_DEPTH` into the groove of the sides and (at the front) of the front panel.
+  const bottomL = cabinet.boxW - 2 * THICKNESS + 2 * GROOVE_DEPTH;
+  const bottomFront = THICKNESS - GROOVE_DEPTH;
   const parts = [
     {
       id: 'sideWall',
@@ -251,7 +260,7 @@ function buildModel(cfg, t) {
       t: 18,
       mat: t('material.plywood18'),
       poly: dsPoly(cabinet.low),
-      note: t('part.drawerSide.note'),
+      note: groove('part.drawerSide.note'),
     },
     {
       id: 'drawerFrontLower',
@@ -261,14 +270,14 @@ function buildModel(cfg, t) {
       W: cabinet.low.Hf,
       t: 18,
       mat: t('material.plywood18'),
-      note: '',
+      note: groove('part.drawerFront.note'),
     },
     {
       id: 'drawerBackLower',
       name: t('part.drawerBackLower.name'),
       qty: 1,
       L: cabinet.boxW - 2 * THICKNESS,
-      W: cabinet.low.hb,
+      W: cabinet.low.hbBack,
       t: 18,
       mat: t('material.plywood18'),
       note: t('part.drawerBack.note'),
@@ -283,7 +292,7 @@ function buildModel(cfg, t) {
       t: 18,
       mat: t('material.plywood18'),
       poly: dsPoly(cabinet.up),
-      note: t('part.drawerSide.note'),
+      note: groove('part.drawerSide.note'),
     },
     {
       id: 'drawerFrontUpper',
@@ -293,14 +302,14 @@ function buildModel(cfg, t) {
       W: cabinet.up.Hf,
       t: 18,
       mat: t('material.plywood18'),
-      note: '',
+      note: groove('part.drawerFront.note'),
     },
     {
       id: 'drawerBackUpper',
       name: t('part.drawerBackUpper.name'),
       qty: 1,
       L: cabinet.boxW - 2 * THICKNESS,
-      W: cabinet.up.hb,
+      W: cabinet.up.hbBack,
       t: 18,
       mat: t('material.plywood18'),
       note: t('part.drawerBack.note'),
@@ -309,8 +318,8 @@ function buildModel(cfg, t) {
       id: 'drawerBottomLower',
       name: t('part.drawerBottomLower.name'),
       qty: 1,
-      L: cabinet.boxW,
-      W: cabinet.low.D,
+      L: bottomL,
+      W: cabinet.low.D - bottomFront,
       t: 9,
       mat: t('material.plywood9'),
       note: t('part.drawerBottom.note'),
@@ -319,8 +328,8 @@ function buildModel(cfg, t) {
       id: 'drawerBottomUpper',
       name: t('part.drawerBottomUpper.name'),
       qty: 1,
-      L: cabinet.boxW,
-      W: cabinet.up.D,
+      L: bottomL,
+      W: cabinet.up.D - bottomFront,
       t: 9,
       mat: t('material.plywood9'),
       note: t('part.drawerBottom.note'),

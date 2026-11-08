@@ -1,5 +1,5 @@
 'use strict';
-const { HANDLE_SPACING, SCREW_PITCH } = require('../constants');
+const { HANDLE_SPACING, SCREW_PITCH, THICKNESS } = require('../constants');
 
 // Hardware and material: [[header], [item, quantity, remark], ...]
 function makePartsList({ cfg, model, nesting, t }) {
@@ -7,7 +7,7 @@ function makePartsList({ cfg, model, nesting, t }) {
   const { cabinet, boxFrontU, rowsAt, jointZ, crow, backLen, part, hasBattens } = model;
   const n18 = nesting.sheets18.length,
     n9 = nesting.sheets9.length;
-  const cornerScr = (d) => 2 * crow(d.Hf).length + 2 * crow(d.hb).length;
+  const cornerScr = (d) => 2 * crow(d.Hf).length + 2 * crow(d.hbBack).length;
   const scr = {
     carcass: 2 * jointZ.reduce((a, z) => a + rowsAt(z).length, 0),
     corner: cornerScr(cabinet.low) + cornerScr(cabinet.up),
@@ -15,7 +15,7 @@ function makePartsList({ cfg, model, nesting, t }) {
   const pitchN = (len) => Math.round(len / SCREW_PITCH);
   const scr4x30 = 2 * (3 * pitchN(part('backPanel').L) + pitchN(backLen)) + 2 * boxFrontU.length;
   const bottomScr = [cabinet.low, cabinet.up].reduce(
-    (a, d) => a + 2 * pitchN(cabinet.boxW) + 2 * pitchN(d.D) + 8 * d.batt.length,
+    (a, d) => a + pitchN(cabinet.boxW - 2 * THICKNESS) + 8 * d.batt.length, // from below into the back panel + battens
     0,
   );
   return [

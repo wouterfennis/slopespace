@@ -1,5 +1,13 @@
 'use strict';
-const { DENSITY, ASSUMED_CONTENTS_KG, SCREW_PITCH, GAP } = require('../constants');
+const {
+  DENSITY,
+  ASSUMED_CONTENTS_KG,
+  SCREW_PITCH,
+  GAP,
+  THICKNESS_9,
+  GROOVE_DEPTH,
+  GROOVE_OFFSET,
+} = require('../constants');
 
 // Assembly steps and points of attention as lines of text. Part numbers come from the model (nr).
 function makeAssembly({ cfg, model, weight, t }) {
@@ -17,6 +25,15 @@ function makeAssembly({ cfg, model, weight, t }) {
       ? t('assembly.step.bevel', { nBase: n('base'), nDivider: n('divider'), nTop: n('top'), bevel: fmt(BEVEL) })
       : t('assembly.step.bevelNoTop', { nBase: n('base'), nDivider: n('divider'), bevel: fmt(BEVEL) }),
     t('assembly.step.drill'),
+    t('assembly.step.grooves', {
+      nDrawerSideLower: n('drawerSideLower'),
+      nDrawerSideUpper: n('drawerSideUpper'),
+      nDrawerFrontLower: n('drawerFrontLower'),
+      nDrawerFrontUpper: n('drawerFrontUpper'),
+      width: THICKNESS_9,
+      depth: GROOVE_DEPTH,
+      offset: GROOVE_OFFSET,
+    }),
     t('assembly.step.cabinet', { nBase: n('base'), nSideWall: n('sideWall'), cornerScrewsBase: rowsAt(9).length }),
     hasTop
       ? t('assembly.step.divider', {
@@ -40,7 +57,12 @@ function makeAssembly({ cfg, model, weight, t }) {
       nBackPanel: n('backPanel'),
       screwPitch: SCREW_PITCH,
     }),
-    t('assembly.step.boxes', { lowerDiagonal: fmt(diagLow), upperDiagonal: fmt(diagUp) }),
+    t('assembly.step.boxes', {
+      nDrawerBottomLower: n('drawerBottomLower'),
+      nDrawerBottomUpper: n('drawerBottomUpper'),
+      lowerDiagonal: fmt(diagLow),
+      upperDiagonal: fmt(diagUp),
+    }),
     t(hasBattens ? 'assembly.step.bottoms' : 'assembly.step.bottomsNoBattens', {
       nDrawerBottomLower: n('drawerBottomLower'),
       nDrawerBottomUpper: n('drawerBottomUpper'),
