@@ -234,7 +234,7 @@ module.exports = {
   'partsList.withWashers': 'met ringetjes',
   'pdf.error.failed': 'De PDF kon niet worden gemaakt: {message}',
   'pdf.error.noChromium':
-    'Geen Chromium gevonden voor de PDF. Installeer Chromium, Chrome of Edge, of zet CHROMIUM_PATH op het uitvoerbare bestand.',
+    'Geen Chromium gevonden voor de PDF. Installeer Chromium, Chrome of Edge, of zet CHROMIUM_PATH op het pad van een bestaand uitvoerbaar bestand.',
   'pdf.error.noFile': 'de browser schreef geen bestand',
   'pdf.error.timeout': 'time-out',
   'scale.isometric3': '≈ 1:3 (isometrisch)',
@@ -309,7 +309,8 @@ module.exports = {
   'site.result.open': 'Open tekeningenboek',
   'site.result.other': 'Andere maten',
   'site.result.pdf': 'Download PDF',
-  'site.result.pdfBusy': 'De PDF kon nu niet worden gemaakt. Probeer het over een minuut opnieuw.',
+  'site.result.pdfBusy': 'Er worden nu te veel pdf-bestanden gemaakt. Probeer het over een minuut opnieuw.',
+  'site.result.pdfFailed': 'De PDF kon niet worden gemaakt. Probeer het later opnieuw.',
   'site.result.title': 'Tekeningenboek',
   'site.submit': 'Genereer tekeningen',
   'site.title': 'Ladeblok knieschot',

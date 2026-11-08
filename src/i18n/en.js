@@ -234,7 +234,7 @@ module.exports = {
   'partsList.withWashers': 'with washers',
   'pdf.error.failed': 'Could not create the PDF: {message}',
   'pdf.error.noChromium':
-    'No Chromium found for the PDF. Install Chromium, Chrome or Edge, or set CHROMIUM_PATH to its executable.',
+    'No Chromium found for the PDF. Install Chromium, Chrome or Edge, or set CHROMIUM_PATH to the path of an existing executable.',
   'pdf.error.noFile': 'the browser did not write a file',
   'pdf.error.timeout': 'timed out',
   'scale.isometric3': '≈ 1:3 (isometric)',
@@ -309,7 +309,8 @@ module.exports = {
   'site.result.open': 'Open drawing book',
   'site.result.other': 'Other dimensions',
   'site.result.pdf': 'Download PDF',
-  'site.result.pdfBusy': 'The PDF could not be created right now. Try again in a minute.',
+  'site.result.pdfBusy': 'Too many PDFs are being made right now. Try again in a minute.',
+  'site.result.pdfFailed': 'The PDF could not be created. Try again later.',
   'site.result.title': 'Drawing book',
   'site.submit': 'Generate drawings',
   'site.title': 'Knee wall drawer unit',

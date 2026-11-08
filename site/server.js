@@ -266,7 +266,7 @@ function createServer({
   }
 
   // PDF of one result in one language: made on first request, then served from the result folder.
-  // Returns null when no PDF can be made right now (too many requests, or rendering failed).
+  // Returns null when too many PDFs were started in the last minute; throws when rendering failed.
   async function ensurePdf(id, locale) {
     const outDir = ensureGenerated(id, locale);
     const t = createTranslator(locale);
@@ -283,11 +283,11 @@ function createServer({
     pdfQueue = job.catch(() => {});
     try {
       await job;
-      return pdfFile;
     } catch (e) {
       console.error(e.message);
-      return null;
+      throw e;
     }
+    return pdfFile;
   }
 
   async function handle(req, res) {
@@ -331,13 +331,27 @@ function createServer({
         return html(200, (t, nonce) => resultPage(t, nonce, id, files, bookName, Boolean(chromium)));
       }
       if (!LOCALES.includes(fileLocale)) return html(404, (t, nonce) => notFoundPage(t, nonce));
-      const name = decodeURIComponent(fileName);
+      let name;
+      try {
+        name = decodeURIComponent(fileName);
+      } catch {
+        return html(404, (t, nonce) => notFoundPage(t, nonce));
+      }
       if (chromium && name === pdfFileName(createTranslator(fileLocale))) {
-        const pdfFile = await ensurePdf(id, fileLocale);
+        let pdfFile, failed;
+        try {
+          pdfFile = await ensurePdf(id, fileLocale);
+        } catch {
+          failed = true;
+        }
         if (!pdfFile)
-          return send(res, 503, 'text/plain; charset=utf-8', createTranslator(locale)('site.result.pdfBusy'), {
-            'Retry-After': '60',
-          });
+          return send(
+            res,
+            503,
+            'text/plain; charset=utf-8',
+            createTranslator(locale)(failed ? 'site.result.pdfFailed' : 'site.result.pdfBusy'),
+            { 'Retry-After': '60' },
+          );
         return send(res, 200, TYPES['.pdf'], fs.readFileSync(pdfFile), {
           'Content-Security-Policy': FILE_CSP,
           'Content-Disposition': `attachment; filename="${name}"`,

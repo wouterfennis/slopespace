@@ -190,11 +190,38 @@ test('PDF: no link or route without Chromium; failure gives 503', async () => {
       const res = await get(`${location}en/drawing-book.pdf`);
       assert.strictEqual(res.status, 503);
       assert.strictEqual(res.headers.get('retry-after'), '60');
+      assert.match(await res.text(), /could not be created/);
     },
     {
       renderPdf: async () => {
         throw new Error('boom');
       },
+      chromium: '/fake/chromium',
+    },
+  );
+});
+
+test('PDF: malformed percent-encoding in a file name gives 404, not 500', async () => {
+  await withServer(async ({ get, post }) => {
+    const location = (await post('/generate', formBody())).headers.get('location');
+    assert.strictEqual((await get(`${location}en/%E0%A4%A`)).status, 404);
+  });
+});
+
+test('PDF: rate limit says busy, not failed', async () => {
+  await withServer(
+    async ({ get, post }) => {
+      for (let i = 0; i < 6; i++) {
+        const location = (await post('/generate', formBody())).headers.get('location');
+        assert.strictEqual((await get(`${location}en/drawing-book.pdf`)).status, 200);
+      }
+      const location = (await post('/generate', formBody())).headers.get('location');
+      const res = await get(`${location}en/drawing-book.pdf`);
+      assert.strictEqual(res.status, 503);
+      assert.match(await res.text(), /Too many PDFs/);
+    },
+    {
+      renderPdf: async ({ pdfFile }) => require('fs').writeFileSync(pdfFile, '%PDF-fake'),
       chromium: '/fake/chromium',
     },
   );
