@@ -9,7 +9,7 @@
   "scripts": {
     "generate": "node generate.js dimensions.json out",
     "site": "node site/server.js",
-    "example": "node generate.js dimensions.json example/nl --lang nl && node generate.js dimensions.json example/en --lang en",
+    "example": "node scripts/update-example.js",
     "format": "prettier --write generate.js site src test scripts eslint.config.js",
     "format:check": "prettier --check generate.js site src test scripts eslint.config.js",
     "lint": "eslint .",
