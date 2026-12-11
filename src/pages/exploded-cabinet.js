@@ -89,16 +89,13 @@ module.exports = function ({ model, addPage, t }) {
             },
           ]
         : []),
-      ...[
-        [0, cabinet.width / 2, -20],
-        [cabinet.width / 2, cabinet.width, 20],
-      ].map(([from, to, sideways]) => ({
+      {
         number: numberOf('backPanel'),
-        x: [from, to],
+        x: [0, cabinet.width],
         outline: backPanelOutline,
-        offset: [sideways, BACK_PANEL_DISTANCE * backPanelNormal[0], BACK_PANEL_DISTANCE * backPanelNormal[1]],
+        offset: [0, BACK_PANEL_DISTANCE * backPanelNormal[0], BACK_PANEL_DISTANCE * backPanelNormal[1]],
         color: COLORS.back,
-      })),
+      },
     ]);
     svg.text(
       60,

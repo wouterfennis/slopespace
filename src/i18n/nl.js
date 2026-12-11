@@ -48,7 +48,7 @@ module.exports = {
   'assembly.step.slides':
     'Geleiders: monteer de kastdelen op de zijwanden. Onderkant onderste geleider op {lowerSlideHeight} mm, bovenste op {upperSlideHeight} mm boven de onderkant van de kast, voorkant gelijk met de voorkant van de kast. Gebruik een mal. Onderste geleider {lowerSlideLength} mm, bovenste {upperSlideLength} mm.',
   'assembly.step.square':
-    'Haaksheid: meet de diagonalen aan de voorzijde ({frontDiagonal} mm bij {cabinetWidth} × {cabinetHeight}), verschil maximaal {squarenessTolerance} mm. Schroef daarna de twee achterwand-helften ({backPanelNumber}) vast op de schuine randen ({backPanelScrew}, ca. elke {screwPitch} mm). Zaag de achterwand daarna onderaan gelijk met de onderkant van de bodem.',
+    'Haaksheid: meet de diagonalen aan de voorzijde ({frontDiagonal} mm bij {cabinetWidth} × {cabinetHeight}), verschil maximaal {squarenessTolerance} mm. Schroef daarna de achterwand ({backPanelNumber}) vast op de schuine randen en op bodem, tussenschot en bovenblad ({backPanelScrew}, ca. elke {screwPitch} mm). Zaag de achterwand daarna onderaan gelijk met de onderkant van de bodem.',
   'book.assemblyHeading': 'Montagevolgorde',
   'book.attention': 'Let op',
   'book.col.length': 'Lengte',
@@ -154,7 +154,7 @@ module.exports = {
   'overview.dim.roomHeight': 'inbouwruimte {roomHeight}',
   'overview.heading': 'Ladeblok voor onder knieschot — 2 laden, volledig uittrekbaar',
   'overview.note.cabinet':
-    'Kast: {thickness} mm multiplex; zijwanden zijn trapezia ({sideDepthLower} onder, {sideDepthUpper} boven). Achterwand {thinThickness} mm in twee schuine helften.',
+    'Kast: {thickness} mm multiplex; zijwanden zijn trapezia ({sideDepthLower} onder, {sideDepthUpper} boven). Achterwand {thinThickness} mm, één schuin stuk.',
   'overview.note.drawers':
     'Onderste lade: geleider {lowerSlideLength} mm, vak {lowerCompartment} mm hoog. Bovenste lade: geleider {upperSlideLength} mm, vak {upperCompartment} mm hoog.',
   'overview.note.handles': 'Per lade 2 greepstangen, {spacing} mm hartafstand.',
@@ -165,7 +165,7 @@ module.exports = {
   'overview.subheading':
     'Kast {cabinetWidth} × {cabinetHeight} mm, achterkant schuin: plafond {flatDepth} mm vlak, daarna {angle}° schuin naar de vloer op {roomDepth} mm',
   'overview.title': 'Overzicht',
-  'part.backPanel.name': 'Achterwand (helft, schuin)',
+  'part.backPanel.name': 'Achterwand (schuin)',
   'part.backPanel.note': 'Haaks gezaagd; onderkant na montage gelijk zagen met vloer',
   'part.base.name': 'Bodem kast',
   'part.batten.name': 'Verstijvingslat ladebodem',
@@ -197,10 +197,9 @@ module.exports = {
     'Trapezium: {sideDepthLower} onder, {sideDepthUpper} boven, {cabinetHeight} hoog; links/rechts gespiegeld',
   'part.top.name': 'Bovenblad kast',
   'parts.back.dotted': 'Gestippeld: onderliggende randen van de kast',
-  'parts.back.half': 'Tekening = linker helft; rechter gespiegeld',
   'parts.back.holes': 'Gaten Ø{backPanelPilotHole} voorboren, schroef {backPanelScrew}',
-  'parts.back.seam': 'Centrale naad {backPanelSeam} mm open; gelijk zagen met vloer na montage',
   'parts.back.top': 'Bovenkant tekening = bovenkant kast (schuin)',
+  'parts.back.trim': 'Gelijk zagen met de vloer na montage',
   'parts.batten.count': 'Onderste lade: {lowerCount}, bovenste lade: {upperCount}',
   'parts.batten.edge': 'Op de kant plaatsen ({height} mm hoog)',
   'parts.batten.glue': 'Lijmen en van onderaf schroeven ({frontPanelScrew})',

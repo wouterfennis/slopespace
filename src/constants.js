@@ -63,7 +63,6 @@ const SCREWS = {
 };
 const HANDLE_BOLT = { thread: 4, hole: 4.5 }; // M4 bolts for the handle bars, through front panel and drawer front
 const SLIDE_MIN_LOAD_KG = 60; // load capacity per pair of slides to buy
-const BACK_PANEL_SEAM = 1; // open seam between the two back panel halves
 const SQUARENESS_TOLERANCE = 1; // largest allowed difference between the diagonals of the cabinet front
 // Spare screws added to the counts in the parts list.
 const SPARE_SCREWS = { cabinet: 5, corners: 6, backPanel: 10, frontPanels: 10 };
@@ -108,7 +107,6 @@ module.exports = {
   SCREWS,
   HANDLE_BOLT,
   SLIDE_MIN_LOAD_KG,
-  BACK_PANEL_SEAM,
   SQUARENESS_TOLERANCE,
   SPARE_SCREWS,
   DENSITY,

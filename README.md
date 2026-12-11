@@ -14,21 +14,20 @@ No dependencies to run it: only [Node.js](https://nodejs.org) (version 22 or new
 
 ## What you get
 
-| Output | Contents |
-| --- | --- |
-| `drawing-book.html` (Dutch: `tekeningenboek.html`) | The whole book in one file, printable on A3 landscape: cut and parts list, assembly steps, all drawings |
-| `*.svg` (17 sheets, names follow the language) | Isometric overview, front and side views, sections, exploded views, parts with holes and dimensions, sheet layouts |
-| `cut-list.csv` | All parts with dimensions, quantity, material and grain |
-| `sheet-layout.csv` | Position of every part on every sheet |
-| `saw-cuts.csv` | Saw cuts per sheet in executable order |
-| `parts-list.csv` | Sheets, slides, screws and other hardware |
+| Output                                             | Contents                                                                                                           |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `drawing-book.html` (Dutch: `tekeningenboek.html`) | The whole book in one file, printable on A3 landscape: cut and parts list, assembly steps, all drawings            |
+| `*.svg` (17 sheets, names follow the language)     | Isometric overview, front and side views, sections, exploded views, parts with holes and dimensions, sheet layouts |
+| `cut-list.csv`                                     | All parts with dimensions, quantity, material and grain                                                            |
+| `sheet-layout.csv`                                 | Position of every part on every sheet                                                                              |
+| `saw-cuts.csv`                                     | Saw cuts per sheet in executable order                                                                             |
+| `parts-list.csv`                                   | Sheets, slides, screws and other hardware                                                                          |
 
 The drawings, the book and the messages are available in English and Dutch (`--lang en` / `--lang nl`, default
 English). The CSV files are always English (comma separated, decimal point), so they work the same in every language.
 
 Ready-made examples with the default dimensions are in [example/en/](example/en/) and [example/nl/](example/nl/);
 open [example/en/drawing-book.html](example/en/drawing-book.html) in a browser.
-
 
 ## Example
 
@@ -38,7 +37,7 @@ From the default dimensions (installation space 1600 × 700 × 800 mm):
 
 ![Exploded view of the cabinet](example/en/04-exploded-view-of-the-cabinet.svg)
 
-![Layout of the first 18 mm sheet](example/en/13-sheet-layout-1-5-18-mm.svg)
+![Layout of the first 18 mm sheet](example/en/12-sheet-layout-1-5-18-mm.svg)
 
 The other sheets (views, sections, the sixteen parts with holes and dimensions, assembly steps) are in [example/en/](example/en/).
 
@@ -91,7 +90,7 @@ CHROMIUM_PATH=/path/to/chromium node generate.js ... --pdf   # if the browser is
 ```
 
 Chromium, Chrome and Edge are found on the `PATH` and in the usual install locations on Windows and macOS.
-On the website a *Download PDF* button appears when a browser is found; the PDF is made on the first request and kept
+On the website a _Download PDF_ button appears when a browser is found; the PDF is made on the first request and kept
 with the result. Only one PDF is rendered at a time and at most 6 new ones per minute.
 
 The container image is small by default. For the PDF button build it with Chromium (several hundred MB larger; measured 987 MB in total):
@@ -108,16 +107,16 @@ reverse proxy (for example Caddy or nginx) for HTTPS if you make it publicly rea
 
 All dimensions in mm.
 
-| Field | Meaning |
-| --- | --- |
-| `installation.width / height / depth` | Dimensions of the space. Depth is measured on the floor, from the front. |
-| `ceiling.flatDepth` | How far the ceiling runs straight (horizontally) backwards from the front, before sloping down to the floor. `0` = no flat ceiling: the roof slopes all the way to the front, the cabinet gets no top panel and is a few cm lower than the room (the side walls end in a point). Values that are too small for a top panel give an error with the minimum. |
-| `layout.lowerCompartmentHeight` | Height of the lower drawer compartment (inner dimension). The upper compartment is the rest. |
-| `drawers.battens` | `true` adds stiffening battens (40 mm high, on edge) on the drawer bottoms; default `false`. The battens stay visible inside the drawer; the 9 mm bottom sits in a groove on three sides and is normally enough for clothes. Only for heavy contents. |
-| `slides.lengthLower / lengthUpper` | Length of the ball-bearing slides per drawer. Because of the slope the upper one cannot be longer than the script allows (error message). |
-| `slides.clearance` | Space per side between drawer box and cabinet (default 13 mm, suitable for 45 mm ball-bearing slides). |
-| `sheet.length / width / kerf` | Sheet size and saw kerf for the sheet layout. |
-| `project.date` | Optional, `YYYY-MM-DD`. Date in the sheet frame; without this field today's date. |
+| Field                                 | Meaning                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `installation.width / height / depth` | Dimensions of the space. Depth is measured on the floor, from the front.                                                                                                                                                                                                                                                                                   |
+| `ceiling.flatDepth`                   | How far the ceiling runs straight (horizontally) backwards from the front, before sloping down to the floor. `0` = no flat ceiling: the roof slopes all the way to the front, the cabinet gets no top panel and is a few cm lower than the room (the side walls end in a point). Values that are too small for a top panel give an error with the minimum. |
+| `layout.lowerCompartmentHeight`       | Height of the lower drawer compartment (inner dimension). The upper compartment is the rest.                                                                                                                                                                                                                                                               |
+| `drawers.battens`                     | `true` adds stiffening battens (40 mm high, on edge) on the drawer bottoms; default `false`. The battens stay visible inside the drawer; the 9 mm bottom sits in a groove on three sides and is normally enough for clothes. Only for heavy contents.                                                                                                      |
+| `slides.lengthLower / lengthUpper`    | Length of the ball-bearing slides per drawer. Because of the slope the upper one cannot be longer than the script allows (error message).                                                                                                                                                                                                                  |
+| `slides.clearance`                    | Space per side between drawer box and cabinet (default 13 mm, suitable for 45 mm ball-bearing slides).                                                                                                                                                                                                                                                     |
+| `sheet.length / width / kerf`         | Sheet size and saw kerf for the sheet layout.                                                                                                                                                                                                                                                                                                              |
+| `project.date`                        | Optional, `YYYY-MM-DD`. Date in the sheet frame; without this field today's date.                                                                                                                                                                                                                                                                          |
 
 Files that still use the old Dutch key names (`inbouwruimte`, `plafond`, `indeling`, `geleiders`, `plaat`) keep
 working; the script prints a warning and uses them as the English keys.
@@ -132,7 +131,7 @@ Fixed assumptions in the code (see [src/constants.js](src/constants.js)):
 
 - 2 mm clearance on each side and 2 mm in height; drawer fronts sit 18 mm in front of the cabinet.
 - Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints. The drawer bottom sits in a groove (9 wide × 8 deep, 8 mm from the lower edge; `GROOVE_DEPTH` / `GROOVE_OFFSET` in `src/constants.js`) in the two sides and the front panel, so those need a router or dado blade; the back panel has no groove and rests flat on the bottom.
-- Sloped back panel, 3 mm below the ceiling, in two halves.
+- Sloped back panel, 3 mm below the ceiling, in one piece over the full width.
 - Wedge-shaped drawers: the sides follow the roof slope with 10 mm clearance; ball-bearing slides 45 mm high.
 - Overlay drawer fronts of 9 mm plywood (`FRONT_THICKNESS` in `src/constants.js`), glued and screwed (4×25 from the inside) onto the 18 mm front of the drawer box, with a 3 mm gap, the gap at the middle of the divider; two handle bars per drawer, 160 mm centre to centre.
 - Weights calculated with plywood of 680 kg/m³ and 10 to 20 kg of clothes per drawer.
@@ -168,21 +167,21 @@ npm run test:update  # update snapshots after a deliberate change
 `generate.js` is the entry point (read arguments, wire everything together, show errors); the rest is in `src/`.
 No module writes anything or reads arguments when loaded: everything is a function of the input dimensions.
 
-| File | Contents |
-| --- | --- |
-| `src/config.js` | `loadConfig` (read and validate `dimensions.json`) and `makeSettings` (the input in the form the code uses) |
-| `src/constants.js` | Fixed design choices: sheet thickness, clearances, slide height, screw pitch, density, ... |
-| `src/model/` | `buildModel(settings, t)` (`index.js`): `geometry.js` (installation space, roof, back panel; shared with the form limits), `cabinet.js` (cabinet, drawers, front panels), `parts.js` (the list of parts), `screws.js` (screw positions) |
-| `src/limits.js` | Limits of the form fields on the website, found by asking the model |
-| `src/util.js` | `area`, `getAtPath`, `setAtPath` |
-| `src/i18n/` | `createTranslator(locale)` and the Dutch/English text catalogues (`nl.js`, `en.js`) |
-| `src/svg.js` | SVG drawing helpers: dimension lines, isometry, exploded views, legends |
-| `src/page.js` | Page frame and the sheet register (`makeRegister`) |
-| `src/pages/` | One file per kind of sheet; each exports `function ({ settings, model, addPage, t })` |
-| `src/nesting.js` | Sheet layout without drawing: pieces, pairs, placement, saw cuts |
-| `src/sheet-layout.js` | The sheets with the sheet layouts |
-| `src/output/` | `csv.js`, `weight.js`, `parts-list.js`, `assembly.js` (steps and points of attention), `html.js`, `index.js` |
-| `test/` | Unit, smoke, sensitivity, property (random dimensions), regression, i18n and snapshot tests (`node:test`) |
+| File                  | Contents                                                                                                                                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/config.js`       | `loadConfig` (read and validate `dimensions.json`) and `makeSettings` (the input in the form the code uses)                                                                                                                             |
+| `src/constants.js`    | Fixed design choices: sheet thickness, clearances, slide height, screw pitch, density, ...                                                                                                                                              |
+| `src/model/`          | `buildModel(settings, t)` (`index.js`): `geometry.js` (installation space, roof, back panel; shared with the form limits), `cabinet.js` (cabinet, drawers, front panels), `parts.js` (the list of parts), `screws.js` (screw positions) |
+| `src/limits.js`       | Limits of the form fields on the website, found by asking the model                                                                                                                                                                     |
+| `src/util.js`         | `area`, `getAtPath`, `setAtPath`                                                                                                                                                                                                        |
+| `src/i18n/`           | `createTranslator(locale)` and the Dutch/English text catalogues (`nl.js`, `en.js`)                                                                                                                                                     |
+| `src/svg.js`          | SVG drawing helpers: dimension lines, isometry, exploded views, legends                                                                                                                                                                 |
+| `src/page.js`         | Page frame and the sheet register (`makeRegister`)                                                                                                                                                                                      |
+| `src/pages/`          | One file per kind of sheet; each exports `function ({ settings, model, addPage, t })`                                                                                                                                                   |
+| `src/nesting.js`      | Sheet layout without drawing: pieces, pairs, placement, saw cuts                                                                                                                                                                        |
+| `src/sheet-layout.js` | The sheets with the sheet layouts                                                                                                                                                                                                       |
+| `src/output/`         | `csv.js`, `weight.js`, `parts-list.js`, `assembly.js` (steps and points of attention), `html.js`, `index.js`                                                                                                                            |
+| `test/`               | Unit, smoke, sensitivity, property (random dimensions), regression, i18n and snapshot tests (`node:test`)                                                                                                                               |
 
 Parts are looked up by key (`part('sideWall')`); the number on the drawings follows the order in `src/model/parts.js` (`numberOf('sideWall')`).
 The order of the sheets is the `pageModules` list in `generate.js`, followed by the sheet layouts.

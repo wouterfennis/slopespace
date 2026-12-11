@@ -97,6 +97,27 @@ test('a pair of parts that does not fit on the sheet gives a clear error, not "D
   );
 });
 
+test('the back panel is one piece over the full cabinet width, screwed along every joint and both sides', () => {
+  for (const flatDepth of [70, 0]) {
+    const { model, nesting } = buildAll(
+      dimensions(['ceiling.flatDepth', flatDepth], ['layout.lowerCompartmentHeight', 200]),
+    );
+    const backPanel = model.part('backPanel');
+    assert.strictEqual(backPanel.quantity, 1);
+    assert.strictEqual(backPanel.length, model.cabinet.width);
+    const placed = nesting.allSheets.flatMap((entry) => entry.layout.placed);
+    assert.strictEqual(placed.filter((piece) => piece.number === backPanel.number).length, 1);
+  }
+  const partsList = require('../src/output/parts-list').makePartsList;
+  const { settings, model, nesting } = buildAll(dimensions());
+  const rows = partsList({ settings, model, nesting, t });
+  const screwsAlong = (length) => Math.round(length / constants.SCREW_PITCH);
+  const expected =
+    model.jointHeights.length * screwsAlong(model.cabinet.width) + 2 * screwsAlong(model.backPanelLength);
+  const row = rows.find((cells) => String(cells[0]).includes('(back panel)'));
+  assert.match(row[2], new RegExp(`^${expected} needed`));
+});
+
 test('sections that are null, missing or not an object give a clear error', () => {
   for (const [change, section] of [
     [['drawers', null], 'drawers'],

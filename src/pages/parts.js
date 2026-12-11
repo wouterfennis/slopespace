@@ -307,9 +307,9 @@ module.exports = function ({ model, addPage, t }) {
         return Array.from({ length: count }, (_, i) => ((i + 0.5) * length) / count);
       };
       const alongSlope = Math.hypot(1, slope); // a height difference measured along the sloped panel
-      // Bands where the panel lies on the top, the divider and the base (measured from the top of the panel).
+      // Bands where the panel lies on the top (if any), the divider and the base (measured from the top of the panel).
       const bands = [
-        [0, THICKNESS * alongSlope],
+        ...(hasTop ? [[0, THICKNESS * alongSlope]] : []),
         [(cabinet.height - cabinet.dividerTop) * alongSlope, (cabinet.height - cabinet.dividerBottom) * alongSlope],
         [backPanelLength - THICKNESS * alongSlope, backPanelLength],
       ];
@@ -317,18 +317,20 @@ module.exports = function ({ model, addPage, t }) {
         drawing.dashed.push({ u: 0, v: from, width: shown.length, height: to - from, color: PANEL_COLOR });
         screwsAlong(shown.length).forEach((u) => hole(u, (from + to) / 2, HOLE.backPanel));
       });
-      drawing.dashed.push({ u: 0, v: 0, width: THICKNESS, height: shown.width, color: PANEL_COLOR });
-      screwsAlong(backPanelLength).forEach((v) => hole(THICKNESS / 2, v, HOLE.backPanel));
-      drawing.chainV = [0, bands[0][1], bands[1][0], bands[1][1], bands[2][0], shown.width].map(
+      // Both side edges lie on the side walls.
+      [0, shown.length - THICKNESS].forEach((u) => {
+        drawing.dashed.push({ u, v: 0, width: THICKNESS, height: shown.width, color: PANEL_COLOR });
+        screwsAlong(backPanelLength).forEach((v) => hole(u + THICKNESS / 2, v, HOLE.backPanel));
+      });
+      drawing.chainV = [0, ...bands.flat().filter((v) => v > 0 && v < backPanelLength), shown.width].map(
         (v) => Math.round(v * 10) / 10,
       );
       drawing.chainVLeft = false;
       drawing.notes = [
         t('parts.back.holes', hardware),
-        t('parts.back.half'),
         t('parts.back.dotted'),
         t('parts.back.top'),
-        t('parts.back.seam', hardware),
+        t('parts.back.trim'),
       ];
     }
     if (id === 'batten') {

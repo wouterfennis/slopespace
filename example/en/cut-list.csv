@@ -5,7 +5,7 @@
 4,Divider of cabinet,1,1560,455,18,plywood 18,along length,Back edge bevelled 46.2° at the bottom; top side 436 deep
 5,Front panel of lower drawer,1,1596,314,9,plywood 9,along length,Grain horizontal
 6,Front panel of upper drawer,1,1596,381,9,plywood 9,along length,Grain horizontal
-7,"Back panel (half, sloped)",2,798,1010,9,plywood 9,free,Square cut; trim the bottom flush with the floor after assembly
+7,Back panel (sloped),1,1596,1010,9,plywood 9,free,Square cut; trim the bottom flush with the floor after assembly
 8,Drawer side lower,2,650,257,18,plywood 18,along length,"Pentagon, see drawing; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length (open at the back)"
 9,Drawer front panel lower,1,1498,257,18,plywood 18,free,"Groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"
 10,Drawer back panel lower,1,1498,80,18,plywood 18,free,"Low back panel; groove on the inside 9 wide × 8 deep, 8 mm from the lower edge, full length"

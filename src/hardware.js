@@ -1,7 +1,7 @@
 'use strict';
 // Screw, bolt and drill sizes as named text parameters, formatted for the language (4.5×50 / 4,5×50).
 // Every text that mentions hardware gets its sizes from here, so they always follow src/constants.js.
-const { SCREWS, HANDLE_BOLT, SLIDE_MIN_LOAD_KG, BACK_PANEL_SEAM, SQUARENESS_TOLERANCE } = require('./constants');
+const { SCREWS, HANDLE_BOLT, SLIDE_MIN_LOAD_KG, SQUARENESS_TOLERANCE } = require('./constants');
 
 function hardwareParams(formatNumber) {
   const screwSize = (screw) => `${formatNumber(screw.diameter)}×${formatNumber(screw.length)}`;
@@ -21,7 +21,6 @@ function hardwareParams(formatNumber) {
     boltThread: formatNumber(HANDLE_BOLT.thread),
     handleHole: formatNumber(HANDLE_BOLT.hole),
     slideMinLoad: SLIDE_MIN_LOAD_KG,
-    backPanelSeam: formatNumber(BACK_PANEL_SEAM),
     squarenessTolerance: formatNumber(SQUARENESS_TOLERANCE),
   };
 }

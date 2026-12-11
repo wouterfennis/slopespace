@@ -48,7 +48,7 @@ module.exports = {
   'assembly.step.slides':
     'Slides: mount the cabinet parts on the side walls. Bottom of the lower slide at {lowerSlideHeight} mm, upper at {upperSlideHeight} mm above the bottom of the cabinet, front flush with the front of the cabinet. Use a jig. Lower slide {lowerSlideLength} mm, upper {upperSlideLength} mm.',
   'assembly.step.square':
-    'Squareness: measure the diagonals at the front ({frontDiagonal} mm at {cabinetWidth} × {cabinetHeight}), difference at most {squarenessTolerance} mm. Then screw the two back panel halves ({backPanelNumber}) onto the sloped edges ({backPanelScrew}, about every {screwPitch} mm). Then trim the back panel flush with the bottom of the base.',
+    'Squareness: measure the diagonals at the front ({frontDiagonal} mm at {cabinetWidth} × {cabinetHeight}), difference at most {squarenessTolerance} mm. Then screw the back panel ({backPanelNumber}) onto the sloped edges and onto base, divider and top ({backPanelScrew}, about every {screwPitch} mm). Then trim the back panel flush with the bottom of the base.',
   'book.assemblyHeading': 'Assembly sequence',
   'book.attention': 'Note',
   'book.col.length': 'Length',
@@ -154,7 +154,7 @@ module.exports = {
   'overview.dim.roomHeight': 'installation space {roomHeight}',
   'overview.heading': 'Drawer unit for under a knee wall — 2 drawers, fully extendable',
   'overview.note.cabinet':
-    'Cabinet: {thickness} mm plywood; side walls are trapezoids ({sideDepthLower} bottom, {sideDepthUpper} top). Back panel {thinThickness} mm in two sloped halves.',
+    'Cabinet: {thickness} mm plywood; side walls are trapezoids ({sideDepthLower} bottom, {sideDepthUpper} top). Back panel {thinThickness} mm, one sloped piece.',
   'overview.note.drawers':
     'Lower drawer: slide {lowerSlideLength} mm, compartment {lowerCompartment} mm high. Upper drawer: slide {upperSlideLength} mm, compartment {upperCompartment} mm high.',
   'overview.note.handles': 'Two handle bars per drawer, {spacing} mm centre to centre.',
@@ -165,7 +165,7 @@ module.exports = {
   'overview.subheading':
     'Cabinet {cabinetWidth} × {cabinetHeight} mm, sloped back: ceiling {flatDepth} mm flat, then {angle}° sloping down to the floor at {roomDepth} mm',
   'overview.title': 'Overview',
-  'part.backPanel.name': 'Back panel (half, sloped)',
+  'part.backPanel.name': 'Back panel (sloped)',
   'part.backPanel.note': 'Square cut; trim the bottom flush with the floor after assembly',
   'part.base.name': 'Base of cabinet',
   'part.batten.name': 'Drawer bottom stiffening batten',
@@ -197,10 +197,9 @@ module.exports = {
     'Trapezoid: {sideDepthLower} bottom, {sideDepthUpper} top, {cabinetHeight} high; left/right mirrored',
   'part.top.name': 'Top of cabinet',
   'parts.back.dotted': 'Dotted: underlying edges of the cabinet',
-  'parts.back.half': 'Drawing = left half; right half mirrored',
   'parts.back.holes': 'Pre-drill holes Ø{backPanelPilotHole}, screw {backPanelScrew}',
-  'parts.back.seam': 'Central seam {backPanelSeam} mm open; cut flush with the floor after assembly',
   'parts.back.top': 'Top of the drawing = top of the cabinet (sloped)',
+  'parts.back.trim': 'Cut flush with the floor after assembly',
   'parts.batten.count': 'Lower drawer: {lowerCount}, upper drawer: {upperCount}',
   'parts.batten.edge': 'Place on edge ({height} mm high)',
   'parts.batten.glue': 'Glue and screw from below ({frontPanelScrew})',

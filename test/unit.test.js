@@ -167,10 +167,11 @@ test('sheet layout: only parts with free grain are rotated', () => {
   );
 });
 
-test('sheet layout: default dimensions use no more than 3 + 2 sheets', () => {
+test('sheet layout: default dimensions use no more than 3 + 3 sheets', () => {
+  // 9 mm: the one-piece back panel (1596 mm) takes a sheet of its own.
   const { sheets18, sheets9 } = layout();
   assert.ok(sheets18.length <= 3, 'sheets 18 mm: ' + sheets18.length);
-  assert.ok(sheets9.length <= 2, 'sheets 9 mm: ' + sheets9.length);
+  assert.ok(sheets9.length <= 3, 'sheets 9 mm: ' + sheets9.length);
 });
 
 test('sawCuts: every cut stays on the sheet and crosses no piece', () => {

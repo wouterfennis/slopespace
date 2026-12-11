@@ -37,8 +37,9 @@ function makePartsList({ settings, model, nesting, t }) {
   const cabinetScrews = 2 * jointHeights.reduce((sum, height) => sum + jointScrewsAt(height).length, 0);
   const cornerScrews = drawers.reduce((sum, drawer) => sum + drawerCornerScrews(drawer), 0);
   const screwsAlong = (length) => Math.round(length / SCREW_PITCH);
-  // Back panel halves: three horizontal bands (base, divider, top) and the sloped side edge, on both halves.
-  const backPanelScrews = 2 * (3 * screwsAlong(part('backPanel').length) + screwsAlong(backPanelLength));
+  // Back panel: one row along every cabinet joint (base, divider, top if any) and one along both side edges.
+  const backPanelScrews =
+    jointHeights.length * screwsAlong(part('backPanel').length) + 2 * screwsAlong(backPanelLength);
   // Front panels: from the inside through the 18 mm drawer front; battens: from below through the bottom.
   const frontPanelScrewCount = DRAWERS * frontPanelScrews.length;
   const bottomScrews =

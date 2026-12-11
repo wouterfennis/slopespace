@@ -10,9 +10,8 @@
 2,18 mm,10,Drawer back panel lower,0,718,1498,80,no
 2,18 mm,13,Drawer back panel upper,0,801,1498,60,no
 2,18 mm,8,Drawer side lower,0,864,650,257,no
-3,9 mm,6,Front panel of upper drawer,0,0,1596,381,no
-3,9 mm,7,"Back panel (half, sloped)",1599,0,798,1010,no
-3,9 mm,5,Front panel of lower drawer,0,384,1596,314,no
-3,9 mm,15,Drawer bottom upper,0,701,1514,330,no
-4,9 mm,14,Drawer bottom lower,0,0,1514,630,no
-4,9 mm,7,"Back panel (half, sloped)",1517,0,798,1010,no
+3,9 mm,7,Back panel (sloped),0,0,1596,1010,no
+4,9 mm,6,Front panel of upper drawer,0,0,1596,381,no
+4,9 mm,5,Front panel of lower drawer,0,384,1596,314,no
+4,9 mm,15,Drawer bottom upper,0,701,1514,330,no
+5,9 mm,14,Drawer bottom lower,0,0,1514,630,no

@@ -149,8 +149,8 @@ function buildParts({ geometry, cabinet, battens, t }) {
     panel9({
       id: 'backPanel',
       name: t(NAME_KEYS.backPanel),
-      quantity: 2,
-      length: cabinet.width / 2,
+      quantity: 1, // one piece over the full width: no seam without support behind it
+      length: cabinet.width,
       width: Math.ceil(backPanelLength / DIMENSION_STEP) * DIMENSION_STEP,
       note: t('part.backPanel.note'),
     }),
