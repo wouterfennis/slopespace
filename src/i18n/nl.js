@@ -402,6 +402,7 @@ module.exports = {
   'views.notes.ceiling': 'Plafond: {flatDepth} mm vlak, dan {angle}° schuin naar de vloer ({roomDepth} mm)',
   'views.notes.heading': 'SPELING EN MATEN',
   'views.notes.height': 'Inbouwruimte H {roomHeight} − {heightClearance} mm = kast {cabinetHeight} ({heightBuildUp})',
+  'views.notes.heightRoof': 'Inbouwruimte H {roomHeight}; dak beperkt kast tot {cabinetHeight} ({heightBuildUp})',
   'views.notes.innerWidth': 'Kast {cabinetWidth} − 2 × {thickness} mm zijwand = binnenbreedte {innerWidth}',
   'views.notes.sideWalls': 'Zijwanden: {sideDepthLower} diep onder, {sideDepthUpper} diep boven',
   'views.notes.width': 'Inbouwruimte B {roomWidth} − 2 × {sideClearance} mm speling = kast {cabinetWidth}',

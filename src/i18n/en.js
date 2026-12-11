@@ -403,6 +403,8 @@ module.exports = {
   'views.notes.heading': 'CLEARANCES AND DIMENSIONS',
   'views.notes.height':
     'Installation space H {roomHeight} − {heightClearance} mm = cabinet {cabinetHeight} ({heightBuildUp})',
+  'views.notes.heightRoof':
+    'Installation space H {roomHeight}; roof limits cabinet to {cabinetHeight} ({heightBuildUp})',
   'views.notes.innerWidth': 'Cabinet {cabinetWidth} − 2 × {thickness} mm side wall = inner width {innerWidth}',
   'views.notes.sideWalls': 'Side walls: {sideDepthLower} deep at the bottom, {sideDepthUpper} deep at the top',
   'views.notes.width': 'Installation space W {roomWidth} − 2 × {sideClearance} mm clearance = cabinet {cabinetWidth}',

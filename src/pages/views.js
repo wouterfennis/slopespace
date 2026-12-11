@@ -305,7 +305,8 @@ module.exports = function ({ settings, model, addPage, t }) {
         clearance: formatNumber(cabinet.slideClearance),
         boxWidth: cabinet.boxWidth,
       }),
-      t('views.notes.height', {
+      // Without a flat ceiling the cabinet can be lower than the room: it stops where the back panel reaches the front.
+      t(cabinet.height < installation.height - HEIGHT_CLEARANCE ? 'views.notes.heightRoof' : 'views.notes.height', {
         roomHeight: installation.height,
         heightClearance: HEIGHT_CLEARANCE,
         cabinetHeight: cabinet.height,

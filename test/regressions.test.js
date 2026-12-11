@@ -224,6 +224,28 @@ test('texts follow the constants and the model instead of fixed numbers', () => 
     assert.strictEqual(sum, views.model.cabinet.height, `flatDepth ${flatDepth}: ${heightNote}`);
   }
 
+  // Every equation in the height note must add up, also when the roof makes the cabinet lower than the room.
+  for (const config of [
+    dimensions(['ceiling.flatDepth', 70]),
+    dimensions(['ceiling.flatDepth', 0], ['layout.lowerCompartmentHeight', 200]),
+    dimensions(
+      ['installation.width', 1055],
+      ['installation.height', 585],
+      ['installation.depth', 925],
+      ['ceiling.flatDepth', 0],
+      ['slides.lengthUpper', 250],
+    ),
+  ]) {
+    const views = recordPage(require('../src/pages/views'), config);
+    const heightNote = views.texts.find((text) => text.startsWith('Installation space H'));
+    const subtraction = /H (\d+) − (\d+) mm = cabinet (\d+)/.exec(heightNote);
+    if (subtraction) {
+      const [, room, clearance, cabinetHeight] = subtraction.map(Number);
+      assert.strictEqual(room - clearance, cabinetHeight, heightNote);
+    }
+    assert.ok(heightNote.includes(String(views.model.cabinet.height)), heightNote);
+  }
+
   const wide = dimensions(['installation.width', 2400], ['installation.height', 900], ['installation.depth', 1000]);
   wide.ceiling.flatDepth = 150;
   wide.layout.lowerCompartmentHeight = 350;
