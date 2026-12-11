@@ -9,7 +9,7 @@ const { makePartsList } = require('./parts-list');
 const { makeAssembly } = require('./assembly');
 const { makeHtml } = require('./html');
 const { CSV_FILES, bookFile } = require('./files');
-const { THICKNESS, THICKNESS_9 } = require('../constants');
+const { sheetCountParams } = require('./sheet-count');
 
 // File name of a drawing sheet: "03-side-section-profile.svg".
 const pageFileName = (pageNumber, title) =>
@@ -51,15 +51,7 @@ function writeOutput({ settings, model, pages, nesting, outDir, verbose, quiet, 
   );
 
   if (!quiet) {
-    console.log(
-      t('cli.done', {
-        pages: total,
-        sheets18: nesting.sheets18.length,
-        sheets9: nesting.sheets9.length,
-        thickness: THICKNESS,
-        thinThickness: THICKNESS_9,
-      }),
-    );
+    console.log(t('cli.done', { pages: total, ...sheetCountParams(t, nesting) }));
     console.log(t('cli.open', { file: path.join(outDir, bookFile(t)) }));
   }
   if (verbose) {

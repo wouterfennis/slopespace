@@ -22,6 +22,9 @@ function createTranslator(locale = DEFAULT_LOCALE) {
       return String(params[name]);
     });
   };
+  // Text for a count: the singular key for exactly 1, otherwise the plural key; the count is passed as {count}.
+  t.plural = (count, singularKey, pluralKey, params = {}) =>
+    t(count === 1 ? singularKey : pluralKey, { ...params, count });
   t.formatNumber = formatters[locale];
   t.locale = locale;
   return t;

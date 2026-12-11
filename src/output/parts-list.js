@@ -37,7 +37,7 @@ function makePartsList({ settings, model, nesting, t }) {
   const cabinetScrews = 2 * jointHeights.reduce((sum, height) => sum + jointScrewsAt(height).length, 0);
   const cornerScrews = drawers.reduce((sum, drawer) => sum + drawerCornerScrews(drawer), 0);
   const screwsAlong = (length) => Math.round(length / SCREW_PITCH);
-  // Back panel: one row along every cabinet joint (base, divider, top if any) and one along both side edges.
+  // Back panel: one row along every cabinet joint (base, top if any) and one along both side edges.
   const backPanelScrews =
     jointHeights.length * screwsAlong(part('backPanel').length) + 2 * screwsAlong(backPanelLength);
   // Front panels: from the inside through the 18 mm drawer front; battens: from below through the bottom.
@@ -46,8 +46,8 @@ function makePartsList({ settings, model, nesting, t }) {
     frontPanelScrewCount + drawers.reduce((sum, drawer) => sum + SCREWS_PER_BATTEN * drawer.battenPositions.length, 0);
   const handles = DRAWERS * HANDLES_PER_DRAWER;
   const boltLength = Math.ceil((FRONT_THICKNESS + THICKNESS + BOLT_EXTRA_LENGTH) / DIMENSION_STEP) * DIMENSION_STEP;
-  // One spacer block per compartment height (the divider and the top are placed on them).
-  const spacerHeights = [cabinet.lowerCompartment, cabinet.upperCompartment];
+  // The top (if any) is placed on a spacer block as high as the inside of the cabinet.
+  const hasTop = model.hasTop;
   const withSpare = (needed, spare) => [needed + spare, t('partsList.needPlusSpare', { needed })];
   return [
     [t('partsList.col.item'), t('csv.col.quantity'), t('csv.col.remark')],
@@ -78,14 +78,9 @@ function makePartsList({ settings, model, nesting, t }) {
     ],
     [t('partsList.mountingScrews'), t('partsList.seePackaging'), t('partsList.usuallySupplied')],
     [t('partsList.glue'), t('partsList.oneBottle'), t(hasBattens ? 'partsList.forBattens' : 'partsList.forCorners')],
-    [
-      t('partsList.spacers'),
-      spacerHeights.length,
-      t('partsList.spacerHeights', {
-        lowerCompartment: cabinet.lowerCompartment,
-        upperCompartment: cabinet.upperCompartment,
-      }),
-    ],
+    ...(hasTop
+      ? [[t('partsList.spacers'), 1, t('partsList.spacerHeight', { innerHeight: cabinet.height - 2 * THICKNESS })]]
+      : []),
   ];
 }
 

@@ -118,6 +118,54 @@ test('the back panel is one piece over the full cabinet width, screwed along eve
   assert.match(row[2], new RegExp(`^${expected} needed`));
 });
 
+test('there is no divider: the upper drawer and the gap between the fronts follow the boundary between the drawers', () => {
+  for (const flatDepth of [70, 0]) {
+    const { model } = buildAll(dimensions(['ceiling.flatDepth', flatDepth], ['layout.lowerCompartmentHeight', 200]));
+    const { cabinet } = model;
+    assert.ok(!model.parts.some((part) => part.id === 'divider'), 'no divider part');
+    assert.strictEqual(cabinet.drawerBoundary, constants.THICKNESS + cabinet.lowerCompartment);
+    assert.strictEqual(cabinet.upperDrawer.bottom, cabinet.drawerBoundary + constants.DRAWER_CLEARANCE_BOTTOM);
+    // Base, both compartments and (if any) the top fill the cabinet height exactly.
+    const top = model.hasTop ? constants.THICKNESS : 0;
+    assert.strictEqual(constants.THICKNESS + cabinet.lowerCompartment + cabinet.upperCompartment + top, cabinet.height);
+    const gapMiddle = cabinet.lowerFrontPanel.height + constants.GAP / 2;
+    assert.ok(
+      Math.abs(gapMiddle - cabinet.drawerBoundary) <= 1,
+      `gap at ${gapMiddle}, boundary ${cabinet.drawerBoundary}`,
+    );
+    // Joints only at the base and the top.
+    assert.strictEqual(model.jointHeights.length, model.hasTop ? 2 : 1);
+  }
+});
+
+test('sheet counts use the singular for one sheet, in both languages', () => {
+  const english = createTranslator('en'),
+    dutch = createTranslator('nl');
+  assert.strictEqual(english.plural(1, 'sheets.one', 'sheets.other', { thickness: 18 }), '1 sheet of 18 mm');
+  assert.strictEqual(english.plural(2, 'sheets.one', 'sheets.other', { thickness: 18 }), '2 sheets of 18 mm');
+  assert.strictEqual(dutch.plural(1, 'sheets.one', 'sheets.other', { thickness: 18 }), '1 plaat 18 mm');
+  assert.strictEqual(dutch.plural(2, 'sheets.one', 'sheets.other', { thickness: 18 }), '2 platen 18 mm');
+  // A cabinet whose 18 mm parts fit on one sheet (1060 × 590 × 925, no ceiling).
+  const config = dimensions(
+    ['installation.width', 1060],
+    ['installation.height', 590],
+    ['installation.depth', 925],
+    ['ceiling.flatDepth', 0],
+    ['slides.lengthUpper', 250],
+  );
+  const run = generate(config, ['--lang', 'nl']);
+  try {
+    assert.strictEqual(run.status, 0, run.stderr);
+    assert.match(run.stdout, /bladen, 1 plaat 18 mm en 2 platen 9 mm\./);
+    assert.match(
+      fs.readFileSync(path.join(run.outDir, 'tekeningenboek.html'), 'utf8'),
+      /1 plaat 18 mm en 2 platen 9 mm/,
+    );
+  } finally {
+    run.cleanUp();
+  }
+});
+
 test('sections that are null, missing or not an object give a clear error', () => {
   for (const [change, section] of [
     [['drawers', null], 'drawers'],
@@ -146,7 +194,8 @@ test('the old Dutch keys are no longer read', () => {
 });
 
 test('a lower compartment that fills the cabinet: no room for the upper compartment', () => {
-  const run = generate(dimensions(['layout.lowerCompartmentHeight', 650]));
+  // Cabinet 698 high: base 18 + top 18 leave 662 inside; 670 leaves nothing for the upper drawer.
+  const run = generate(dimensions(['layout.lowerCompartmentHeight', 670]));
   try {
     assert.strictEqual(run.status, 1);
     assert.match(run.stderr, /leaves no room for the upper compartment/);

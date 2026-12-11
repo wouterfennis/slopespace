@@ -72,12 +72,6 @@ module.exports = function ({ model, addPage, t }) {
         offset: [0, 0, -EXPLODE_DISTANCE],
         color: COLORS.plywoodDark,
       },
-      {
-        number: numberOf('divider'),
-        x: betweenSides,
-        outline: shelf(cabinet.dividerBottom, cabinet.dividerTop),
-        color: COLORS.plywoodDark,
-      },
       ...(hasTop
         ? [
             {
@@ -100,16 +94,18 @@ module.exports = function ({ model, addPage, t }) {
     svg.text(
       60,
       110,
-      t('explodedCabinet.assembly', {
-        lowerCompartment: cabinet.lowerCompartment,
-        upperCompartment: cabinet.upperCompartment,
+      t(hasTop ? 'explodedCabinet.assembly' : 'explodedCabinet.assemblyNoTop', {
+        innerHeight: cabinet.height - 2 * THICKNESS,
       }),
       { anchor: 'start', size: 14, halo: false },
     );
-    legend(svg, 960, 180, ['sideWall', ...(hasTop ? ['top'] : []), 'base', 'divider', 'backPanel'], part, t);
-    // Screws per corner: base, divider and (if any) top, e.g. "5, 3 and 2".
+    legend(svg, 960, 180, ['sideWall', ...(hasTop ? ['top'] : []), 'base', 'backPanel'], part, t);
+    // Screws per corner: base and (if any) top, e.g. "5 and 2".
     const screwCounts = jointHeights.map((height) => jointScrewsAt(height).length);
-    const screwCountsText = screwCounts.slice(0, -1).join(', ') + ' ' + t('common.and') + ' ' + screwCounts.at(-1);
+    const screwCountsText =
+      screwCounts.length === 1
+        ? String(screwCounts[0])
+        : screwCounts.slice(0, -1).join(', ') + ' ' + t('common.and') + ' ' + screwCounts.at(-1);
     [
       t('explodedCabinet.joints1', hardware),
       t(hasTop ? 'explodedCabinet.joints2' : 'explodedCabinet.joints2NoTop'),

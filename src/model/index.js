@@ -23,12 +23,8 @@ function buildModel(settings, t) {
   // The side wall as (depth, height above the bottom of the cabinet), for views in cabinet coordinates.
   const sideWallProfile = sideWallOutline.map(([depth, fromTop]) => [depth, cabinet.height - fromTop]);
 
-  // Heights (middle of the panel) of the cabinet joints: base, divider and (if any) top.
-  const jointHeights = [
-    THICKNESS / 2,
-    (cabinet.dividerBottom + cabinet.dividerTop) / 2,
-    ...(geometry.hasTop ? [cabinet.height - THICKNESS / 2] : []),
-  ];
+  // Heights (middle of the panel) of the cabinet joints: base and (if any) top.
+  const jointHeights = [THICKNESS / 2, ...(geometry.hasTop ? [cabinet.height - THICKNESS / 2] : [])];
   // Screws of the cabinet joint at a height, measured from the front.
   const jointScrewsAt = (height) => jointScrewPositions(geometry.backPanelInnerAt(height));
 

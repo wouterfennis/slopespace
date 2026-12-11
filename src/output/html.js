@@ -1,7 +1,7 @@
 'use strict';
 const { escapeXml } = require('../svg');
 const { cutListRow } = require('./csv');
-const { THICKNESS, THICKNESS_9 } = require('../constants');
+const { sheetCountParams } = require('./sheet-count');
 
 const table = (header, rows) =>
   `<table><thead><tr>${header.map((cell) => `<th>${escapeXml(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeXml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -11,7 +11,7 @@ function makeHtml({ settings, model, partsList, assembly, nesting, pageSvgs, t }
   const { sheetLength, sheetWidth } = settings;
   const { parts } = model;
   const { steps, notes } = assembly;
-  const { sheets18, sheets9, allSheets } = nesting;
+  const { allSheets } = nesting;
   return `<!doctype html><html lang="${t.locale}"><head><meta charset="utf-8"><title>${escapeXml(t('book.title'))}</title>
 <style>@page{size:A3 landscape;margin:0}body{margin:0;background:#ddd;font-family:Arial,Helvetica,sans-serif;color:#111}
 .page{width:420mm;height:297mm;background:#fff;margin:10px auto;box-sizing:border-box;page-break-after:always;overflow:hidden;position:relative}
@@ -36,10 +36,7 @@ th,td{border:1px solid #999;padding:3px 7px;text-align:left}th{background:#eee}o
 <h2>${escapeXml(t('book.hardware'))}</h2>${table(partsList[0], partsList.slice(1))}
 <h2>${escapeXml(t('book.sheetUsage'))}</h2><p>${escapeXml(
     t('book.sheetUsageText', {
-      sheets18: sheets18.length,
-      sheets9: sheets9.length,
-      thickness: THICKNESS,
-      thinThickness: THICKNESS_9,
+      ...sheetCountParams(t, nesting),
       sheetLength,
       sheetWidth,
       utilisation: allSheets

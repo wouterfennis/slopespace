@@ -93,7 +93,7 @@ test('drawers.battens: none by default, stiffening battens everywhere when true'
     assert.doesNotMatch(fs.readFileSync(path.join(off.outDir, 'parts-list.csv'), 'utf8'), /battens/);
     assert.match(fs.readFileSync(path.join(on.outDir, 'cut-list.csv'), 'utf8'), /stiffening batten,3,/);
     assert.match(fs.readFileSync(path.join(on.outDir, 'parts-list.csv'), 'utf8'), /front panels and battens/);
-    assert.strictEqual(files(on.outDir, '.svg').length, 17);
+    assert.strictEqual(files(on.outDir, '.svg').length, 16);
   } finally {
     off.cleanUp();
     on.cleanUp();

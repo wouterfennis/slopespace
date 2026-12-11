@@ -16,9 +16,9 @@ module.exports = {
   'assembly.note.weight':
     'Gewicht: een lege onderste lade weegt ca. {lowerWeight} kg, de bovenste ca. {upperWeight} kg (multiplex ca. {density} kg/m³). Met {contentsLow} tot {contentsHigh} kg kleding komt de onderste op {lowerTotalLow} tot {lowerTotalHigh} kg. Gebruik geleiders met een draagvermogen van minimaal 60 kg per paar.',
   'assembly.step.bevelNoTop':
-    'Afschuinen: zaag de achterkant van de bodem ({baseNumber}) en het tussenschot ({dividerNumber}) met het zaagblad {bevel}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt er dan vlak tegenaan.',
+    'Afschuinen: zaag de achterkant van de bodem ({baseNumber}) met het zaagblad {bevel}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt er dan vlak tegenaan.',
   'assembly.step.bevel':
-    'Afschuinen: zaag de achterkant van bodem ({baseNumber}), tussenschot ({dividerNumber}) en bovenblad ({topNumber}) met het zaagblad {bevel}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt hier straks vlak tegenaan.',
+    'Afschuinen: zaag de achterkant van de bodem ({baseNumber}) en het bovenblad ({topNumber}) met het zaagblad {bevel}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt hier straks vlak tegenaan.',
   'assembly.step.grooves':
     'Groeven: frees aan de binnenzijde van de ladezijkanten ({drawerSideLowerNumber}, {drawerSideUpperNumber}), de ladevoorpanelen ({drawerFrontLowerNumber}, {drawerFrontUpperNumber}) en de ladeachterpanelen ({drawerBackLowerNumber}, {drawerBackUpperNumber}) een groef: {width} mm breed (de dikte van de bodem, probeer met een restje), {depth} mm diep, {offset} mm vanaf de onderkant, over de hele lengte. In de zijkanten is de groef aan de achterkant open zodat de bodem erin kan schuiven.',
   'assembly.step.bottoms':
@@ -27,14 +27,14 @@ module.exports = {
     'Ladebakken: leg de zijkanten, schroef het voorpaneel ertussen ({cornerScrew}). Schuif de ladebodem ({drawerBottomLowerNumber} of {drawerBottomUpperNumber}) van achteren in de groeven van de zijkanten en het voorpaneel (een beetje lijm in de groef). Plaats daarna het achterpaneel met de groef over de achterrand van de bodem en schroef het vast aan de zijkanten ({cornerScrew}). Let op: het achterpaneel is laag, de zijkant loopt schuin naar beneden. Meet de diagonalen ({lowerDiagonal} mm onder, {upperDiagonal} mm boven).',
   'assembly.step.cabinet':
     'Kast: leg de bodem ({baseNumber}) plat op een vlakke vloer, afschuining naar achteren. Zet de zijwanden ({sideWallNumber}) rechtop aan weerszijden: onderkanten gelijk, voorkanten gelijk, de schuine kant naar achteren. Schroef {cabinetScrew} ({cornerScrewsBase} per hoek). Laat een helper ondersteunen.',
+  'assembly.step.top':
+    'Zet het bovenblad ({topNumber}) op een afstandsblok van {innerHeight} mm boven de bodem, voorkanten gelijk, en schroef vast ({cornerScrewsTop} per hoek). Er is geen tussenschot: de geleiders hangen aan de zijwanden.',
+  'assembly.step.noTop':
+    'Er is geen bovenblad en geen tussenschot: bovenaan worden de zijwanden alleen door de achterwand vastgehouden. Houd ze evenwijdig tot de achterwand erop zit: klem bovenaan aan de voorkant een tijdelijke lat met precies {innerWidth} mm tussen de zijwanden.',
   'assembly.step.cut':
     'Zagen: volg de plaatindeling. De zijwanden ({sideWallNumber}) en bovenste ladezijden ({drawerSideUpperNumber}) zijn trapezia/vijfhoeken die als paar uit één rechthoek komen: zaag eerst de rechte lijnen, dan de schuine lijn tussen de twee stukken. Schrijf het onderdeelnummer op elk stuk.',
   'assembly.step.cutNoDrawerPair':
     'Zagen: volg de plaatindeling. De zijwanden ({sideWallNumber}) zijn trapezia die als paar uit één rechthoek komen: zaag eerst de rechte lijnen, dan de schuine lijn tussen de twee stukken. Schrijf het onderdeelnummer op elk stuk.',
-  'assembly.step.dividerNoTop':
-    'Plaats het tussenschot ({dividerNumber}) op een afstandsblok van {lowerCompartment} mm boven de bodem, fronten gelijk, en schroef het vast ({cornerScrewsDivider} per hoek). Er is geen bovenblad: de schuine achterwand sluit de kast bovenaan af (bovenste vak {upperCompartment} mm aan de voorkant).',
-  'assembly.step.divider':
-    'Zet het tussenschot ({dividerNumber}) op een afstandsblok van {lowerCompartment} mm boven de bodem, voorkanten gelijk, en schroef vast ({cornerScrewsDivider} per hoek). Zet daarna het bovenblad ({topNumber}) op een blok van {upperCompartment} mm boven het tussenschot en schroef vast ({cornerScrewsTop} per hoek).',
   'assembly.step.drawerParts':
     'Monteer de ladedelen op de buitenzijde van de ladebakken: onderkant gelijk aan onderkant ladezijde, voorkant gelijk met de voorkant. Schuif de bakken in en controleer: loopt licht, zonder zwaaien, de schuine zijde raakt het plafond of de achterwand niet.',
   'assembly.step.drill':
@@ -48,7 +48,9 @@ module.exports = {
   'assembly.step.slides':
     'Geleiders: monteer de kastdelen op de zijwanden. Onderkant onderste geleider op {lowerSlideHeight} mm, bovenste op {upperSlideHeight} mm boven de onderkant van de kast, voorkant gelijk met de voorkant van de kast. Gebruik een mal. Onderste geleider {lowerSlideLength} mm, bovenste {upperSlideLength} mm.',
   'assembly.step.square':
-    'Haaksheid: meet de diagonalen aan de voorzijde ({frontDiagonal} mm bij {cabinetWidth} × {cabinetHeight}), verschil maximaal {squarenessTolerance} mm. Schroef daarna de achterwand ({backPanelNumber}) vast op de schuine randen en op bodem, tussenschot en bovenblad ({backPanelScrew}, ca. elke {screwPitch} mm). Zaag de achterwand daarna onderaan gelijk met de onderkant van de bodem.',
+    'Haaksheid: meet de diagonalen aan de voorzijde ({frontDiagonal} mm bij {cabinetWidth} × {cabinetHeight}), verschil maximaal {squarenessTolerance} mm. Schroef daarna de achterwand ({backPanelNumber}) vast op de schuine randen en op bodem en bovenblad ({backPanelScrew}, ca. elke {screwPitch} mm). Zaag de achterwand daarna onderaan gelijk met de onderkant van de bodem.',
+  'assembly.step.squareNoTop':
+    'Haaksheid: meet de diagonalen aan de voorzijde ({frontDiagonal} mm bij {cabinetWidth} × {cabinetHeight}), verschil maximaal {squarenessTolerance} mm. Schroef daarna de achterwand ({backPanelNumber}) vast op de schuine randen en op de bodem ({backPanelScrew}, ca. elke {screwPitch} mm), en haal pas dan de tijdelijke lat weg. Zaag de achterwand daarna onderaan gelijk met de onderkant van de bodem.',
   'book.assemblyHeading': 'Montagevolgorde',
   'book.attention': 'Let op',
   'book.col.length': 'Lengte',
@@ -60,10 +62,9 @@ module.exports = {
   'book.hardware': 'Beslag en materiaal',
   'book.sheetPercent': 'plaat {number}: {percent}%',
   'book.sheetUsage': 'Plaatverbruik',
-  'book.sheetUsageText':
-    '{sheets18} platen {thickness} mm en {sheets9} platen {thinThickness} mm ({sheetLength} × {sheetWidth}). Benutting: {utilisation}.',
+  'book.sheetUsageText': '{thickSheets} en {thinSheets} ({sheetLength} × {sheetWidth}). Benutting: {utilisation}.',
   'book.title': 'Slopespace — werktekeningen',
-  'cli.done': 'Klaar: {pages} bladen, {sheets18} platen {thickness} mm en {sheets9} platen {thinThickness} mm.',
+  'cli.done': 'Klaar: {pages} bladen, {thickSheets} en {thinSheets}.',
   'cli.error': 'Fout: {message}',
   'cli.open': 'Open {file}',
   'cli.pdf': 'PDF: {file}',
@@ -103,14 +104,16 @@ module.exports = {
   'csv.no': 'nee',
   'csv.yes': 'ja',
   'explodedCabinet.assembly':
-    'Montage: bodem plat op de vloer, zijwanden rechtop, dan tussenschot en bovenblad met afstandsblokken ({lowerCompartment} en {upperCompartment} mm).',
+    'Montage: bodem plat op de vloer, zijwanden rechtop, dan het bovenblad op een afstandsblok ({innerHeight} mm).',
+  'explodedCabinet.assemblyNoTop':
+    'Montage: bodem plat op de vloer, zijwanden rechtop, tijdelijke lat bovenaan de voorkant, dan de achterwand.',
   'explodedCabinet.backPanel': 'Achterwand: schroeven {backPanelScrew}, ca. elke {screwPitch} mm, op alle randen.',
-  'explodedCabinet.bevel1NoTop': 'Achterkanten van bodem en tussenschot {bevel}° afgeschuind,',
-  'explodedCabinet.bevel1': 'Achterkanten van bodem, tussenschot en bovenblad {bevel}° afgeschuind,',
+  'explodedCabinet.bevel1NoTop': 'Achterkant van de bodem {bevel}° afgeschuind,',
+  'explodedCabinet.bevel1': 'Achterkanten van bodem en bovenblad {bevel}° afgeschuind,',
   'explodedCabinet.bevel2': 'zodat de schuine achterwand er vlak tegenaan ligt.',
   'explodedCabinet.joints1': 'Verbindingen: schroeven {cabinetScrew} vanuit de buitenzijde van de zijwand',
-  'explodedCabinet.joints2NoTop': 'in de kopse kant van bodem en tussenschot',
-  'explodedCabinet.joints2': 'in de kopse kant van bodem, tussenschot en bovenblad',
+  'explodedCabinet.joints2NoTop': 'in de kopse kant van de bodem',
+  'explodedCabinet.joints2': 'in de kopse kant van bodem en bovenblad',
   'explodedCabinet.joints3': '({screwCounts} per hoek, voorboren).',
   'explodedCabinet.title': 'Explosietekening kast',
   'explodedDrawers.back': 'Achterpaneel is laag ({backHeight} mm): de zijkant loopt schuin naar beneden.',
@@ -171,7 +174,6 @@ module.exports = {
   'part.batten.name': 'Verstijvingslat ladebodem',
   'part.batten.note': '{lowerCount} in onderste lade, {upperCount} in bovenste; op de kant',
   'part.bevelNote': 'Achterkant onder {bevel}° afgeschuind; bovenzijde {depth} diep',
-  'part.divider.name': 'Tussenschot kast',
   'part.drawerBack.note':
     'Laag achterpaneel; groef aan de binnenzijde {width} breed × {depth} diep, {offset} mm vanaf de onderkant, over de hele lengte',
   'part.drawerBackLower.name': 'Lade achterpaneel onder',
@@ -204,7 +206,6 @@ module.exports = {
   'parts.batten.edge': 'Op de kant plaatsen ({height} mm hoog)',
   'parts.batten.glue': 'Lijmen en van onderaf schroeven ({frontPanelScrew})',
   'parts.batten.through': 'door de ladebodem: {screwsPerBatten} per lat',
-  'parts.divider.height': 'Onderkant tussenschot {dividerHeight} mm boven onderkant kast',
   'parts.drawerBottom.battens': 'Gestippeld: latten op {battenPositions} mm',
   'parts.drawerBottom.front': 'Bovenkant tekening = voorkant lade',
   'parts.drawerBottom.tongue': 'De bodem zit rondom {depth} mm diep in de groeven',
@@ -237,8 +238,8 @@ module.exports = {
   'parts.sideWall.dotted': 'Gestippeld: panelen en geleiders (binnenzijde)',
   'parts.sideWall.front': 'Voorkant = linkerkant (verticale rand {cabinetHeight})',
   'parts.sideWall.holes': 'Gaten Ø{cabinetClearanceHole} verzonken aan de buitenzijde',
-  'parts.sideWall.rowsNoTop': 'Rijen: onder {bottomRows}, schot {dividerRows} gaten',
-  'parts.sideWall.rows': 'Rijen: onder {bottomRows}, schot {dividerRows}, boven {topRows} gaten',
+  'parts.sideWall.rowsNoTop': 'Rij: onder {bottomRows} gaten',
+  'parts.sideWall.rows': 'Rijen: onder {bottomRows}, boven {topRows} gaten',
   'parts.title': 'Onderdelen {page}/{pageCount}',
   'partsList.backAndBottoms': 'achterwand, ladebodems en voorpanelen',
   'partsList.bolts': 'Bouten M{boltThread} × {length} voor greepstang',
@@ -264,8 +265,8 @@ module.exports = {
   'partsList.slides': 'Kogelgeleiders {slideHeight} mm breed, vol uittrekbaar, lengte {length} mm',
   'partsList.slidesLowerNote': 'onderste lade; ≥ {slideMinLoad} kg per paar',
   'partsList.slidesUpperNote': 'bovenste lade; ≥ {slideMinLoad} kg per paar',
-  'partsList.spacerHeights': 'hoogte {lowerCompartment} en {upperCompartment} mm',
-  'partsList.spacers': 'Afstandsblokken (afval)',
+  'partsList.spacers': 'Afstandsblok (afval)',
+  'partsList.spacerHeight': 'hoogte {innerHeight} mm, voor het plaatsen van het bovenblad',
   'partsList.usuallySupplied': 'meestal bijgeleverd',
   'partsList.withWashers': 'met ringetjes',
   'pdf.error.failed': 'De PDF kon niet worden gemaakt: {message}',
@@ -309,6 +310,8 @@ module.exports = {
     'Zaagvolgorde: zie {file} (grote sneden eerst; elke snede loopt door tot de rand van het deelstuk).',
   'sheetLayout.rotated': ' (gedraaid)',
   'sheetLayout.title': 'Plaatindeling {number}/{count} ({material})',
+  'sheets.one': '{count} plaat {thickness} mm',
+  'sheets.other': '{count} platen {thickness} mm',
   'site.disclaimer':
     'Tekeningen zijn niet fysiek getest. Bouw eerst één proefladebak en meet de inbouwruimte na vóór je zaagt. Gebruik op eigen risico (MIT-licentie).',
   'site.error': 'Er ging iets mis',
@@ -330,7 +333,7 @@ module.exports = {
   'site.fixed.backPanel': 'Achterwand onder het plafond',
   'site.fixed.contents': 'Aangenomen inhoud per lade (laag / hoog)',
   'site.fixed.density': 'Dichtheid multiplex',
-  'site.fixed.drawerBottom': 'Onderkant lade boven kastbodem of tussenschot',
+  'site.fixed.drawerBottom': 'Onderkant lade boven de bodem en boven de grens tussen de laden',
   'site.fixed.drawerSide': 'Ladezijkant tot schuine achterwand',
   'site.fixed.drawerTop': 'Ruimte boven de ladebak (aanname)',
   'site.fixed.frontGap': 'Spleet tussen de ladefronten',

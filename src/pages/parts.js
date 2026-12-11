@@ -53,7 +53,6 @@ module.exports = function ({ model, addPage, t }) {
     hasTop,
     hasBattens,
   } = model;
-  const dividerMiddle = (cabinet.dividerBottom + cabinet.dividerTop) / 2;
 
   // What to draw on a part, in part coordinates (u along the length, v along the width, from the top left):
   // holes, dashed rectangles (panels and slides behind it), dimension chains along u and v, extra dimensions, notes.
@@ -89,7 +88,6 @@ module.exports = function ({ model, addPage, t }) {
       );
       [
         ...(hasTop ? [[cabinet.height - THICKNESS, backPanelInnerAt(cabinet.height)]] : []),
-        [cabinet.dividerBottom, backPanelInnerAt(cabinet.dividerTop)],
         [0, backPanelInnerAt(THICKNESS)],
       ].forEach(([bottom, depth]) =>
         drawing.dashed.push({
@@ -100,12 +98,12 @@ module.exports = function ({ model, addPage, t }) {
           color: PANEL_COLOR,
         }),
       );
+      // Measured from the top edge: top panel (if any), boundary between the drawers, base.
       drawing.chainV = [
         0,
-        THICKNESS,
-        cabinet.height - cabinet.dividerTop,
-        cabinet.height - cabinet.dividerBottom,
-        ...(hasTop ? [cabinet.height - THICKNESS] : []),
+        ...(hasTop ? [THICKNESS] : []),
+        cabinet.height - cabinet.drawerBoundary,
+        cabinet.height - THICKNESS,
         cabinet.height,
       ];
       drawing.chainVLeft = false;
@@ -117,17 +115,17 @@ module.exports = function ({ model, addPage, t }) {
           label: formatNumber(backPanelInnerAt(cabinet.height)),
         },
       ];
-      const [bottomRows, dividerRows, topRows = 0] = jointHeights.map((height) => jointScrewsAt(height).length);
+      const [bottomRows, topRows = 0] = jointHeights.map((height) => jointScrewsAt(height).length);
       drawing.notes = [
         t('parts.sideWall.holes', hardware),
-        t(hasTop ? 'parts.sideWall.rows' : 'parts.sideWall.rowsNoTop', { bottomRows, dividerRows, topRows }),
+        t(hasTop ? 'parts.sideWall.rows' : 'parts.sideWall.rowsNoTop', { bottomRows, topRows }),
         t('parts.sideWall.front', { cabinetHeight: cabinet.height }),
         t('parts.sideWall.dotted'),
         t('parts.mirrored'),
       ];
     }
-    if (id === 'top' || id === 'base' || id === 'divider') {
-      const jointHeight = { base: jointHeights[0], divider: dividerMiddle, top: cabinet.height - THICKNESS / 2 }[id];
+    if (id === 'top' || id === 'base') {
+      const jointHeight = { base: jointHeights[0], top: cabinet.height - THICKNESS / 2 }[id];
       const screws = jointScrewsAt(jointHeight);
       screws.forEach((v) => {
         hole(0, v, HOLE.shelf);
@@ -141,7 +139,6 @@ module.exports = function ({ model, addPage, t }) {
         t('parts.shelf.front'),
         t('parts.shelf.bevel', { bevel: formatNumber(bevelAngle) }),
       ];
-      if (id === 'divider') drawing.notes.push(t('parts.divider.height', { dividerHeight: cabinet.dividerBottom }));
     }
     if (id === 'frontPanelLower' || id === 'frontPanelUpper') {
       const lower = id === 'frontPanelLower';
@@ -307,10 +304,9 @@ module.exports = function ({ model, addPage, t }) {
         return Array.from({ length: count }, (_, i) => ((i + 0.5) * length) / count);
       };
       const alongSlope = Math.hypot(1, slope); // a height difference measured along the sloped panel
-      // Bands where the panel lies on the top (if any), the divider and the base (measured from the top of the panel).
+      // Bands where the panel lies on the top (if any) and the base (measured from the top of the panel).
       const bands = [
         ...(hasTop ? [[0, THICKNESS * alongSlope]] : []),
-        [(cabinet.height - cabinet.dividerTop) * alongSlope, (cabinet.height - cabinet.dividerBottom) * alongSlope],
         [backPanelLength - THICKNESS * alongSlope, backPanelLength],
       ];
       bands.forEach(([from, to]) => {

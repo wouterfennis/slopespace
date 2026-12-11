@@ -12,7 +12,7 @@ const BACK_PANEL_CLEARANCE = 3; // the back panel sits this far below the ceilin
 const GAP = 3; // gap between the two drawer fronts
 
 const SLIDE_HEIGHT = 45; // height of a ball-bearing slide
-const DRAWER_CLEARANCE_BOTTOM = 10; // underside of the drawer above the cabinet base / the divider
+const DRAWER_CLEARANCE_BOTTOM = 10; // underside of the drawer above the cabinet base / the boundary between the drawers
 const DRAWER_CLEARANCE_TOP = 21; // assumption from the original design
 const DRAWER_HEIGHT_LOSS = DRAWER_CLEARANCE_BOTTOM + DRAWER_CLEARANCE_TOP; // the drawer box is this much lower than the compartment
 // Lowest inner height of a compartment: the drawer box must be at least as high as the slide.
@@ -42,7 +42,7 @@ const SCREW_PITCH = 150; // approximate distance between screws along an edge
 const FRONT_PANEL_SCREWS = 8;
 const FRONT_PANEL_SCREW_MAX_PITCH = 185;
 const FRONT_PANEL_SCREW_END_MARGIN = 100; // at least this far from both ends of the drawer front
-// Cabinet joints: screws from the side wall into the end grain of base, divider and top, spread over the depth.
+// Cabinet joints: screws from the side wall into the end grain of base and top, spread over the depth.
 const JOINT_SCREW_ROWS = [
   // [from this panel depth (mm), number of screws, distance of the outer screws from front and back]
   [600, 5, 50],
@@ -56,7 +56,7 @@ const CORNER_SCREW_SMALL_PANEL = 70; // panels up to this height get 2 screws at
 // Screws (diameter × length) and their holes (mm). pilotHole: drilled into the end grain of the other panel;
 // clearanceHole: through the panel the screw head is on (countersunk).
 const SCREWS = {
-  cabinet: { diameter: 5, length: 60, pilotHole: 3.5, pilotDepth: 40, clearanceHole: 5.5 }, // side wall into base, divider, top
+  cabinet: { diameter: 5, length: 60, pilotHole: 3.5, pilotDepth: 40, clearanceHole: 5.5 }, // side wall into base and top
   drawerCorner: { diameter: 4.5, length: 50, pilotHole: 3, pilotDepth: 30, clearanceHole: 4.5 }, // drawer side into front/back
   backPanel: { diameter: 4, length: 30, pilotHole: 3 }, // back panel onto the cabinet edges
   frontPanel: { diameter: 4, length: 25, clearanceHole: 4 }, // through the drawer front into the front panel; also battens

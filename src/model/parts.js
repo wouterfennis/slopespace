@@ -29,7 +29,6 @@ const NAME_KEYS = {
   sideWall: 'part.sideWall.name',
   top: 'part.top.name',
   base: 'part.base.name',
-  divider: 'part.divider.name',
   frontPanelLower: 'part.frontPanelLower.name',
   frontPanelUpper: 'part.frontPanelUpper.name',
   backPanel: 'part.backPanel.name',
@@ -143,7 +142,6 @@ function buildParts({ geometry, cabinet, battens, t }) {
     }),
     ...(hasTop ? [shelf('top', backPanelInnerAt(cabinet.height - THICKNESS), backPanelInnerAt(cabinet.height))] : []),
     shelf('base', backPanelInnerAt(0), backPanelInnerAt(THICKNESS)),
-    shelf('divider', backPanelInnerAt(cabinet.dividerBottom), backPanelInnerAt(cabinet.dividerTop)),
     frontPanel(cabinet.lowerFrontPanel, 'Lower'),
     frontPanel(cabinet.upperFrontPanel, 'Upper'),
     panel9({

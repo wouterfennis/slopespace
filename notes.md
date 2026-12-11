@@ -19,7 +19,7 @@ Goal: drawings to cut and assemble from.
 - First design (straight back) replaced when it turned out the back is sloped.
 - One wide cabinet over the full width (1596 mm), no middle divider. Drawer box 1534 mm wide.
 - Lower drawer: slide 650 mm, compartment 288 mm; upper drawer: slide 350 mm, compartment 356 mm (wedge drawer, back 45 mm high).
-- Side walls trapezoids (765 bottom, 37 top); base/divider/top with a 46 degree bevelled back edge.
+- Side walls trapezoids (765 bottom, 37 top); base/top with a 46 degree bevelled back edge.
 - Back panel: one sloped piece 1596 x 1010 mm (2026-12-11; was two halves of 798 mm). The halves met in the middle
   with nothing behind the seam (there is no middle divider), so the seam could bow. One piece costs a third 9 mm sheet
   for the default dimensions (the halves fitted on two) and limits the cabinet width to the sheet length.
@@ -27,6 +27,12 @@ Goal: drawings to cut and assemble from.
   is high (a low compartment), the back panel is as high as the drawer front and the drawer side is a plain rectangle
   (not cut as a pair). Before this, such a drawer got a back panel taller than the box and a self-intersecting side.
   Assumption, not tested physically: a rectangular drawer box is the obvious construction here.
+
+- No divider (2026-12-11, at the user's request): the drawers are separated only by the gap between them; the
+  slides hang from the side walls. The upper compartment gets the 18 mm of the divider. Risk, not tested physically:
+  without a top (flatDepth 0) the side walls are held at the top only by the back panel, so they may not stay parallel
+  at the front top, where the upper slides hang. The assembly steps ask for a temporary batten across the front top until
+  the back panel is on. A narrow fixed rail at the front top would be the fallback if the slides bind.
 
 ## Open points / risks
 

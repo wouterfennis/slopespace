@@ -12,7 +12,7 @@ const translator = createTranslator('en'); // only to build the model; its texts
 // Range of layout.lowerCompartmentHeight the cabinet leaves room for, without looking at the slides.
 function geometricCompartmentRange(installation, flatDepth) {
   const { hasTop, cabinetHeight } = makeGeometry(installation, flatDepth);
-  return [MIN_COMPARTMENT, cabinetHeight - (hasTop ? 3 : 2) * THICKNESS - MIN_COMPARTMENT];
+  return [MIN_COMPARTMENT, cabinetHeight - (hasTop ? 2 : 1) * THICKNESS - MIN_COMPARTMENT];
 }
 
 function modelAccepts(config, lowerCompartmentHeight) {

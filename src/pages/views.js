@@ -283,7 +283,6 @@ module.exports = function ({ settings, model, addPage, t }) {
     const heightBuildUp = [
       THICKNESS,
       cabinet.lowerCompartment,
-      THICKNESS,
       cabinet.upperCompartment,
       ...(hasTop ? [THICKNESS] : []),
     ].join('+');

@@ -56,12 +56,8 @@ module.exports = function ({ settings, model, addPage, t }) {
         halo: false,
       },
     );
-    // Base, divider and top in section (the back edge follows the back panel).
-    [
-      [0, THICKNESS],
-      [cabinet.dividerBottom, cabinet.dividerTop],
-      ...(hasTop ? [[cabinet.height - THICKNESS, cabinet.height]] : []),
-    ].forEach(([bottom, top]) =>
+    // Base and top in section (the back edge follows the back panel).
+    [[0, THICKNESS], ...(hasTop ? [[cabinet.height - THICKNESS, cabinet.height]] : [])].forEach(([bottom, top]) =>
       svg.polygon(
         toPage([
           [0, bottom],
@@ -141,7 +137,7 @@ module.exports = function ({ settings, model, addPage, t }) {
     // extension lines + dimension chain on the right
     const rightX = toY(space.depthAtFloor + FRONT_THICKNESS);
     const ceilingUnderside = hasTop ? cabinet.height - THICKNESS : cabinet.height;
-    [THICKNESS, cabinet.dividerBottom, cabinet.dividerTop, ceilingUnderside].forEach((z) =>
+    [THICKNESS, cabinet.drawerBoundary, ceilingUnderside].forEach((z) =>
       svg.line(toY(backPanelOuterAt(z)) + 4, toZ(z), rightX, toZ(z), { stroke: '#bbb', strokeWidth: 0.6, dash: '3,3' }),
     );
     if (hasTop) dimension(svg, rightX, toZ(cabinet.height), rightX, toZ(ceilingUnderside), -26, String(THICKNESS));
@@ -150,12 +146,11 @@ module.exports = function ({ settings, model, addPage, t }) {
       rightX,
       toZ(ceilingUnderside),
       rightX,
-      toZ(cabinet.dividerTop),
+      toZ(cabinet.drawerBoundary),
       -26,
       String(cabinet.upperCompartment),
     );
-    dimension(svg, rightX, toZ(cabinet.dividerTop), rightX, toZ(cabinet.dividerBottom), -26, String(THICKNESS));
-    dimension(svg, rightX, toZ(cabinet.dividerBottom), rightX, toZ(THICKNESS), -26, String(cabinet.lowerCompartment));
+    dimension(svg, rightX, toZ(cabinet.drawerBoundary), rightX, toZ(THICKNESS), -26, String(cabinet.lowerCompartment));
     dimension(svg, rightX, toZ(THICKNESS), rightX, toZ(0), -26, String(THICKNESS));
     dimension(svg, rightX, toZ(cabinet.height), rightX, toZ(0), -58, String(cabinet.height));
     const leftX = toY(-FRONT_THICKNESS);

@@ -129,14 +129,15 @@ working; the script prints a warning and uses them as the English keys.
 
 Fixed assumptions in the code (see [src/constants.js](src/constants.js)):
 
-- 2 mm clearance on each side and 2 mm in height; drawer fronts sit 18 mm in front of the cabinet.
-- Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints. The drawer bottom sits in a groove (9 wide × 8 deep, 8 mm from the lower edge; `GROOVE_DEPTH` / `GROOVE_OFFSET` in `src/constants.js`) in the two sides and the front panel, so those need a router or dado blade; the back panel has no groove and rests flat on the bottom.
+- 2 mm clearance on each side and 2 mm in height; drawer fronts sit 9 mm in front of the cabinet.
+- Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints. The drawer bottom sits in a groove (9 wide × 8 deep, 8 mm from the lower edge; `GROOVE_DEPTH` / `GROOVE_OFFSET` in `src/constants.js`) in the two sides, the front panel and the back panel of the drawer, so those need a router or dado blade.
+- No divider between the drawers: the slides hang from the side walls. The side walls are held by the base, the top (if any) and the sloped back panel.
 - Sloped back panel, 3 mm below the ceiling, in one piece over the full width.
 - Wedge-shaped drawers: the sides follow the roof slope with 10 mm clearance; ball-bearing slides 45 mm high.
-- Overlay drawer fronts of 9 mm plywood (`FRONT_THICKNESS` in `src/constants.js`), glued and screwed (4×25 from the inside) onto the 18 mm front of the drawer box, with a 3 mm gap, the gap at the middle of the divider; two handle bars per drawer, 160 mm centre to centre.
+- Overlay drawer fronts of 9 mm plywood (`FRONT_THICKNESS` in `src/constants.js`), glued and screwed (4×25 from the inside) onto the 18 mm front of the drawer box, with a 3 mm gap at the boundary between the drawers; two handle bars per drawer, 160 mm centre to centre.
 - Weights calculated with plywood of 680 kg/m³ and 10 to 20 kg of clothes per drawer.
 
-Derived from your dimensions (so not fixed): the bevel angle of base, divider and top, the thickness of the sloped
+Derived from your dimensions (so not fixed): the bevel angle of base and top, the thickness of the sloped
 back panel and the maximum slide length.
 
 Known limitations:

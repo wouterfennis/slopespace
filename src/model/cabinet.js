@@ -33,10 +33,10 @@ function buildCabinet(settings, geometry, t) {
   const innerWidth = width - 2 * THICKNESS;
   const boxWidth = innerWidth - 2 * slideClearance;
   const lowerCompartment = settings.config.layout.lowerCompartmentHeight;
-  const upperCompartment = cabinetHeight - (hasTop ? 3 : 2) * THICKNESS - lowerCompartment;
+  // There is no divider: the lower compartment ends and the upper one starts at drawerBoundary.
+  const drawerBoundary = THICKNESS + lowerCompartment;
+  const upperCompartment = cabinetHeight - (hasTop ? THICKNESS : 0) - drawerBoundary;
   if (upperCompartment <= 0) throw new Error(t('model.error.noUpperCompartment'));
-  const dividerBottom = THICKNESS + lowerCompartment;
-  const dividerTop = dividerBottom + THICKNESS;
 
   // Longest slide (mm) for which the back of a drawer with its bottom at drawerBottom is still SLIDE_HEIGHT high.
   const maxSlideLength = (drawerBottom) =>
@@ -103,10 +103,15 @@ function buildCabinet(settings, geometry, t) {
     };
   }
   const lowerDrawer = buildDrawer(slideLengthLower, THICKNESS + DRAWER_CLEARANCE_BOTTOM, lowerCompartment, 'lower');
-  const upperDrawer = buildDrawer(slideLengthUpper, dividerTop + DRAWER_CLEARANCE_BOTTOM, upperCompartment, 'upper');
+  const upperDrawer = buildDrawer(
+    slideLengthUpper,
+    drawerBoundary + DRAWER_CLEARANCE_BOTTOM,
+    upperCompartment,
+    'upper',
+  );
 
-  // Drawer front panels: the gap between them is at the middle of the divider.
-  const lowerFrontHeight = Math.round((dividerBottom + dividerTop) / 2 - GAP / 2 + 0.5);
+  // Drawer front panels: the gap between them is at the boundary between the drawers.
+  const lowerFrontHeight = Math.round(drawerBoundary - GAP / 2 + 0.5);
   const lowerFrontPanel = { bottom: 0, height: lowerFrontHeight };
   const upperFrontPanel = { bottom: lowerFrontHeight + GAP, height: cabinetHeight - lowerFrontHeight - GAP };
 
@@ -119,8 +124,7 @@ function buildCabinet(settings, geometry, t) {
     slideClearance,
     lowerCompartment,
     upperCompartment,
-    dividerBottom,
-    dividerTop,
+    drawerBoundary,
     lowerDrawer,
     upperDrawer,
     lowerFrontPanel,

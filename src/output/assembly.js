@@ -25,7 +25,6 @@ function makeAssembly({ settings, model, weight, t }) {
     upperDiagonal = Math.hypot(cabinet.boxWidth, upperDrawer.depth);
   const screwsPerCorner = {
     base: jointScrewsAt(THICKNESS / 2).length,
-    divider: jointScrewsAt((cabinet.dividerBottom + cabinet.dividerTop) / 2).length,
     top: jointScrewsAt(cabinet.height - THICKNESS / 2).length,
   };
   const battenPositions = (drawer) => drawer.battenPositions.join(' ' + t('common.and') + ' ');
@@ -37,13 +36,11 @@ function makeAssembly({ settings, model, weight, t }) {
     hasTop
       ? t('assembly.step.bevel', {
           baseNumber: numberOf('base'),
-          dividerNumber: numberOf('divider'),
           topNumber: numberOf('top'),
           bevel: formatNumber(bevelAngle),
         })
       : t('assembly.step.bevelNoTop', {
           baseNumber: numberOf('base'),
-          dividerNumber: numberOf('divider'),
           bevel: formatNumber(bevelAngle),
         }),
     t('assembly.step.drill', hardware),
@@ -64,22 +61,15 @@ function makeAssembly({ settings, model, weight, t }) {
       sideWallNumber: numberOf('sideWall'),
       cornerScrewsBase: screwsPerCorner.base,
     }),
+    // There is no divider: with a top, the top holds the side walls at the top; without one only the back panel does.
     hasTop
-      ? t('assembly.step.divider', {
-          dividerNumber: numberOf('divider'),
-          lowerCompartment: cabinet.lowerCompartment,
-          cornerScrewsDivider: screwsPerCorner.divider,
+      ? t('assembly.step.top', {
           topNumber: numberOf('top'),
-          upperCompartment: cabinet.upperCompartment,
+          innerHeight: cabinet.height - 2 * THICKNESS,
           cornerScrewsTop: screwsPerCorner.top,
         })
-      : t('assembly.step.dividerNoTop', {
-          dividerNumber: numberOf('divider'),
-          lowerCompartment: cabinet.lowerCompartment,
-          upperCompartment: cabinet.upperCompartment,
-          cornerScrewsDivider: screwsPerCorner.divider,
-        }),
-    t('assembly.step.square', {
+      : t('assembly.step.noTop', { innerWidth: cabinet.innerWidth }),
+    t(hasTop ? 'assembly.step.square' : 'assembly.step.squareNoTop', {
       ...hardware,
       frontDiagonal: formatNumber(frontDiagonal),
       cabinetWidth: cabinet.width,

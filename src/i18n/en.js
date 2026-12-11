@@ -16,9 +16,9 @@ module.exports = {
   'assembly.note.weight':
     'Weight: an empty lower drawer weighs about {lowerWeight} kg, the upper about {upperWeight} kg (plywood about {density} kg/m³). With {contentsLow} to {contentsHigh} kg of clothes the lower one comes to {lowerTotalLow} to {lowerTotalHigh} kg. Use slides with a load capacity of at least 60 kg per pair.',
   'assembly.step.bevelNoTop':
-    'Bevelling: cut the back edge of the base ({baseNumber}) and divider ({dividerNumber}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
+    'Bevelling: cut the back edge of the base ({baseNumber}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
   'assembly.step.bevel':
-    'Bevelling: cut the back edge of the base ({baseNumber}), divider ({dividerNumber}) and top ({topNumber}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
+    'Bevelling: cut the back edge of the base ({baseNumber}) and the top ({topNumber}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
   'assembly.step.grooves':
     'Grooves: rout a groove on the inside of the drawer sides ({drawerSideLowerNumber}, {drawerSideUpperNumber}), the drawer front panels ({drawerFrontLowerNumber}, {drawerFrontUpperNumber}) and the drawer back panels ({drawerBackLowerNumber}, {drawerBackUpperNumber}): {width} mm wide (the thickness of the bottom, test with a scrap piece), {depth} mm deep, {offset} mm from the lower edge, over the full length. In the sides the groove is open at the back so the bottom can slide in.',
   'assembly.step.bottoms':
@@ -27,14 +27,14 @@ module.exports = {
     'Drawer boxes: lay down the sides and screw the front panel between them ({cornerScrew}). Slide the drawer bottom ({drawerBottomLowerNumber} or {drawerBottomUpperNumber}) from the back into the grooves of the sides and the front panel (a little glue in the groove). Then fit the back panel with its groove over the rear edge of the bottom and screw it to the sides ({cornerScrew}). Note: the back panel is low, the side slopes down. Measure the diagonals ({lowerDiagonal} mm lower, {upperDiagonal} mm upper).',
   'assembly.step.cabinet':
     'Cabinet: lay the base ({baseNumber}) flat on an even floor, bevel towards the back. Stand the side walls ({sideWallNumber}) upright on both sides: bottoms flush, fronts flush, the sloped edge towards the back. Screw {cabinetScrew} ({cornerScrewsBase} per corner). Let a helper support it.',
+  'assembly.step.top':
+    'Place the top ({topNumber}) on a spacer block of {innerHeight} mm above the base, fronts flush, and screw it in place ({cornerScrewsTop} per corner). There is no divider: the slides hang from the side walls.',
+  'assembly.step.noTop':
+    'There is no top and no divider: at the top the side walls are only held by the back panel. Keep them parallel until the back panel is on: clamp a temporary batten across the front top with exactly {innerWidth} mm between the side walls.',
   'assembly.step.cut':
     'Cutting: follow the sheet layout. The side walls ({sideWallNumber}) and upper drawer sides ({drawerSideUpperNumber}) are trapezoids/pentagons that come as a pair from one rectangle: cut the straight lines first, then the diagonal line between the two pieces. Write the part number on every piece.',
   'assembly.step.cutNoDrawerPair':
     'Cutting: follow the sheet layout. The side walls ({sideWallNumber}) are trapezoids that come as a pair from one rectangle: cut the straight lines first, then the diagonal line between the two pieces. Write the part number on every piece.',
-  'assembly.step.dividerNoTop':
-    'Place the divider ({dividerNumber}) on a spacer block of {lowerCompartment} mm above the base, fronts flush, and screw it in place ({cornerScrewsDivider} per corner). There is no top: the sloped back panel closes the cabinet at the top (upper compartment {upperCompartment} mm at the front).',
-  'assembly.step.divider':
-    'Place the divider ({dividerNumber}) on a spacer block of {lowerCompartment} mm above the base, fronts flush, and screw it in place ({cornerScrewsDivider} per corner). Then place the top ({topNumber}) on a block of {upperCompartment} mm above the divider and screw it in place ({cornerScrewsTop} per corner).',
   'assembly.step.drawerParts':
     'Mount the drawer parts on the outside of the drawer boxes: bottom flush with the bottom of the drawer side, front flush with the front. Slide the boxes in and check: runs smoothly, without wobble, the sloped side does not touch the ceiling or the back panel.',
   'assembly.step.drill':
@@ -48,7 +48,9 @@ module.exports = {
   'assembly.step.slides':
     'Slides: mount the cabinet parts on the side walls. Bottom of the lower slide at {lowerSlideHeight} mm, upper at {upperSlideHeight} mm above the bottom of the cabinet, front flush with the front of the cabinet. Use a jig. Lower slide {lowerSlideLength} mm, upper {upperSlideLength} mm.',
   'assembly.step.square':
-    'Squareness: measure the diagonals at the front ({frontDiagonal} mm at {cabinetWidth} × {cabinetHeight}), difference at most {squarenessTolerance} mm. Then screw the back panel ({backPanelNumber}) onto the sloped edges and onto base, divider and top ({backPanelScrew}, about every {screwPitch} mm). Then trim the back panel flush with the bottom of the base.',
+    'Squareness: measure the diagonals at the front ({frontDiagonal} mm at {cabinetWidth} × {cabinetHeight}), difference at most {squarenessTolerance} mm. Then screw the back panel ({backPanelNumber}) onto the sloped edges and onto base and top ({backPanelScrew}, about every {screwPitch} mm). Then trim the back panel flush with the bottom of the base.',
+  'assembly.step.squareNoTop':
+    'Squareness: measure the diagonals at the front ({frontDiagonal} mm at {cabinetWidth} × {cabinetHeight}), difference at most {squarenessTolerance} mm. Then screw the back panel ({backPanelNumber}) onto the sloped edges and onto the base ({backPanelScrew}, about every {screwPitch} mm), and only then remove the temporary batten. Then trim the back panel flush with the bottom of the base.',
   'book.assemblyHeading': 'Assembly sequence',
   'book.attention': 'Note',
   'book.col.length': 'Length',
@@ -60,10 +62,9 @@ module.exports = {
   'book.hardware': 'Hardware and material',
   'book.sheetPercent': 'sheet {number}: {percent}%',
   'book.sheetUsage': 'Sheet usage',
-  'book.sheetUsageText':
-    '{sheets18} sheets of {thickness} mm and {sheets9} sheets of {thinThickness} mm ({sheetLength} × {sheetWidth}). Utilisation: {utilisation}.',
+  'book.sheetUsageText': '{thickSheets} and {thinSheets} ({sheetLength} × {sheetWidth}). Utilisation: {utilisation}.',
   'book.title': 'Slopespace — working drawings',
-  'cli.done': 'Done: {pages} pages, {sheets18} sheets of {thickness} mm and {sheets9} sheets of {thinThickness} mm.',
+  'cli.done': 'Done: {pages} pages, {thickSheets} and {thinSheets}.',
   'cli.error': 'Error: {message}',
   'cli.open': 'Open {file}',
   'cli.pdf': 'PDF: {file}',
@@ -103,14 +104,16 @@ module.exports = {
   'csv.no': 'no',
   'csv.yes': 'yes',
   'explodedCabinet.assembly':
-    'Assembly: base flat on the floor, side walls upright, then divider and top with spacer blocks ({lowerCompartment} and {upperCompartment} mm).',
+    'Assembly: base flat on the floor, side walls upright, then the top on a spacer block ({innerHeight} mm).',
+  'explodedCabinet.assemblyNoTop':
+    'Assembly: base flat on the floor, side walls upright, temporary batten at the front top, then the back panel.',
   'explodedCabinet.backPanel': 'Back panel: {backPanelScrew} screws, about every {screwPitch} mm, on all edges.',
-  'explodedCabinet.bevel1NoTop': 'Back edges of base and divider bevelled {bevel}°,',
-  'explodedCabinet.bevel1': 'Back edges of base, divider and top bevelled {bevel}°,',
+  'explodedCabinet.bevel1NoTop': 'Back edge of the base bevelled {bevel}°,',
+  'explodedCabinet.bevel1': 'Back edges of base and top bevelled {bevel}°,',
   'explodedCabinet.bevel2': 'so that the sloped back panel lies flat against them.',
   'explodedCabinet.joints1': 'Joints: {cabinetScrew} screws from the outside of the side wall',
-  'explodedCabinet.joints2NoTop': 'into the end grain of base and divider',
-  'explodedCabinet.joints2': 'into the end grain of base, divider and top',
+  'explodedCabinet.joints2NoTop': 'into the end grain of the base',
+  'explodedCabinet.joints2': 'into the end grain of base and top',
   'explodedCabinet.joints3': '({screwCounts} per corner, pre-drilled).',
   'explodedCabinet.title': 'Exploded view of the cabinet',
   'explodedDrawers.back': 'Back panel is low ({backHeight} mm): the side slopes down.',
@@ -171,7 +174,6 @@ module.exports = {
   'part.batten.name': 'Drawer bottom stiffening batten',
   'part.batten.note': '{lowerCount} in lower drawer, {upperCount} in upper; on edge',
   'part.bevelNote': 'Back edge bevelled {bevel}° at the bottom; top side {depth} deep',
-  'part.divider.name': 'Divider of cabinet',
   'part.drawerBack.note':
     'Low back panel; groove on the inside {width} wide × {depth} deep, {offset} mm from the lower edge, full length',
   'part.drawerBackLower.name': 'Drawer back panel lower',
@@ -204,7 +206,6 @@ module.exports = {
   'parts.batten.edge': 'Place on edge ({height} mm high)',
   'parts.batten.glue': 'Glue and screw from below ({frontPanelScrew})',
   'parts.batten.through': 'through the drawer bottom: {screwsPerBatten} per batten',
-  'parts.divider.height': 'Bottom of the divider {dividerHeight} mm above the bottom of the cabinet',
   'parts.drawerBottom.battens': 'Dotted: battens at {battenPositions} mm',
   'parts.drawerBottom.front': 'Top of the drawing = front of the drawer',
   'parts.drawerBottom.tongue': 'The bottom sits {depth} mm deep in the grooves on all four sides',
@@ -237,8 +238,8 @@ module.exports = {
   'parts.sideWall.dotted': 'Dotted: panels and slides (inside)',
   'parts.sideWall.front': 'Front = left side (vertical edge {cabinetHeight})',
   'parts.sideWall.holes': 'Ø{cabinetClearanceHole} countersunk holes on the outside',
-  'parts.sideWall.rowsNoTop': 'Rows: bottom {bottomRows}, divider {dividerRows} holes',
-  'parts.sideWall.rows': 'Rows: bottom {bottomRows}, divider {dividerRows}, top {topRows} holes',
+  'parts.sideWall.rowsNoTop': 'Row: bottom {bottomRows} holes',
+  'parts.sideWall.rows': 'Rows: bottom {bottomRows}, top {topRows} holes',
   'parts.title': 'Parts {page}/{pageCount}',
   'partsList.backAndBottoms': 'back panel, drawer bottoms and front panels',
   'partsList.bolts': 'Bolts M{boltThread} × {length} for handle bar',
@@ -264,8 +265,8 @@ module.exports = {
   'partsList.slides': 'Ball-bearing slides {slideHeight} mm wide, full extension, length {length} mm',
   'partsList.slidesLowerNote': 'lower drawer; ≥ {slideMinLoad} kg per pair',
   'partsList.slidesUpperNote': 'upper drawer; ≥ {slideMinLoad} kg per pair',
-  'partsList.spacerHeights': 'height {lowerCompartment} and {upperCompartment} mm',
-  'partsList.spacers': 'Spacer blocks (scrap)',
+  'partsList.spacers': 'Spacer block (scrap)',
+  'partsList.spacerHeight': 'height {innerHeight} mm, for placing the top',
   'partsList.usuallySupplied': 'usually supplied',
   'partsList.withWashers': 'with washers',
   'pdf.error.failed': 'Could not create the PDF: {message}',
@@ -309,6 +310,8 @@ module.exports = {
     'Cutting order: see {file} (large cuts first; every cut runs through to the edge of the piece).',
   'sheetLayout.rotated': ' (rotated)',
   'sheetLayout.title': 'Sheet layout {number}/{count} ({material})',
+  'sheets.one': '{count} sheet of {thickness} mm',
+  'sheets.other': '{count} sheets of {thickness} mm',
   'site.disclaimer':
     'The drawings have not been physically tested. Build one trial drawer box first and re-measure the installation space before you cut. Use at your own risk (MIT license).',
   'site.error': 'Something went wrong',
@@ -330,7 +333,7 @@ module.exports = {
   'site.fixed.backPanel': 'Back panel below the ceiling',
   'site.fixed.contents': 'Assumed contents per drawer (low / high)',
   'site.fixed.density': 'Plywood density',
-  'site.fixed.drawerBottom': 'Drawer underside above cabinet base or divider',
+  'site.fixed.drawerBottom': 'Drawer underside above the base and above the boundary between the drawers',
   'site.fixed.drawerSide': 'Drawer side to sloped back panel',
   'site.fixed.drawerTop': 'Clearance above drawer box (assumption)',
   'site.fixed.frontGap': 'Gap between the drawer fronts',

@@ -17,7 +17,7 @@ const {
 function makeGeometry(installation, flatDepth) {
   const slope = (installation.depth - flatDepth) / installation.height; // depth per mm of height of the sloped roof
   const roofAngle = (Math.atan(1 / slope) * 180) / Math.PI;
-  const bevelAngle = 90 - roofAngle; // saw blade tilt for the bevelled back edges (base, divider, top)
+  const bevelAngle = 90 - roofAngle; // saw blade tilt for the bevelled back edges (base and top)
   // Edges of the installation space in cabinet coordinates.
   const space = {
     left: -SIDE_CLEARANCE,
