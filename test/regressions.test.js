@@ -208,6 +208,54 @@ test('prism draws the same visible faces whichever way the outline runs', () => 
   assert.deepStrictEqual(corners(faces(clockwise)), corners(faces(counterClockwise)));
 });
 
+test('exploded views draw panels that are in front later: the front panel covers the side wall edge', () => {
+  const { explodedView, fitIsometric } = require('../src/svg');
+  const project = fitIsometric(
+    [
+      [0, -10, 0],
+      [1060, 900, 570],
+    ],
+    0,
+    0,
+    1000,
+    700,
+  );
+  const width = 1056;
+  // Right side wall (deep, behind the front panel) and the overlay front panel over the full width, as in the overview.
+  const sideWall = {
+    x: [width - 18, width],
+    outline: [
+      [0, 0],
+      [894, 0],
+      [1, 570],
+      [0, 570],
+    ],
+    color: '#aaaaaa',
+  };
+  const frontPanel = {
+    x: [0, width],
+    outline: [
+      [-9, 0],
+      [0, 0],
+      [0, 314],
+      [-9, 314],
+    ],
+    color: '#cccccc',
+  };
+  for (const items of [
+    [sideWall, frontPanel],
+    [frontPanel, sideWall],
+  ]) {
+    const fills = [];
+    explodedView({ polygon: (points, options) => fills.push(options.fill), line: () => {} }, project, items, false);
+    const lastSideWall = Math.max(...['#aaaaaa', '#b8b8b8', '#8b8b8b'].map((fill) => fills.lastIndexOf(fill)));
+    const firstFrontPanel = Math.min(
+      ...['#cccccc', '#dcdcdc', '#a7a7a7'].map((fill) => fills.indexOf(fill)).filter((index) => index >= 0),
+    );
+    assert.ok(lastSideWall < firstFrontPanel, `side wall drawn after the front panel: ${fills.join(' ')}`);
+  }
+});
+
 test('texts follow the constants and the model instead of fixed numbers', () => {
   const section = recordPage(require('../src/pages/section'), dimensions());
   assert.ok(section.texts.includes(`front panel ${constants.FRONT_THICKNESS}`), 'front panel thickness label');

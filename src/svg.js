@@ -221,6 +221,44 @@ function callout(svg, point, number) {
   svg.text(point[0], point[1] + 4.3, number, { size: 12, weight: 'bold', fill: '#c0392b', halo: false });
 }
 // Exploded view. items: { number, x: [x0, x1], outline (y, z), offset: [x, y, z] (moved out), color }.
+// Is solid a in front of solid b for the viewer (who looks from +x, -y and +z)? 1 = yes, -1 = no, 0 = unknown.
+// Decided by the first axis along which the two bounding boxes do not overlap.
+function inFront(a, b) {
+  const box = (item) => {
+    const depths = item.outline.map((point) => point[0]),
+      heights = item.outline.map((point) => point[1]);
+    return {
+      x: [item.x0, item.x1],
+      y: [Math.min(...depths), Math.max(...depths)],
+      z: [Math.min(...heights), Math.max(...heights)],
+    };
+  };
+  const boxA = box(a),
+    boxB = box(b);
+  if (boxA.x[0] >= boxB.x[1]) return 1;
+  if (boxB.x[0] >= boxA.x[1]) return -1;
+  if (boxA.y[1] <= boxB.y[0]) return 1;
+  if (boxB.y[1] <= boxA.y[0]) return -1;
+  if (boxA.z[0] >= boxB.z[1]) return 1;
+  if (boxB.z[0] >= boxA.z[1]) return -1;
+  return 0;
+}
+
+// Painter's order: an item is drawn only after every item it is in front of. The centre-based order decides
+// between items whose boxes overlap (and breaks any cycle).
+function backToFront(items) {
+  const remaining = [...items].sort((a, b) => a.order - b.order);
+  const ordered = [];
+  while (remaining.length) {
+    const next =
+      remaining.find((item) => remaining.every((other) => other === item || inFront(other, item) !== -1)) ??
+      remaining[0];
+    ordered.push(next);
+    remaining.splice(remaining.indexOf(next), 1);
+  }
+  return ordered;
+}
+
 function explodedView(svg, project, items, withCallouts = true) {
   const prepared = items.map((item) => {
     const offset = item.offset || [0, 0, 0];
@@ -248,9 +286,7 @@ function explodedView(svg, project, items, withCallouts = true) {
         { stroke: '#888', dash: '5,4', strokeWidth: 0.8 },
       );
   });
-  prepared
-    .sort((a, b) => a.order - b.order)
-    .forEach((item) => prism(svg, project, item.x0, item.x1, item.outline, item.color));
+  backToFront(prepared).forEach((item) => prism(svg, project, item.x0, item.x1, item.outline, item.color));
   if (withCallouts)
     prepared.forEach((item) => {
       const depths = item.outline.map((point) => point[0]),
