@@ -7,8 +7,9 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { generate } = require('../generate');
-const C = require('../src/constants');
-const { minFlatDepth, MIN_COMPARTMENT, maxLowerCompartment } = require('../src/limits');
+const constants = require('../src/constants');
+const { minFlatDepth, compartmentRange } = require('../src/limits');
+const { getAtPath, setAtPath } = require('../src/util');
 const { createTranslator, LOCALES, DEFAULT_LOCALE } = require('../src/i18n');
 const { renderPdf: defaultRenderPdf, findChromium } = require('../src/output/pdf');
 const { pdfFileName, bookFile } = require('../src/output/files');
@@ -59,40 +60,34 @@ const FIELDS = [
 
 // Fixed design values shown (read-only) under the form: [label key, value with unit]. Read from src/constants.js.
 const FIXED = [
-  ['site.fixed.thick', `${C.THICKNESS} mm`],
-  ['site.fixed.thin', `${C.THICKNESS_9} mm`],
-  ['site.fixed.sideClearance', `${C.SIDE_CLEARANCE} mm`],
-  ['site.fixed.heightClearance', `${C.HEIGHT_CLEARANCE} mm`],
-  ['site.fixed.frontPanel', `${C.FRONT_THICKNESS} mm`],
-  ['site.fixed.grooveDepth', `${C.GROOVE_DEPTH} mm`],
-  ['site.fixed.grooveOffset', `${C.GROOVE_OFFSET} mm`],
-  ['site.fixed.backPanel', `${C.BACK_PANEL_CLEARANCE} mm`],
-  ['site.fixed.frontGap', `${C.GAP} mm`],
-  ['site.fixed.slideHeight', `${C.SLIDE_HEIGHT} mm`],
-  ['site.fixed.drawerBottom', `${C.DRAWER_CLEARANCE_BOTTOM} mm`],
-  ['site.fixed.drawerTop', `${C.DRAWER_CLEARANCE_TOP} mm`],
-  ['site.fixed.drawerSide', `${C.DRAWER_SIDE_CLEARANCE} mm`],
-  ['site.fixed.handle', `${C.HANDLE_SPACING} mm`],
-  ['site.fixed.screws', `${C.SCREW_PITCH} mm`],
-  ['site.fixed.density', `${C.DENSITY} kg/m³`],
-  ['site.fixed.contents', `${C.ASSUMED_CONTENTS_KG.join(' / ')} kg`],
+  ['site.fixed.thick', `${constants.THICKNESS} mm`],
+  ['site.fixed.thin', `${constants.THICKNESS_9} mm`],
+  ['site.fixed.sideClearance', `${constants.SIDE_CLEARANCE} mm`],
+  ['site.fixed.heightClearance', `${constants.HEIGHT_CLEARANCE} mm`],
+  ['site.fixed.frontPanel', `${constants.FRONT_THICKNESS} mm`],
+  ['site.fixed.grooveDepth', `${constants.GROOVE_DEPTH} mm`],
+  ['site.fixed.grooveOffset', `${constants.GROOVE_OFFSET} mm`],
+  ['site.fixed.backPanel', `${constants.BACK_PANEL_CLEARANCE} mm`],
+  ['site.fixed.frontGap', `${constants.GAP} mm`],
+  ['site.fixed.slideHeight', `${constants.SLIDE_HEIGHT} mm`],
+  ['site.fixed.drawerBottom', `${constants.DRAWER_CLEARANCE_BOTTOM} mm`],
+  ['site.fixed.drawerTop', `${constants.DRAWER_CLEARANCE_TOP} mm`],
+  ['site.fixed.drawerSide', `${constants.DRAWER_SIDE_CLEARANCE} mm`],
+  ['site.fixed.handle', `${constants.HANDLE_SPACING} mm`],
+  ['site.fixed.screws', `${constants.SCREW_PITCH} mm`],
+  ['site.fixed.density', `${constants.DENSITY} kg/m³`],
+  ['site.fixed.contents', `${constants.ASSUMED_CONTENTS_KG.join(' / ')} kg`],
 ];
 
-const getPath = (obj, keyPath) => keyPath.split('.').reduce((o, k) => o?.[k], obj);
-function setPath(obj, keyPath, value) {
-  const segments = keyPath.split('.');
-  const last = segments.pop();
-  segments.reduce((o, k) => (o[k] ??= {}), obj)[last] = value;
-}
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
 // ---------- language ----------
 
 function parseCookies(header = '') {
   const cookies = {};
   for (const part of header.split(';')) {
-    const i = part.indexOf('=');
-    if (i > 0) cookies[part.slice(0, i).trim()] = part.slice(i + 1).trim();
+    const separator = part.indexOf('=');
+    if (separator > 0) cookies[part.slice(0, separator).trim()] = part.slice(separator + 1).trim();
   }
   return cookies;
 }
@@ -147,87 +142,94 @@ const STYLE = `
 // langAction: where the language dropdown sends its choice (the same page, as ?lang=xx).
 function page(t, nonce, title, content, langAction) {
   const options = LOCALES.map(
-    (code) => `<option value="${code}"${code === t.locale ? ' selected' : ''}>${esc(LANGUAGE_NAMES[code])}</option>`,
+    (code) =>
+      `<option value="${code}"${code === t.locale ? ' selected' : ''}>${escapeHtml(LANGUAGE_NAMES[code])}</option>`,
   ).join('');
   return `<!doctype html>
 <html lang="${t.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title>
+<title>${escapeHtml(title)}</title>
 <style>${STYLE}</style></head><body><main>
-<header><form method="get" action="${esc(langAction)}"><label for="lang">${esc(t('site.language'))}</label>
+<header><form method="get" action="${escapeHtml(langAction)}"><label for="lang">${escapeHtml(t('site.language'))}</label>
 <select id="lang" name="lang">${options}</select><noscript><button type="submit">OK</button></noscript></form></header>
 ${content}
-<footer>${esc(t('site.disclaimer'))}</footer>
+<footer>${escapeHtml(t('site.disclaimer'))}</footer>
 </main>
 <script nonce="${nonce}">document.getElementById('lang').addEventListener('change', function () { this.form.submit(); });</script>
 </body></html>`;
 }
 
-// Limits for the dimensions in the form (flat ceiling and compartment), from the values shown; the defaults when those
-// are unusable. The page is static, so these follow the values as they were when the page was made.
+// Limits and hint values for the form, from the values shown; the defaults where those are unusable. The page is
+// static, so these follow the values as they were when the page was made.
 function limitsFor(values) {
-  const num = (keyPath) => {
-    const v = getPath(values, keyPath);
-    return typeof v === 'number' && isFinite(v) && v > 0 ? v : getPath(DEFAULTS, keyPath);
+  const usable = JSON.parse(JSON.stringify(DEFAULTS));
+  for (const [, fields] of FIELDS)
+    for (const [keyPath] of fields) {
+      const value = getAtPath(values, keyPath);
+      const allowsZero = keyPath === 'ceiling.flatDepth';
+      if (typeof value === 'number' && isFinite(value) && (value > 0 || (allowsZero && value === 0)))
+        setAtPath(usable, keyPath, value);
+    }
+  if (usable.ceiling.flatDepth >= usable.installation.depth) usable.ceiling.flatDepth = 0;
+  const [compartmentMin, compartmentMax] = compartmentRange(usable);
+  return {
+    flatDepthMin: minFlatDepth(usable.installation),
+    compartmentMin,
+    compartmentMax,
+    thickness: constants.THICKNESS_9,
+    clearance: DEFAULTS.slides.clearance,
+    slideHeight: constants.SLIDE_HEIGHT,
   };
-  const installation = {
-    width: num('installation.width'),
-    height: num('installation.height'),
-    depth: num('installation.depth'),
-  };
-  const flat = getPath(values, 'ceiling.flatDepth');
-  const compartmentMax = maxLowerCompartment(installation, typeof flat === 'number' && flat > 0 ? flat : 0);
-  return { flatMin: minFlatDepth(installation), compMin: MIN_COMPARTMENT, compMax: compartmentMax };
 }
 
 function formPage(t, nonce, values, errorMessage) {
-  const battens = getPath(values, 'drawers.battens') === true;
+  const battens = getAtPath(values, 'drawers.battens') === true;
   const limits = limitsFor(values);
-  const ranges = { 'layout.lowerCompartmentHeight': [limits.compMin, limits.compMax] };
+  const ranges = { 'layout.lowerCompartmentHeight': [limits.compartmentMin, limits.compartmentMax] };
   const groups = FIELDS.map(([groupKey, fields]) => {
     const rows = fields
       .map(
         ([keyPath, labelKey, hintKey]) => `
-      <label class="row"><span>${esc(t(labelKey))} (mm)</span>
-        <input type="number" name="${keyPath}" value="${esc(getPath(values, keyPath) ?? '')}" min="${ranges[keyPath]?.[0] ?? (keyPath === 'ceiling.flatDepth' ? 0 : 1)}"${ranges[keyPath] ? ` max="${ranges[keyPath][1]}"` : ''} step="any" required inputmode="decimal">
-        ${hintKey ? `<small>${esc(t(hintKey, limits))}</small>` : ''}</label>`,
+      <label class="row"><span>${escapeHtml(t(labelKey))} (mm)</span>
+        <input type="number" name="${keyPath}" value="${escapeHtml(getAtPath(values, keyPath) ?? '')}" min="${ranges[keyPath]?.[0] ?? (keyPath === 'ceiling.flatDepth' ? 0 : 1)}"${ranges[keyPath] ? ` max="${ranges[keyPath][1]}"` : ''} step="any" required inputmode="decimal">
+        ${hintKey ? `<small>${escapeHtml(t(hintKey, limits))}</small>` : ''}</label>`,
       )
       .join('');
-    return `<fieldset><h2>${esc(t(groupKey))}</h2>${rows}</fieldset>`;
+    return `<fieldset><h2>${escapeHtml(t(groupKey))}</h2>${rows}</fieldset>`;
   }).join('');
-  const drawers = `<fieldset><h2>${esc(t('site.group.drawers'))}</h2><label class="check"><input type="checkbox" name="drawers.battens"${battens ? ' checked' : ''}> <span>${esc(t('site.field.battens'))}</span></label><small>${esc(t('site.hint.battens'))}</small></fieldset>`;
+  const drawers = `<fieldset><h2>${escapeHtml(t('site.group.drawers'))}</h2><label class="check"><input type="checkbox" name="drawers.battens"${battens ? ' checked' : ''}> <span>${escapeHtml(t('site.field.battens'))}</span></label><small>${escapeHtml(t('site.hint.battens', limits))}</small></fieldset>`;
   const fixedRows = FIXED.map(
-    ([labelKey, value]) => `<tr><td>${esc(t(labelKey))}</td><td>${esc(value)}</td></tr>`,
+    ([labelKey, value]) => `<tr><td>${escapeHtml(t(labelKey))}</td><td>${escapeHtml(value)}</td></tr>`,
   ).join('');
-  const fixed = `<fieldset class="fixed"><h2>${esc(t('site.group.fixed'))}</h2><p class="lead">${esc(t('site.fixed.intro'))}</p><table>${fixedRows}</table></fieldset>`;
+  const fixed = `<fieldset class="fixed"><h2>${escapeHtml(t('site.group.fixed'))}</h2><p class="lead">${escapeHtml(t('site.fixed.intro'))}</p><table>${fixedRows}</table></fieldset>`;
   return page(
     t,
     nonce,
     t('site.title'),
     `
-    <h1>${esc(t('site.title'))}</h1>
-    <p class="lead">${esc(t('site.intro'))}</p>
-    ${errorMessage ? `<div class="error" role="alert">${esc(errorMessage)}</div>` : ''}
-    <form method="post" action="/generate">${groups}${drawers}${fixed}<button type="submit">${esc(t('site.submit'))}</button></form>`,
+    <h1>${escapeHtml(t('site.title'))}</h1>
+    <p class="lead">${escapeHtml(t('site.intro'))}</p>
+    ${errorMessage ? `<div class="error" role="alert">${escapeHtml(errorMessage)}</div>` : ''}
+    <form method="post" action="/generate">${groups}${drawers}${fixed}<button type="submit">${escapeHtml(t('site.submit'))}</button></form>`,
     '/',
   );
 }
 
 function resultPage(t, nonce, id, files, bookName, withPdf) {
   const list = files
-    .map((f) => `<li><a href="/b/${id}/${t.locale}/${encodeURIComponent(f)}">${esc(f)}</a></li>`)
+    .map((file) => `<li><a href="/b/${id}/${t.locale}/${encodeURIComponent(file)}">${escapeHtml(file)}</a></li>`)
     .join('');
   const pdfLink = withPdf
-    ? ` <a class="button" href="/b/${id}/${t.locale}/${encodeURIComponent(pdfFileName(t))}">${esc(t('site.result.pdf'))}</a>`
+    ? ` <a class="button" href="/b/${id}/${t.locale}/${encodeURIComponent(pdfFileName(t))}">${escapeHtml(t('site.result.pdf'))}</a>`
     : '';
   return page(
     t,
     nonce,
     t('site.result.title'),
     `
-    <h1>${esc(t('site.result.heading'))}</h1>
-    <p><a class="button" href="/b/${id}/${t.locale}/${encodeURIComponent(bookName)}">${esc(t('site.result.open'))}</a>${pdfLink} <a href="/">${esc(t('site.result.other'))}</a></p>
-    <p class="lead">${esc(t('site.result.lead'))}</p>
-    <h2>${esc(t('site.result.files'))}</h2><ul class="files">${list}</ul>`,
+    <h1>${escapeHtml(t('site.result.heading'))}</h1>
+    <p><a class="button" href="/b/${id}/${t.locale}/${encodeURIComponent(bookName)}">${escapeHtml(t('site.result.open'))}</a>${pdfLink} <a href="/">${escapeHtml(t('site.result.other'))}</a></p>
+    <p class="lead">${escapeHtml(t('site.result.lead'))}</p>
+    <h2>${escapeHtml(t('site.result.files'))}</h2><ul class="files">${list}</ul>`,
     `/b/${id}/`,
   );
 }
@@ -237,7 +239,7 @@ const notFoundPage = (t, nonce) =>
     t,
     nonce,
     t('site.notFound'),
-    `<h1>${esc(t('site.notFound'))}</h1><p><a href="/">${esc(t('site.toForm'))}</a></p>`,
+    `<h1>${escapeHtml(t('site.notFound'))}</h1><p><a href="/">${escapeHtml(t('site.toForm'))}</a></p>`,
     '/',
   );
 
@@ -246,7 +248,7 @@ const expiredPage = (t, nonce) =>
     t,
     nonce,
     t('site.expired.title'),
-    `<h1>${esc(t('site.notFound'))}</h1><p>${esc(t('site.expired.text'))} <a href="/">${esc(t('site.expired.again'))}</a></p>`,
+    `<h1>${escapeHtml(t('site.notFound'))}</h1><p>${escapeHtml(t('site.expired.text'))} <a href="/">${escapeHtml(t('site.expired.again'))}</a></p>`,
     '/',
   );
 
@@ -278,8 +280,8 @@ function sendPage(res, status, build, locale, setCookie) {
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let data = '';
-    req.on('data', (c) => {
-      data += c;
+    req.on('data', (chunk) => {
+      data += chunk;
       if (data.length > MAX_BODY) {
         reject(Object.assign(new Error('Request too large'), { status: 413 }));
         req.destroy();
@@ -300,10 +302,10 @@ function createServer({
   let pdfStarts = [];
   function cleanUp() {
     const cutoff = Date.now() - RETENTION_MS;
-    for (const d of fs.readdirSync(workDir)) {
-      const p = path.join(workDir, d);
+    for (const entry of fs.readdirSync(workDir)) {
+      const resultDir = path.join(workDir, entry);
       try {
-        if (fs.statSync(p).mtimeMs < cutoff) fs.rmSync(p, { recursive: true, force: true });
+        if (fs.statSync(resultDir).mtimeMs < cutoff) fs.rmSync(resultDir, { recursive: true, force: true });
       } catch {
         // Already gone or in use: the next round tries again.
       }
@@ -336,9 +338,9 @@ function createServer({
     pdfQueue = job.catch(() => {});
     try {
       await job;
-    } catch (e) {
-      console.error(e.message);
-      throw e;
+    } catch (error) {
+      console.error(error.message);
+      throw error;
     }
     return pdfFile;
   }
@@ -355,7 +357,7 @@ function createServer({
       const input = new URLSearchParams(await readBody(req));
       const config = { project: { date: new Date().toISOString().slice(0, 10) } };
       for (const [, fields] of FIELDS)
-        for (const [keyPath] of fields) setPath(config, keyPath, Number(input.get(keyPath)));
+        for (const [keyPath] of fields) setAtPath(config, keyPath, Number(input.get(keyPath)));
       config.drawers = { battens: input.get('drawers.battens') === 'on' };
       const id = crypto.randomBytes(12).toString('hex');
       const dir = path.join(workDir, id);
@@ -366,16 +368,16 @@ function createServer({
         const headers = { Location: `/b/${id}/` };
         if (setCookie) headers['Set-Cookie'] = `lang=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
         return send(res, 303, 'text/plain', '', headers);
-      } catch (e) {
+      } catch (error) {
         fs.rmSync(dir, { recursive: true, force: true });
         // Dimension errors from the generator are meant for the user (already in the chosen language).
-        return html(422, (t, nonce) => formPage(t, nonce, config, e.message));
+        return html(422, (t, nonce) => formPage(t, nonce, config, error.message));
       }
     }
 
-    const m = /^\/b\/([0-9a-f]{24})\/(?:([a-z]{2})\/(.*))?$/.exec(url.pathname);
-    if (req.method === 'GET' && m) {
-      const [, id, fileLocale, fileName] = m;
+    const match = /^\/b\/([0-9a-f]{24})\/(?:([a-z]{2})\/(.*))?$/.exec(url.pathname);
+    if (req.method === 'GET' && match) {
+      const [, id, fileLocale, fileName] = match;
       if (!fs.existsSync(path.join(workDir, id, 'dimensions.json')))
         return html(404, (t, nonce) => expiredPage(t, nonce));
       if (fileLocale === undefined) {
@@ -423,12 +425,12 @@ function createServer({
   }
 
   const server = http.createServer((req, res) => {
-    handle(req, res).catch((e) => {
+    handle(req, res).catch((error) => {
       if (!res.headersSent) {
         const t = createTranslator(chooseLocale(req, new URL(req.url, 'http://x')).locale);
-        send(res, e.status || 500, 'text/plain; charset=utf-8', e.status ? e.message : t('site.error'));
+        send(res, error.status || 500, 'text/plain; charset=utf-8', error.status ? error.message : t('site.error'));
       }
-      if (!e.status) console.error(e);
+      if (!error.status) console.error(error);
     });
   });
   const timer = setInterval(cleanUp, 10 * 60 * 1000);

@@ -4,13 +4,13 @@ const fs = require('fs');
 const path = require('path');
 const { dimensions, generate } = require('../test/helpers');
 
-const r = generate(dimensions());
-if (r.status !== 0) {
-  console.error(r.stderr);
+const run = generate(dimensions());
+if (run.status !== 0) {
+  console.error(run.stderr);
   process.exit(1);
 }
-for (const f of ['cut-list.csv', 'parts-list.csv', 'sheet-layout.csv', 'saw-cuts.csv']) {
-  fs.copyFileSync(path.join(r.map, f), path.join(__dirname, '..', 'test', 'snapshot', f));
-  console.log('bijgewerkt: test/snapshot/' + f);
+for (const file of ['cut-list.csv', 'parts-list.csv', 'sheet-layout.csv', 'saw-cuts.csv']) {
+  fs.copyFileSync(path.join(run.outDir, file), path.join(__dirname, '..', 'test', 'snapshot', file));
+  console.log('updated: test/snapshot/' + file);
 }
-r.cleanUp();
+run.cleanUp();

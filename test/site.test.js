@@ -7,19 +7,19 @@ const { dimensions } = require('./helpers');
 
 // Form body for the default dimensions, with optional changes: formBody(['slides.lengthUpper', 500]).
 function formBody(...changes) {
-  const d = dimensions(...changes);
+  const config = dimensions(...changes);
   const fields = {
-    'installation.width': d.installation.width,
-    'installation.height': d.installation.height,
-    'installation.depth': d.installation.depth,
-    'ceiling.flatDepth': d.ceiling.flatDepth,
-    'layout.lowerCompartmentHeight': d.layout.lowerCompartmentHeight,
-    'slides.lengthLower': d.slides.lengthLower,
-    'slides.lengthUpper': d.slides.lengthUpper,
-    'slides.clearance': d.slides.clearance,
-    'sheet.length': d.sheet.length,
-    'sheet.width': d.sheet.width,
-    'sheet.kerf': d.sheet.kerf,
+    'installation.width': config.installation.width,
+    'installation.height': config.installation.height,
+    'installation.depth': config.installation.depth,
+    'ceiling.flatDepth': config.ceiling.flatDepth,
+    'layout.lowerCompartmentHeight': config.layout.lowerCompartmentHeight,
+    'slides.lengthLower': config.slides.lengthLower,
+    'slides.lengthUpper': config.slides.lengthUpper,
+    'slides.clearance': config.slides.clearance,
+    'sheet.length': config.sheet.length,
+    'sheet.width': config.sheet.width,
+    'sheet.kerf': config.sheet.kerf,
   };
   return new URLSearchParams(fields).toString();
 }
@@ -51,15 +51,15 @@ test('fromAcceptLanguage picks the first supported language', () => {
 });
 
 test('form lists the fixed design values from constants, in both languages', async () => {
-  const C = require('../src/constants');
+  const constants = require('../src/constants');
   await withServer(async ({ get }) => {
     const en = await (await get('/')).text();
     assert.match(en, /Fixed design values/);
-    assert.match(en, new RegExp(`Thick plywood[^<]*</td><td>${C.THICKNESS} mm`));
-    assert.match(en, new RegExp(`ball-bearing slide[^<]*</td><td>${C.SLIDE_HEIGHT} mm`));
+    assert.match(en, new RegExp(`Thick plywood[^<]*</td><td>${constants.THICKNESS} mm`));
+    assert.match(en, new RegExp(`ball-bearing slide[^<]*</td><td>${constants.SLIDE_HEIGHT} mm`));
     const nl = await (await get('/?lang=nl')).text();
     assert.match(nl, /Vaste ontwerpwaarden/);
-    assert.match(nl, new RegExp(`Dun multiplex[^<]*</td><td>${C.THICKNESS_9} mm`));
+    assert.match(nl, new RegExp(`Dun multiplex[^<]*</td><td>${constants.THICKNESS_9} mm`));
   });
 });
 
@@ -241,18 +241,35 @@ test('PDF: rate limit says busy, not failed', async () => {
 });
 
 test('form shows the minimum flat ceiling and the compartment range, matching the model', async () => {
-  const { minFlatDepth, MIN_COMPARTMENT, maxLowerCompartment } = require('../src/limits');
-  const d = dimensions();
-  const flatMin = minFlatDepth(d.installation);
-  const compMax = maxLowerCompartment(d.installation, d.ceiling.flatDepth);
+  const { minFlatDepth, compartmentRange } = require('../src/limits');
+  const defaults = dimensions();
+  const flatDepthMin = minFlatDepth(defaults.installation);
+  const [compartmentMin, compartmentMax] = compartmentRange(defaults);
   await withServer(async ({ get, post }) => {
     const html = await (await get('/')).text();
-    assert.ok(html.includes(`otherwise at least ${flatMin} mm`), 'flat ceiling minimum in hint');
-    assert.ok(html.includes(`between ${MIN_COMPARTMENT} and ${compMax} mm`), 'compartment range in hint');
-    assert.ok(html.includes(`min="${MIN_COMPARTMENT}" max="${compMax}"`), 'range on the input');
-    // The limits are exact: the model accepts the minimum and refuses one less with an error that names it.
-    const tooSmall = await post('/generate', formBody(['ceiling.flatDepth', flatMin - 1]));
+    assert.ok(html.includes(`otherwise at least ${flatDepthMin} mm`), 'flat ceiling minimum in hint');
+    assert.ok(html.includes(`between ${compartmentMin} and ${compartmentMax} mm`), 'compartment range in hint');
+    assert.ok(html.includes(`min="${compartmentMin}" max="${compartmentMax}"`), 'range on the input');
+    // The flat ceiling minimum is exact: one less is refused with an error that names it.
+    const tooSmall = await post('/generate', formBody(['ceiling.flatDepth', flatDepthMin - 1]));
     assert.strictEqual(tooSmall.status, 422);
-    assert.match(await tooSmall.text(), new RegExp(`at least ${flatMin} mm`));
+    assert.match(await tooSmall.text(), new RegExp(`at least ${flatDepthMin} mm`));
+    // The compartment range is exact: both ends are accepted, one beyond either end is refused.
+    for (const [value, status] of [
+      [compartmentMin, 303],
+      [compartmentMax, 303],
+      [compartmentMin - 1, 422],
+      [compartmentMax + 1, 422],
+    ]) {
+      const response = await post('/generate', formBody(['layout.lowerCompartmentHeight', value]));
+      assert.strictEqual(response.status, status, `lowerCompartmentHeight ${value}`);
+    }
   });
+});
+
+test('the compartment range follows the slides: a longer upper slide lowers the maximum', () => {
+  const { compartmentRange } = require('../src/limits');
+  const [, maxWithShortSlide] = compartmentRange(dimensions(['slides.lengthUpper', 250]));
+  const [, maxWithLongSlide] = compartmentRange(dimensions(['slides.lengthUpper', 350]));
+  assert.ok(maxWithLongSlide < maxWithShortSlide, `${maxWithLongSlide} < ${maxWithShortSlide}`);
 });

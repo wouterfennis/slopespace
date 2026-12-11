@@ -1,150 +1,237 @@
 'use strict';
-const { dim, chain, callout } = require('../svg');
-const { COL } = require('../page');
-const { THICKNESS_9, GROOVE_DEPTH, GROOVE_OFFSET, BOTTOM_RISE } = require('../constants');
+const { dimension, dimensionChain, callout } = require('../svg');
+const { COLORS } = require('../page');
+const {
+  THICKNESS,
+  THICKNESS_9,
+  GROOVE_DEPTH,
+  GROOVE_OFFSET,
+  BOTTOM_RISE,
+  SLIDE_HEIGHT,
+  HANDLE_SPACING,
+  SCREW_PITCH,
+  BATTEN_HEIGHT,
+  SCREWS_PER_BATTEN,
+  FRONT_PANEL_SCREWS,
+  SCREWS,
+  HANDLE_BOLT,
+} = require('../constants');
+const { hardwareParams } = require('../hardware');
 
-module.exports = function ({ cfg, model, addPage, t }) {
-  const { fmt } = t;
+const SLIDE_COLOR = '#c0392b';
+const GROOVE_COLOR = '#2c7';
+const PANEL_COLOR = '#555';
+// Drawn hole radii (mm) by kind of hole, from the hole diameters in src/constants.js.
+const HOLE = {
+  sideWall: SCREWS.cabinet.clearanceHole / 2,
+  shelf: SCREWS.cabinet.pilotHole / 2,
+  handle: HANDLE_BOLT.hole / 2,
+  frontScrew: 1.5, // drawn as a cross, the radius is not used
+  drawerSide: SCREWS.drawerCorner.clearanceHole / 2,
+  drawerPanelEnd: SCREWS.drawerCorner.pilotHole / 2,
+  backPanel: SCREWS.backPanel.pilotHole / 2,
+  screw: SCREWS.frontPanel.clearanceHole / 2,
+  batten: 1.2, // marks where the screws come up into the batten (no pilot hole specified)
+};
+const PARTS_PER_PAGE = 3;
+
+module.exports = function ({ model, addPage, t }) {
+  const { formatNumber } = t;
+  const hardware = hardwareParams(formatNumber);
   const {
-    THICKNESS,
-    BEVEL,
+    bevelAngle,
     slope,
-    yi,
+    backPanelInnerAt,
     cabinet,
-    hx,
-    boxFrontU,
-    rowsAt,
-    jointZ,
-    crow,
-    backLen,
+    frontPanelScrews,
+    jointHeights,
+    jointScrewsAt,
+    cornerScrewPositions,
+    backPanelLength,
     part,
     parts,
     hasTop,
     hasBattens,
   } = model;
+  const dividerMiddle = (cabinet.dividerBottom + cabinet.dividerTop) / 2;
 
-  // ================= parts =================
-  function pdef(id) {
-    const p = part(id);
-    const o = { holes: [], dash: [], notes: [], extra: [], chU: null, chV: null, vLeft: true };
-    const H = (u, v, r, extra) => o.holes.push({ u, v, r, ...extra });
+  // What to draw on a part, in part coordinates (u along the length, v along the width, from the top left):
+  // holes, dashed rectangles (panels and slides behind it), dimension chains along u and v, extra dimensions, notes.
+  function partDrawing(id) {
+    const shown = part(id);
+    const drawing = {
+      holes: [],
+      dashed: [],
+      notes: [],
+      extraDimensions: [],
+      chainU: null,
+      chainV: null,
+      chainVLeft: true,
+    };
+    const hole = (u, v, radius, extra) => drawing.holes.push({ u, v, radius, ...extra });
     if (id === 'sideWall') {
-      o.poly = p.poly;
-      jointZ.forEach((zm) => rowsAt(zm).forEach((u) => H(u, cabinet.H - zm, 2.75)));
-      o.dash.push({
-        u: 0,
-        v: cabinet.H - cabinet.low.zt,
-        w: cabinet.low.D,
-        h: 45,
-        label: t('parts.label.lowerSlide', { lowerSlideZ: cabinet.low.zs }),
-        col: '#c0392b',
-      });
-      o.dash.push({
-        u: 0,
-        v: cabinet.H - cabinet.up.zt,
-        w: cabinet.up.D,
-        h: 45,
-        label: t('parts.label.upperSlide', { upperSlideZ: cabinet.up.zs }),
-        col: '#c0392b',
-      });
+      drawing.outline = shown.outline;
+      jointHeights.forEach((height) =>
+        jointScrewsAt(height).forEach((u) => hole(u, cabinet.height - height, HOLE.sideWall)),
+      );
       [
-        ...(hasTop ? [[cabinet.H - THICKNESS, yi(cabinet.H)]] : []),
-        [cabinet.shelf0, yi(cabinet.shelf1)],
-        [0, yi(18)],
-      ].forEach(([z0, w]) => o.dash.push({ u: 0, v: cabinet.H - z0 - 18, w, h: 18, col: '#555' }));
-      o.chV = [
-        0,
-        18,
-        cabinet.H - cabinet.shelf1,
-        cabinet.H - cabinet.shelf0,
-        ...(hasTop ? [cabinet.H - THICKNESS] : []),
-        cabinet.H,
-      ];
-      o.vLeft = false;
-      o.extra = [{ a: [0, 0], b: [yi(cabinet.H), 0], off: -26, label: fmt(yi(cabinet.H)) }];
-      o.notes = [
-        t('parts.sideWall.holes'),
-        t(hasTop ? 'parts.sideWall.rows' : 'parts.sideWall.rowsNoTop', {
-          bottomRows: rowsAt(9).length,
-          dividerRows: rowsAt((cabinet.shelf0 + cabinet.shelf1) / 2).length,
-          topRows: hasTop ? rowsAt(cabinet.H - 9).length : 0,
+        [cabinet.lowerDrawer, 'parts.label.lowerSlide', 'lowerSlideHeight'],
+        [cabinet.upperDrawer, 'parts.label.upperSlide', 'upperSlideHeight'],
+      ].forEach(([drawer, labelKey, parameter]) =>
+        drawing.dashed.push({
+          u: 0,
+          v: cabinet.height - drawer.slideTop,
+          width: drawer.depth,
+          height: SLIDE_HEIGHT,
+          label: t(labelKey, { [parameter]: drawer.bottom }),
+          color: SLIDE_COLOR,
         }),
-        t('parts.sideWall.front', { cabinetHeight: cabinet.H }),
+      );
+      [
+        ...(hasTop ? [[cabinet.height - THICKNESS, backPanelInnerAt(cabinet.height)]] : []),
+        [cabinet.dividerBottom, backPanelInnerAt(cabinet.dividerTop)],
+        [0, backPanelInnerAt(THICKNESS)],
+      ].forEach(([bottom, depth]) =>
+        drawing.dashed.push({
+          u: 0,
+          v: cabinet.height - bottom - THICKNESS,
+          width: depth,
+          height: THICKNESS,
+          color: PANEL_COLOR,
+        }),
+      );
+      drawing.chainV = [
+        0,
+        THICKNESS,
+        cabinet.height - cabinet.dividerTop,
+        cabinet.height - cabinet.dividerBottom,
+        ...(hasTop ? [cabinet.height - THICKNESS] : []),
+        cabinet.height,
+      ];
+      drawing.chainVLeft = false;
+      drawing.extraDimensions = [
+        {
+          from: [0, 0],
+          to: [backPanelInnerAt(cabinet.height), 0],
+          offset: -26,
+          label: formatNumber(backPanelInnerAt(cabinet.height)),
+        },
+      ];
+      const [bottomRows, dividerRows, topRows = 0] = jointHeights.map((height) => jointScrewsAt(height).length);
+      drawing.notes = [
+        t('parts.sideWall.holes', hardware),
+        t(hasTop ? 'parts.sideWall.rows' : 'parts.sideWall.rowsNoTop', { bottomRows, dividerRows, topRows }),
+        t('parts.sideWall.front', { cabinetHeight: cabinet.height }),
         t('parts.sideWall.dotted'),
         t('parts.mirrored'),
       ];
     }
     if (id === 'top' || id === 'base' || id === 'divider') {
-      const zm = id === 'top' ? cabinet.H - 9 : id === 'base' ? 9 : (cabinet.shelf0 + cabinet.shelf1) / 2;
-      rowsAt(zm).forEach((v) => {
-        H(0, v, 1.75);
-        H(p.L, v, 1.75);
+      const jointHeight = { base: jointHeights[0], divider: dividerMiddle, top: cabinet.height - THICKNESS / 2 }[id];
+      const screws = jointScrewsAt(jointHeight);
+      screws.forEach((v) => {
+        hole(0, v, HOLE.shelf);
+        hole(shown.length, v, HOLE.shelf);
       });
-      o.chV = [0, ...rowsAt(zm), p.W];
-      o.vLeft = true;
-      o.notes = [
-        t('parts.shelf.holes'),
+      drawing.chainV = [0, ...screws, shown.width];
+      drawing.chainVLeft = true;
+      drawing.notes = [
+        t('parts.shelf.holes', hardware),
         t('parts.shelf.positions'),
         t('parts.shelf.front'),
-        t('parts.shelf.bevel', { bevel: fmt(BEVEL) }),
+        t('parts.shelf.bevel', { bevel: formatNumber(bevelAngle) }),
       ];
-      if (id === 'divider') o.notes.push(t('parts.divider.height', { dividerZ: cabinet.shelf0 }));
+      if (id === 'divider') drawing.notes.push(t('parts.divider.height', { dividerHeight: cabinet.dividerBottom }));
     }
     if (id === 'frontPanelLower' || id === 'frontPanelUpper') {
-      const fr = id === 'frontPanelLower' ? cabinet.fLow : cabinet.fUp,
-        d = id === 'frontPanelLower' ? cabinet.low : cabinet.up;
-      const top = fr.z0 + fr.h - (d.z + d.to),
-        bot = d.z - fr.z0;
-      hx.forEach((c) => [-80, 80].forEach((dd) => H(c + dd, p.W / 2, 2.25)));
-      o.dash.push({
-        u: THICKNESS + cabinet.clr,
-        v: top,
-        w: cabinet.boxW,
-        h: d.to,
+      const lower = id === 'frontPanelLower';
+      const frontPanel = lower ? cabinet.lowerFrontPanel : cabinet.upperFrontPanel,
+        drawer = lower ? cabinet.lowerDrawer : cabinet.upperDrawer;
+      // Distance from the top edge of the front panel to the top of the box, and from its bottom edge to the box.
+      const boxTopOffset = frontPanel.bottom + frontPanel.height - (drawer.bottom + drawer.height),
+        bottomOffset = drawer.bottom - frontPanel.bottom;
+      const halfSpacing = HANDLE_SPACING / 2;
+      cabinet.handleCentres.forEach((centre) =>
+        [-halfSpacing, halfSpacing].forEach((offset) => hole(centre + offset, shown.width / 2, HOLE.handle)),
+      );
+      drawing.dashed.push({
+        u: THICKNESS + cabinet.slideClearance,
+        v: boxTopOffset,
+        width: cabinet.boxWidth,
+        height: drawer.height,
         label: t('parts.label.boxBehind'),
-        col: '#c0392b',
+        color: SLIDE_COLOR,
       });
-      const vm = fr.z0 + fr.h - (d.zs + d.Hf / 2);
-      boxFrontU.forEach((u) => H(2 * THICKNESS + cabinet.clr + u, vm, 1.5, { cross: true }));
-      o.chU = [0, hx[0] - 80, hx[0] + 80, hx[1] - 80, hx[1] + 80, cabinet.W];
-      o.chV = [0, top, p.W - bot, p.W];
-      o.vLeft = true;
-      o.notes = [
-        t('parts.front.handleHoles'),
-        t('parts.front.centres', { handleX0: fmt(hx[0]), handleX1: fmt(hx[1]) }),
-        t('parts.front.crosses'),
-        t('parts.front.offset', { bot }),
+      const boxMiddle = frontPanel.bottom + frontPanel.height - (drawer.bottom + drawer.height / 2);
+      frontPanelScrews.forEach((u) =>
+        hole(2 * THICKNESS + cabinet.slideClearance + u, boxMiddle, HOLE.frontScrew, { cross: true }),
+      );
+      const [left, right] = cabinet.handleCentres;
+      drawing.chainU = [
+        0,
+        left - halfSpacing,
+        left + halfSpacing,
+        right - halfSpacing,
+        right + halfSpacing,
+        cabinet.width,
+      ];
+      drawing.chainV = [0, boxTopOffset, shown.width - bottomOffset, shown.width];
+      drawing.chainVLeft = true;
+      drawing.notes = [
+        t('parts.front.handleHoles', { ...hardware, spacing: HANDLE_SPACING }),
+        t('parts.front.centres', { leftHandleCentre: formatNumber(left), rightHandleCentre: formatNumber(right) }),
+        t('parts.front.crosses', { ...hardware, screws: FRONT_PANEL_SCREWS }),
+        t('parts.front.offset', { bottomOffset }),
       ];
     }
     if (id === 'drawerSideLower' || id === 'drawerSideUpper') {
-      const d = id === 'drawerSideLower' ? cabinet.low : cabinet.up;
-      o.poly = p.poly;
-      crow(d.Hf).forEach((h) => H(9, d.Hf - h, 2.25));
-      crow(d.hb).forEach((h) => H(d.D - 9, d.Hf - h, 2.25));
-      o.dash.push({
+      const drawer = id === 'drawerSideLower' ? cabinet.lowerDrawer : cabinet.upperDrawer;
+      drawing.outline = shown.outline;
+      // screws into the drawer front (at the front edge) and the drawer back panel (at the back edge)
+      cornerScrewPositions(drawer.height).forEach((height) =>
+        hole(THICKNESS / 2, drawer.height - height, HOLE.drawerSide),
+      );
+      cornerScrewPositions(drawer.backHeight).forEach((height) =>
+        hole(drawer.depth - THICKNESS / 2, drawer.height - height, HOLE.drawerSide),
+      );
+      drawing.dashed.push({
         u: 0,
-        v: d.Hf - BOTTOM_RISE,
-        w: d.D,
-        h: THICKNESS_9,
-        col: '#2c7',
+        v: drawer.height - BOTTOM_RISE,
+        width: drawer.depth,
+        height: THICKNESS_9,
+        color: GROOVE_COLOR,
       });
-      o.dash.push({
+      drawing.dashed.push({
         u: 0,
-        v: d.Hf - 45,
-        w: d.D,
-        h: 45,
+        v: drawer.height - SLIDE_HEIGHT,
+        width: drawer.depth,
+        height: SLIDE_HEIGHT,
         label: t('parts.label.slideOutside'),
-        col: '#c0392b',
+        color: SLIDE_COLOR,
       });
-      o.chU = [0, d.u1, d.D];
-      o.extra = [{ a: [d.D, d.Hf - d.hb], b: [d.D, d.Hf], off: -28, label: String(d.hb) }];
-      o.vLeft = true;
-      o.chV = null;
-      o.notes = [
-        t('parts.drawerSide.holes'),
+      drawing.chainU = drawer.isSloped ? [0, drawer.slopeStart, drawer.depth] : null;
+      drawing.extraDimensions = drawer.isSloped
+        ? [
+            {
+              from: [drawer.depth, drawer.height - drawer.backHeight],
+              to: [drawer.depth, drawer.height],
+              offset: -28,
+              label: String(drawer.backHeight),
+            },
+          ]
+        : [];
+      drawing.chainVLeft = true;
+      drawing.chainV = null;
+      // Corner points as (depth; height from the bottom), in the order of the outline.
+      const corners = model
+        .drawerSideProfile(drawer)
+        .map(([depth, height]) => `(${formatNumber(depth)};${height})`)
+        .join(' ');
+      drawing.notes = [
+        t('parts.drawerSide.holes', hardware),
         t('parts.drawerSide.corners'),
-        `(0;0) (${d.D};0) (${d.D};${d.hb}) (${fmt(d.u1)};${d.Hf}) (0;${d.Hf})`,
-        t('parts.drawerSide.slope'),
+        corners,
+        ...(drawer.isSloped ? [t('parts.drawerSide.slope')] : []),
         t('parts.label.groove', { width: THICKNESS_9, depth: GROOVE_DEPTH, offset: GROOVE_OFFSET }),
         t('parts.drawerSide.mirrored'),
       ];
@@ -155,138 +242,211 @@ module.exports = function ({ cfg, model, addPage, t }) {
       id === 'drawerBackLower' ||
       id === 'drawerBackUpper'
     ) {
-      const front = id === 'drawerFrontLower' || id === 'drawerFrontUpper';
-      crow(p.W).forEach((v) => {
-        H(0, v, 1.5);
-        H(p.L, v, 1.5);
+      const isFront = id === 'drawerFrontLower' || id === 'drawerFrontUpper';
+      const cornerScrews = cornerScrewPositions(shown.width);
+      cornerScrews.forEach((v) => {
+        hole(0, v, HOLE.drawerPanelEnd);
+        hole(shown.length, v, HOLE.drawerPanelEnd);
       });
-      if (front) boxFrontU.forEach((u) => H(u, p.W / 2, 2));
-      o.dash.push({ u: 0, v: p.W - BOTTOM_RISE, w: p.L, h: THICKNESS_9, col: '#2c7' }); // groove (inside)
-      o.chV = [0, ...crow(p.W), p.W];
-      o.vLeft = true;
-      o.chU = front ? [0, ...boxFrontU, p.L] : null;
-      o.notes = [
-        t('parts.drawerPanel.holes'),
-        front ? t('parts.drawerPanel.frontHoles') : t('parts.drawerPanel.noFrontHoles'),
+      if (isFront) frontPanelScrews.forEach((u) => hole(u, shown.width / 2, HOLE.screw));
+      drawing.dashed.push({
+        u: 0,
+        v: shown.width - BOTTOM_RISE,
+        width: shown.length,
+        height: THICKNESS_9,
+        color: GROOVE_COLOR,
+      }); // groove (inside)
+      drawing.chainV = [0, ...cornerScrews, shown.width];
+      drawing.chainVLeft = true;
+      drawing.chainU = isFront ? [0, ...frontPanelScrews, shown.length] : null;
+      drawing.notes = [
+        t('parts.drawerPanel.holes', hardware),
+        isFront
+          ? t('parts.drawerPanel.frontHoles', { ...hardware, screws: FRONT_PANEL_SCREWS })
+          : t('parts.drawerPanel.noFrontHoles'),
         t('parts.label.groove', { width: THICKNESS_9, depth: GROOVE_DEPTH, offset: GROOVE_OFFSET }),
       ];
     }
     if (id === 'drawerBottomLower' || id === 'drawerBottomUpper') {
-      const d = id === 'drawerBottomLower' ? cabinet.low : cabinet.up;
+      const drawer = id === 'drawerBottomLower' ? cabinet.lowerDrawer : cabinet.upperDrawer;
       // The bottom is held by the grooves on all four sides: the outer GROOVE_DEPTH of each edge sits in a groove.
-      o.dash.push({ u: 0, v: 0, w: GROOVE_DEPTH, h: p.W, col: '#2c7' }); // left
-      o.dash.push({ u: p.L - GROOVE_DEPTH, v: 0, w: GROOVE_DEPTH, h: p.W, col: '#2c7' }); // right
-      o.dash.push({ u: 0, v: 0, w: p.L, h: GROOVE_DEPTH, col: '#2c7' }); // front
-      o.dash.push({ u: 0, v: p.W - GROOVE_DEPTH, w: p.L, h: GROOVE_DEPTH, col: '#2c7' }); // back
-      d.batt.forEach((c) => {
-        o.dash.push({ u: THICKNESS, v: c - 9, w: p.L - 2 * THICKNESS, h: 18, col: '#555' });
-        boxFrontU.forEach((u) => H(THICKNESS + u, c, 2));
+      const groove = (u, v, width, height) => drawing.dashed.push({ u, v, width, height, color: GROOVE_COLOR });
+      groove(0, 0, GROOVE_DEPTH, shown.width); // left
+      groove(shown.length - GROOVE_DEPTH, 0, GROOVE_DEPTH, shown.width); // right
+      groove(0, 0, shown.length, GROOVE_DEPTH); // front
+      groove(0, shown.width - GROOVE_DEPTH, shown.length, GROOVE_DEPTH); // back
+      drawer.battenPositions.forEach((position) => {
+        drawing.dashed.push({
+          u: THICKNESS,
+          v: position - THICKNESS / 2,
+          width: shown.length - 2 * THICKNESS,
+          height: THICKNESS,
+          color: PANEL_COLOR,
+        });
+        frontPanelScrews.forEach((u) => hole(THICKNESS + u, position, HOLE.screw));
       });
-      o.chV = [0, ...d.batt, p.W];
-      o.vLeft = true;
-      o.notes = [
+      drawing.chainV = [0, ...drawer.battenPositions, shown.width];
+      drawing.chainVLeft = true;
+      drawing.notes = [
         t('parts.drawerBottom.screws'),
         ...(hasBattens
-          ? [t('parts.drawerBottom.battens', { battPositions: d.batt.join(' ' + t('common.and') + ' ') })]
+          ? [
+              t('parts.drawerBottom.battens', {
+                battenPositions: drawer.battenPositions.join(' ' + t('common.and') + ' '),
+              }),
+            ]
           : []),
         t('parts.drawerBottom.tongue', { depth: GROOVE_DEPTH }),
         t('parts.drawerBottom.front'),
       ];
     }
     if (id === 'backPanel') {
-      const pitch = (len) => {
-        const k = Math.round(len / 150);
-        return Array.from({ length: k }, (_, i) => ((i + 0.5) * len) / k);
+      // Screws about every SCREW_PITCH, centred in their share of the edge.
+      const screwsAlong = (length) => {
+        const count = Math.round(length / SCREW_PITCH);
+        return Array.from({ length: count }, (_, i) => ((i + 0.5) * length) / count);
       };
-      const f = Math.hypot(1, slope),
-        LS = backLen;
+      const alongSlope = Math.hypot(1, slope); // a height difference measured along the sloped panel
+      // Bands where the panel lies on the top, the divider and the base (measured from the top of the panel).
       const bands = [
-        [0, 18 * f],
-        [(cabinet.H - cabinet.shelf1) * f, (cabinet.H - cabinet.shelf0) * f],
-        [LS - 18 * f, LS],
+        [0, THICKNESS * alongSlope],
+        [(cabinet.height - cabinet.dividerTop) * alongSlope, (cabinet.height - cabinet.dividerBottom) * alongSlope],
+        [backPanelLength - THICKNESS * alongSlope, backPanelLength],
       ];
-      bands.forEach(([a, b]) => {
-        o.dash.push({ u: 0, v: a, w: p.L, h: b - a, col: '#555' });
-        pitch(p.L).forEach((u) => H(u, (a + b) / 2, 1.5));
+      bands.forEach(([from, to]) => {
+        drawing.dashed.push({ u: 0, v: from, width: shown.length, height: to - from, color: PANEL_COLOR });
+        screwsAlong(shown.length).forEach((u) => hole(u, (from + to) / 2, HOLE.backPanel));
       });
-      o.dash.push({ u: 0, v: 0, w: 18, h: p.W, col: '#555' });
-      pitch(LS).forEach((v) => H(9, v, 1.5));
-      o.chV = [0, bands[0][1], bands[1][0], bands[1][1], bands[2][0], p.W].map((v) => Math.round(v * 10) / 10);
-      o.vLeft = false;
-      o.notes = [
-        t('parts.back.holes'),
+      drawing.dashed.push({ u: 0, v: 0, width: THICKNESS, height: shown.width, color: PANEL_COLOR });
+      screwsAlong(backPanelLength).forEach((v) => hole(THICKNESS / 2, v, HOLE.backPanel));
+      drawing.chainV = [0, bands[0][1], bands[1][0], bands[1][1], bands[2][0], shown.width].map(
+        (v) => Math.round(v * 10) / 10,
+      );
+      drawing.chainVLeft = false;
+      drawing.notes = [
+        t('parts.back.holes', hardware),
         t('parts.back.half'),
         t('parts.back.dotted'),
         t('parts.back.top'),
-        t('parts.back.seam'),
+        t('parts.back.seam', hardware),
       ];
     }
     if (id === 'batten') {
-      boxFrontU.forEach((u) => H(u, 20, 1.2));
-      o.chU = [0, ...boxFrontU, p.L];
-      o.notes = [t('parts.batten.glue'), t('parts.batten.through'), t('parts.batten.edge'), t('parts.batten.count')];
+      frontPanelScrews.forEach((u) => hole(u, BATTEN_HEIGHT / 2, HOLE.batten));
+      drawing.chainU = [0, ...frontPanelScrews, shown.length];
+      drawing.notes = [
+        t('parts.batten.glue', hardware),
+        t('parts.batten.through', { screwsPerBatten: SCREWS_PER_BATTEN }),
+        t('parts.batten.edge', { height: BATTEN_HEIGHT }),
+        t('parts.batten.count', {
+          lowerCount: cabinet.lowerDrawer.battenPositions.length,
+          upperCount: cabinet.upperDrawer.battenPositions.length,
+        }),
+      ];
     }
-    return o;
+    return drawing;
   }
-  function drawPart(svg, ox, oy, p, maxW, maxH) {
-    const d = pdef(p.id);
-    const sc = Math.min(maxW / p.L, maxH / p.W, 1.0);
-    const X = (u) => ox + u * sc,
-      Y = (v) => oy + v * sc;
-    if (d.poly)
-      svg.poly(
-        d.poly.map((q) => [X(q[0]), Y(q[1])]),
-        { fill: COL.ply, sw: 1.6 },
+
+  function drawPart(svg, originX, originY, shown, maxWidth, maxHeight) {
+    const drawing = partDrawing(shown.id);
+    const scale = Math.min(maxWidth / shown.length, maxHeight / shown.width, 1.0);
+    const toX = (u) => originX + u * scale,
+      toY = (v) => originY + v * scale;
+    if (drawing.outline)
+      svg.polygon(
+        drawing.outline.map((point) => [toX(point[0]), toY(point[1])]),
+        { fill: COLORS.plywood, strokeWidth: 1.6 },
       );
-    else svg.rect(X(0), Y(0), p.L * sc, p.W * sc, { fill: p.t === 9 ? COL.back : COL.ply, sw: 1.6 });
-    d.dash.forEach((r) => {
-      svg.rect(X(r.u), Y(r.v), r.w * sc, r.h * sc, { dash: '6,4', stroke: r.col || '#555', sw: 1 });
-      if (r.label)
-        svg.text(X(r.u) + 6, Y(r.v) - 4, r.label, { anchor: 'start', size: 11, fill: r.col || '#555', halo: false });
+    else
+      svg.rect(toX(0), toY(0), shown.length * scale, shown.width * scale, {
+        fill: shown.thickness === THICKNESS_9 ? COLORS.back : COLORS.plywood,
+        strokeWidth: 1.6,
+      });
+    drawing.dashed.forEach((dashed) => {
+      svg.rect(toX(dashed.u), toY(dashed.v), dashed.width * scale, dashed.height * scale, {
+        dash: '6,4',
+        stroke: dashed.color || PANEL_COLOR,
+        strokeWidth: 1,
+      });
+      if (dashed.label)
+        svg.text(toX(dashed.u) + 6, toY(dashed.v) - 4, dashed.label, {
+          anchor: 'start',
+          size: 11,
+          fill: dashed.color || PANEL_COLOR,
+          halo: false,
+        });
     });
-    d.holes.forEach((h) => {
-      if (h.cross) {
-        svg.line(X(h.u) - 4, Y(h.v), X(h.u) + 4, Y(h.v), { sw: 1 });
-        svg.line(X(h.u), Y(h.v) - 4, X(h.u), Y(h.v) + 4, { sw: 1 });
-      } else svg.circle(X(h.u), Y(h.v), Math.max(2.4, h.r * sc), { fill: '#fff', sw: 1 });
+    drawing.holes.forEach((hole) => {
+      if (hole.cross) {
+        svg.line(toX(hole.u) - 4, toY(hole.v), toX(hole.u) + 4, toY(hole.v), { strokeWidth: 1 });
+        svg.line(toX(hole.u), toY(hole.v) - 4, toX(hole.u), toY(hole.v) + 4, { strokeWidth: 1 });
+      } else svg.circle(toX(hole.u), toY(hole.v), Math.max(2.4, hole.radius * scale), { fill: '#fff', strokeWidth: 1 });
     });
-    dim(svg, X(0), Y(p.W), X(p.L), Y(p.W), d.chU ? 54 : 26, fmt(p.L));
-    if (d.chU) chain(svg, d.chU, 26, X, Y, true, Y(p.W), { size: 10 });
-    dim(svg, X(p.L), Y(0), X(p.L), Y(p.W), -28, fmt(p.W));
-    if (d.chV) {
-      if (d.vLeft) chain(svg, d.chV, 28, X, Y, false, X(0), { size: 10 });
-      else chain(svg, d.chV, -62, X, Y, false, X(p.L), { size: 10 });
+    dimension(
+      svg,
+      toX(0),
+      toY(shown.width),
+      toX(shown.length),
+      toY(shown.width),
+      drawing.chainU ? 54 : 26,
+      formatNumber(shown.length),
+    );
+    if (drawing.chainU) dimensionChain(svg, drawing.chainU, 26, toX, toY, true, toY(shown.width), { size: 10 });
+    dimension(svg, toX(shown.length), toY(0), toX(shown.length), toY(shown.width), -28, formatNumber(shown.width));
+    if (drawing.chainV) {
+      if (drawing.chainVLeft) dimensionChain(svg, drawing.chainV, 28, toX, toY, false, toX(0), { size: 10 });
+      else dimensionChain(svg, drawing.chainV, -62, toX, toY, false, toX(shown.length), { size: 10 });
     }
-    d.extra.forEach((e) => dim(svg, X(e.a[0]), Y(e.a[1]), X(e.b[0]), Y(e.b[1]), e.off, e.label, { size: 10 }));
-    return { d, sc };
+    drawing.extraDimensions.forEach((extra) =>
+      dimension(
+        svg,
+        toX(extra.from[0]),
+        toY(extra.from[1]),
+        toX(extra.to[0]),
+        toY(extra.to[1]),
+        extra.offset,
+        extra.label,
+        { size: 10 },
+      ),
+    );
+    return drawing;
   }
-  const partPages = Array.from({ length: Math.ceil(parts.length / 3) }, (_, i) =>
-    parts.slice(i * 3, i * 3 + 3).map((p) => p.id),
+
+  const partPages = Array.from({ length: Math.ceil(parts.length / PARTS_PER_PAGE) }, (_, index) =>
+    parts.slice(index * PARTS_PER_PAGE, (index + 1) * PARTS_PER_PAGE).map((shown) => shown.id),
   );
-  partPages.forEach((grp, gi) => {
-    addPage(t('parts.title', { page: gi + 1, pageCount: partPages.length }), t('parts.scale'), (svg) => {
-      let y = 70;
-      grp.forEach((id) => {
-        const p = part(id);
-        const r = drawPart(svg, 110, y + 6, p, 760, 200);
-        const tx = 1030;
-        callout(svg, [tx, y + 16], p.n);
-        svg.text(tx + 20, y + 21, p.name, { anchor: 'start', size: 17, weight: 'bold', halo: false });
-        svg.text(tx, y + 50, t('parts.info.quantity', { quantity: p.qty, material: p.mat }), {
+  partPages.forEach((ids, pageIndex) => {
+    addPage(t('parts.title', { page: pageIndex + 1, pageCount: partPages.length }), t('parts.scale'), (svg) => {
+      let top = 70;
+      ids.forEach((id) => {
+        const shown = part(id);
+        const drawing = drawPart(svg, 110, top + 6, shown, 760, 200);
+        const textX = 1030;
+        callout(svg, [textX, top + 16], shown.number);
+        svg.text(textX + 20, top + 21, shown.name, { anchor: 'start', size: 17, weight: 'bold', halo: false });
+        svg.text(textX, top + 50, t('parts.info.quantity', { quantity: shown.quantity, material: shown.material }), {
           anchor: 'start',
           size: 14,
           halo: false,
         });
-        const bbox = p.poly ? t('parts.info.boundingBox') : '';
-        svg.text(tx, y + 72, t('parts.info.size', { length: fmt(p.L), width: fmt(p.W), thickness: p.t, bbox }), {
-          anchor: 'start',
-          size: 14,
-          halo: false,
-        });
-        r.d.notes
+        const boundingBox = shown.outline ? t('parts.info.boundingBox') : '';
+        svg.text(
+          textX,
+          top + 72,
+          t('parts.info.size', {
+            length: formatNumber(shown.length),
+            width: formatNumber(shown.width),
+            thickness: shown.thickness,
+            boundingBox,
+          }),
+          { anchor: 'start', size: 14, halo: false },
+        );
+        drawing.notes
           .filter(Boolean)
-          .forEach((l, i) => svg.text(tx, y + 100 + i * 20, '• ' + l, { anchor: 'start', size: 13, halo: false }));
-        y += 310;
+          .forEach((line, index) =>
+            svg.text(textX, top + 100 + index * 20, '• ' + line, { anchor: 'start', size: 13, halo: false }),
+          );
+        top += 310;
       });
     });
   });

@@ -24,7 +24,7 @@
 - Plan 07 is complete. PDF output is plan 08.
 
 ## Decisions for the user (before starting)
-1. **File and config names. Decided: rename everything to English** (`genereer.js` -> `generate.js`, `maten.json` -> `dimensions.json`, English config keys such as `inbouwruimte` -> `installation`). `loadConfig` still accepts the old Dutch keys with a one-time warning, so existing files keep working; the shim can be removed later.
+1. **File and config names. Decided: rename everything to English** (`genereer.js` -> `generate.js`, `maten.json` -> `dimensions.json`, English config keys such as `inbouwruimte` -> `installation`). `loadConfig` accepted the old Dutch keys with a one-time warning for a while; that shim was removed on 2026-12-11 (no existing users to keep working).
 2. **README. Decided: English only**, no Dutch README. The Dutch language lives in the app (site and output), not in the docs.
 3. **CSV. Decided: always English** (English headers, part names and notes; `,` separator, decimal point), whatever language is selected. The CSV is a data exchange format, not a reading document.
 4. **Output file names.** The CSV file names are fixed English (`cut-list.csv`, `sheet-layout.csv`, `cut-sequence.csv`, `parts-list.csv`). SVG and book names follow the selected language (`13-plaatindeling-...svg` / `13-sheet-layout-...svg`), derived from the translated titles as now.
@@ -116,5 +116,5 @@ English strings are usually shorter than Dutch, but not everywhere. Labels sit a
 ## Risks
 - **Scale:** every string is touched. The nl-identical gate in 7.1 is the safety net; do not skip it.
 - **Word order and numbers in sentences:** solved by named parameters; avoid building sentences from fragments.
-- **Config break:** decision 1; deprecation shim limits the damage.
+- **Config break:** decision 1; the deprecation shim has since been removed.
 - **Drawing label overflow:** covered by the width check and manual review.

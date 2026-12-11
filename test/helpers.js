@@ -10,34 +10,34 @@ const DEFAULTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'dimensions.json'), 
 
 // Copy of the default dimensions with changes: dimensions(['slides.lengthUpper', 320])
 function dimensions(...changes) {
-  const c = JSON.parse(JSON.stringify(DEFAULTS));
+  const config = JSON.parse(JSON.stringify(DEFAULTS));
   for (const [keyPath, value] of changes) {
     const keys = keyPath.split('.');
     const last = keys.pop();
-    keys.reduce((o, k) => o[k], c)[last] = value;
+    keys.reduce((level, key) => level[key], config)[last] = value;
   }
-  return c;
+  return config;
 }
 
-// Runs the generator; returns { status, stdout, stderr, map, cleanUp }. map is the temporary output directory.
+// Runs the generator; returns { status, stdout, stderr, outDir, cleanUp }. outDir is the temporary output directory.
 function generate(config, extraArgs = [], env = {}) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-'));
-  const cfg = path.join(tmp, 'dimensions.json');
-  const map = path.join(tmp, 'out');
-  fs.writeFileSync(cfg, JSON.stringify(config));
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'generate.js'), cfg, map, ...extraArgs], {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-'));
+  const configFile = path.join(tempDir, 'dimensions.json');
+  const outDir = path.join(tempDir, 'out');
+  fs.writeFileSync(configFile, JSON.stringify(config));
+  const result = spawnSync(process.execPath, [path.join(ROOT, 'generate.js'), configFile, outDir, ...extraArgs], {
     encoding: 'utf8',
     env: { ...process.env, ...env },
   });
   return {
-    status: r.status,
-    stdout: r.stdout,
-    stderr: r.stderr,
-    map,
-    cleanUp: () => fs.rmSync(tmp, { recursive: true, force: true }),
+    status: result.status,
+    stdout: result.stdout,
+    stderr: result.stderr,
+    outDir,
+    cleanUp: () => fs.rmSync(tempDir, { recursive: true, force: true }),
   };
 }
 
-const files = (map, ext) => fs.readdirSync(map).filter((f) => f.endsWith(ext));
+const files = (dir, extension) => fs.readdirSync(dir).filter((file) => file.endsWith(extension));
 
 module.exports = { ROOT, dimensions, generate, files };

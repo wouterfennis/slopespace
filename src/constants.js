@@ -15,15 +15,58 @@ const SLIDE_HEIGHT = 45; // height of a ball-bearing slide
 const DRAWER_CLEARANCE_BOTTOM = 10; // underside of the drawer above the cabinet base / the divider
 const DRAWER_CLEARANCE_TOP = 21; // assumption from the original design
 const DRAWER_HEIGHT_LOSS = DRAWER_CLEARANCE_BOTTOM + DRAWER_CLEARANCE_TOP; // the drawer box is this much lower than the compartment
+// Lowest inner height of a compartment: the drawer box must be at least as high as the slide.
+const MIN_COMPARTMENT = SLIDE_HEIGHT + DRAWER_HEIGHT_LOSS;
 // Drawer bottom: 9 mm, in a groove on the inside of the two sides, the front panel and the back panel (all 18 mm).
 // The groove is THICKNESS_9 wide.
 const GROOVE_DEPTH = 8; // depth of the groove into the 18 mm panel (leaves 10 mm of wood)
 const GROOVE_OFFSET = 8; // wood left below the groove, measured from the lower edge of the side / front panel
 const BOTTOM_RISE = GROOVE_OFFSET + THICKNESS_9; // top of the drawer bottom above the lower edge of the panels
 const DRAWER_SIDE_CLEARANCE = 10; // clearance between drawer side and the sloped back panel
+// Drawer heights (back panel) and the back panel length are rounded down / up to a multiple of this.
+const DIMENSION_STEP = 5;
+
+// Optional stiffening battens under the drawer bottom (drawers.battens).
+const BATTEN_HEIGHT = 40; // standing on edge
+const BATTEN_TWO_FROM_DEPTH = 500; // drawers deeper than this get two battens instead of one
+const SCREWS_PER_BATTEN = 8; // screwed from below through the drawer bottom
 
 const HANDLE_SPACING = 160; // centre-to-centre distance of the handle bar
+const HANDLE_LENGTH = 180; // overall length of the handle bar (drawn only)
+const HANDLES_PER_DRAWER = 2;
+const BOLTS_PER_HANDLE = 2;
+const BOLT_EXTRA_LENGTH = 9; // the handle bolt sticks out this far beyond front panel and drawer front (for the nut)
+
 const SCREW_PITCH = 150; // approximate distance between screws along an edge
+// Screws from inside the drawer box through the 18 mm drawer front into the front panel.
+const FRONT_PANEL_SCREWS = 8;
+const FRONT_PANEL_SCREW_MAX_PITCH = 185;
+const FRONT_PANEL_SCREW_END_MARGIN = 100; // at least this far from both ends of the drawer front
+// Cabinet joints: screws from the side wall into the end grain of base, divider and top, spread over the depth.
+const JOINT_SCREW_ROWS = [
+  // [from this panel depth (mm), number of screws, distance of the outer screws from front and back]
+  [600, 5, 50],
+  [300, 3, 50],
+  [0, 2, 12],
+];
+// Drawer corners: screws through the drawer side into the drawer front and back panel.
+const CORNER_SCREW_EDGE = 25; // distance of the outer screws from the top and bottom edge
+const CORNER_SCREW_PITCH = 90;
+const CORNER_SCREW_SMALL_PANEL = 70; // panels up to this height get 2 screws at 1/4 and 3/4 of the height
+// Screws (diameter × length) and their holes (mm). pilotHole: drilled into the end grain of the other panel;
+// clearanceHole: through the panel the screw head is on (countersunk).
+const SCREWS = {
+  cabinet: { diameter: 5, length: 60, pilotHole: 3.5, pilotDepth: 40, clearanceHole: 5.5 }, // side wall into base, divider, top
+  drawerCorner: { diameter: 4.5, length: 50, pilotHole: 3, pilotDepth: 30, clearanceHole: 4.5 }, // drawer side into front/back
+  backPanel: { diameter: 4, length: 30, pilotHole: 3 }, // back panel onto the cabinet edges
+  frontPanel: { diameter: 4, length: 25, clearanceHole: 4 }, // through the drawer front into the front panel; also battens
+};
+const HANDLE_BOLT = { thread: 4, hole: 4.5 }; // M4 bolts for the handle bars, through front panel and drawer front
+const SLIDE_MIN_LOAD_KG = 60; // load capacity per pair of slides to buy
+const BACK_PANEL_SEAM = 1; // open seam between the two back panel halves
+const SQUARENESS_TOLERANCE = 1; // largest allowed difference between the diagonals of the cabinet front
+// Spare screws added to the counts in the parts list.
+const SPARE_SCREWS = { cabinet: 5, corners: 6, backPanel: 10, frontPanels: 10 };
 
 const DENSITY = 680; // kg/m³ plywood
 const ASSUMED_CONTENTS_KG = [10, 20]; // assumed weight of clothes in a drawer (low, high)
@@ -40,12 +83,34 @@ module.exports = {
   DRAWER_CLEARANCE_BOTTOM,
   DRAWER_CLEARANCE_TOP,
   DRAWER_HEIGHT_LOSS,
+  MIN_COMPARTMENT,
   GROOVE_DEPTH,
   GROOVE_OFFSET,
   BOTTOM_RISE,
   DRAWER_SIDE_CLEARANCE,
+  DIMENSION_STEP,
+  BATTEN_HEIGHT,
+  BATTEN_TWO_FROM_DEPTH,
+  SCREWS_PER_BATTEN,
   HANDLE_SPACING,
+  HANDLE_LENGTH,
+  HANDLES_PER_DRAWER,
+  BOLTS_PER_HANDLE,
+  BOLT_EXTRA_LENGTH,
   SCREW_PITCH,
+  FRONT_PANEL_SCREWS,
+  FRONT_PANEL_SCREW_MAX_PITCH,
+  FRONT_PANEL_SCREW_END_MARGIN,
+  JOINT_SCREW_ROWS,
+  CORNER_SCREW_EDGE,
+  CORNER_SCREW_PITCH,
+  CORNER_SCREW_SMALL_PANEL,
+  SCREWS,
+  HANDLE_BOLT,
+  SLIDE_MIN_LOAD_KG,
+  BACK_PANEL_SEAM,
+  SQUARENESS_TOLERANCE,
+  SPARE_SCREWS,
   DENSITY,
   ASSUMED_CONTENTS_KG,
 };

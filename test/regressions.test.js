@@ -1,0 +1,261 @@
+'use strict';
+// Regression tests for bugs found in the review of 2026-12-11. Each test fails on the code before the fix.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const constants = require('../src/constants');
+const { validate, makeSettings } = require('../src/config');
+const { buildModel } = require('../src/model');
+const { makeRegister } = require('../src/page');
+const makeSheetLayout = require('../src/sheet-layout');
+const { createTranslator } = require('../src/i18n');
+const { dimensions, generate } = require('./helpers');
+
+const t = createTranslator('en');
+
+// Validates and builds the model and the sheet layout, like the generator does.
+function buildAll(config) {
+  validate(config, t);
+  const settings = makeSettings(config);
+  const model = buildModel(settings, t);
+  const register = makeRegister();
+  const context = { settings, model, addPage: register.addPage, t };
+  const nesting = makeSheetLayout(context);
+  return { settings, model, nesting, pages: register.pages };
+}
+
+// Draws one page module into a recording svg and returns the recorded calls.
+function recordPage(pageModule, config) {
+  const settings = makeSettings(config);
+  const model = buildModel(settings, t);
+  const calls = [];
+  const svg = new Proxy(
+    { formatNumber: t.formatNumber },
+    { get: (target, name) => target[name] ?? ((...args) => calls.push({ name, args })) },
+  );
+  const pages = [];
+  pageModule({ settings, model, addPage: (title, scale, draw) => pages.push(draw), t });
+  pages.forEach((draw) => draw(svg));
+  return { model, calls, texts: calls.filter((call) => call.name === 'text').map((call) => String(call.args[2])) };
+}
+
+test('a low compartment under a high roof: the drawer back is never higher than the box', () => {
+  const { model } = buildAll(dimensions(['layout.lowerCompartmentHeight', constants.MIN_COMPARTMENT]));
+  const drawer = model.cabinet.lowerDrawer;
+  assert.ok(drawer.backHeight <= drawer.height, `back ${drawer.backHeight} > box ${drawer.height}`);
+  assert.strictEqual(drawer.isSloped, false);
+  const side = model.part('drawerSideLower');
+  assert.strictEqual(side.outline.length, 4, 'a rectangle');
+  side.outline.forEach(([depth, fromTop]) => {
+    assert.ok(depth >= 0 && depth <= side.length, `depth ${depth}`);
+    assert.ok(fromTop >= 0 && fromTop <= side.width, `height ${fromTop}`);
+  });
+  assert.strictEqual(model.part('drawerBackLower').width, drawer.height);
+});
+
+test('a rectangular upper drawer side is not cut as a pair', () => {
+  // A very short upper slide under a deep flat ceiling leaves the upper drawer box its full height at the back.
+  const { model, nesting } = buildAll(
+    dimensions(['ceiling.flatDepth', 150], ['layout.lowerCompartmentHeight', 200], ['slides.lengthUpper', 100]),
+  );
+  assert.strictEqual(model.cabinet.upperDrawer.isSloped, false);
+  assert.strictEqual(model.part('drawerSideUpper').pairEdge, undefined);
+  const placed = nesting.allSheets.flatMap((entry) => entry.layout.placed);
+  assert.strictEqual(placed.filter((piece) => piece.number === model.numberOf('drawerSideUpper')).length, 2);
+});
+
+test('a part that only fits across the grain gives a clear, translated error', () => {
+  // The base is 1388 mm deep: it fits on a 2440 × 1220 sheet only when rotated, and its grain may not be rotated.
+  const config = dimensions(
+    ['installation.width', 1102],
+    ['installation.height', 807],
+    ['installation.depth', 1416],
+    ['ceiling.flatDepth', 330],
+    ['layout.lowerCompartmentHeight', 300],
+    ['slides.lengthUpper', 300],
+  );
+  assert.throws(() => buildAll(config), /^Error: dimensions\.json: part 3 \(Base of cabinet, .*across the grain/);
+  const dutch = createTranslator('nl');
+  const settings = makeSettings(config);
+  const model = buildModel(settings, dutch);
+  assert.throws(
+    () => makeSheetLayout({ settings, model, addPage: () => {}, t: dutch }),
+    /onderdeel 3 .*dwars op de nerf/,
+  );
+});
+
+test('a pair of parts that does not fit on the sheet gives a clear error, not "Does not fit"', () => {
+  // The side walls are cut as a pair; on this small sheet the pair (823 × 701 mm) does not fit.
+  const config = dimensions(['sheet.length', 600], ['sheet.width', 700]);
+  assert.throws(
+    () => buildAll(config),
+    (error) => {
+      assert.match(error.message, /^dimensions\.json: part \d+ \(.*\(2×, pair\)/);
+      return true;
+    },
+  );
+});
+
+test('sections that are null, missing or not an object give a clear error', () => {
+  for (const [change, section] of [
+    [['drawers', null], 'drawers'],
+    [['project', null], 'project'],
+    [['installation', null], 'installation'],
+    [['slides', 5], 'slides'],
+    [['sheet', [1, 2]], 'sheet'],
+  ]) {
+    assert.throws(() => validate(dimensions(change), t), new RegExp(`"${section}" is missing or is not an object`));
+  }
+  assert.throws(() => validate([], t), /must contain one JSON object/);
+  assert.throws(() => validate(null, t), /must contain one JSON object/);
+});
+
+test('project.date must exist in the calendar', () => {
+  for (const date of ['2026-13-45', '2026-02-30', '2026-00-10', '26-01-01'])
+    assert.throws(() => validate(dimensions(['project.date', date]), t), /existing date/, date);
+  for (const date of ['2024-02-29', '2026-12-31']) validate(dimensions(['project.date', date]), t);
+});
+
+test('the old Dutch keys are no longer read', () => {
+  const config = dimensions();
+  config.inbouwruimte = { breedte: 1600, hoogte: 700, diepte: 800 };
+  delete config.installation;
+  assert.throws(() => validate(config, t), /"installation" is missing or is not an object/);
+});
+
+test('a lower compartment that fills the cabinet: no room for the upper compartment', () => {
+  const run = generate(dimensions(['layout.lowerCompartmentHeight', 650]));
+  try {
+    assert.strictEqual(run.status, 1);
+    assert.match(run.stderr, /leaves no room for the upper compartment/);
+  } finally {
+    run.cleanUp();
+  }
+});
+
+test('a slide shorter than the drawer front and back panel together gives a clear error', () => {
+  for (const keyPath of ['slides.lengthLower', 'slides.lengthUpper'])
+    assert.throws(
+      () => buildAll(dimensions([keyPath, 2 * constants.THICKNESS])),
+      new RegExp(`"${keyPath.replace('.', '\\.')}" \\(${2 * constants.THICKNESS} mm\\) is too short`),
+    );
+});
+
+test('the exploded cabinet shows the side walls the right way up (deep at the bottom)', () => {
+  const { model, calls } = recordPage(require('../src/pages/exploded-cabinet'), dimensions());
+  assert.deepStrictEqual(model.sideWallProfile[0], [0, model.cabinet.height]);
+  const bottomDepth = model.backPanelInnerAt(0);
+  // The side wall profile is the outline the exploded view extrudes; at height 0 it must be as deep as the base.
+  const atBottom = model.sideWallProfile.filter(([, height]) => height === 0).map(([depth]) => depth);
+  assert.ok(
+    atBottom.some((depth) => Math.abs(depth - bottomDepth) < 1e-9),
+    `bottom depths ${atBottom}`,
+  );
+  assert.ok(calls.some((call) => call.name === 'polygon'));
+});
+
+test('prism draws the same visible faces whichever way the outline runs', () => {
+  const { prism, fitIsometric } = require('../src/svg');
+  const project = fitIsometric(
+    [
+      [0, 0, 0],
+      [100, 100, 100],
+    ],
+    0,
+    0,
+    500,
+    500,
+  );
+  const faces = (outline) => {
+    const drawn = [];
+    prism({ polygon: (points) => drawn.push(JSON.stringify(points)) }, project, 0, 18, outline, '#e6cf9f');
+    return drawn.sort();
+  };
+  // A side wall: deep at the bottom, shallow at the top (like the cabinet side walls).
+  const counterClockwise = [
+    [0, 0],
+    [80, 0],
+    [20, 100],
+    [0, 100],
+  ];
+  const clockwise = [...counterClockwise].reverse();
+  assert.ok(faces(counterClockwise).length > 1, 'edge faces are drawn, not only the end face');
+  assert.deepStrictEqual(faces(clockwise).length, faces(counterClockwise).length);
+  // The visible faces are the same quadrilaterals; only the order of their corners may differ.
+  const corners = (list) => list.map((face) => JSON.parse(face).map(String).sort().join(' ')).sort();
+  assert.deepStrictEqual(corners(faces(clockwise)), corners(faces(counterClockwise)));
+});
+
+test('texts follow the constants and the model instead of fixed numbers', () => {
+  const section = recordPage(require('../src/pages/section'), dimensions());
+  assert.ok(section.texts.includes(`front panel ${constants.FRONT_THICKNESS}`), 'front panel thickness label');
+  assert.ok(section.texts.includes(`drawer front ${constants.THICKNESS}`), 'drawer front thickness label');
+
+  for (const flatDepth of [70, 0]) {
+    const views = recordPage(
+      require('../src/pages/views'),
+      dimensions(['ceiling.flatDepth', flatDepth], ['layout.lowerCompartmentHeight', 200]),
+    );
+    const heightNote = views.texts.find((text) => text.startsWith('Installation space H'));
+    const buildUp = /\(([\d+.]+)\)$/.exec(heightNote)[1];
+    const sum = buildUp.split('+').reduce((total, part) => total + Number(part), 0);
+    assert.strictEqual(sum, views.model.cabinet.height, `flatDepth ${flatDepth}: ${heightNote}`);
+  }
+
+  const wide = dimensions(['installation.width', 2400], ['installation.height', 900], ['installation.depth', 1000]);
+  wide.ceiling.flatDepth = 150;
+  wide.layout.lowerCompartmentHeight = 350;
+  const exploded = recordPage(require('../src/pages/exploded-cabinet'), wide);
+  const counts = exploded.model.jointHeights.map((height) => exploded.model.jointScrewsAt(height).length);
+  assert.ok(
+    exploded.texts.includes(`(${counts.slice(0, -1).join(', ')} and ${counts.at(-1)} per corner, pre-drilled).`),
+    `screws per corner ${counts}`,
+  );
+});
+
+test('no fixed design numbers left in the catalogue texts that come from constants', () => {
+  // Values that live in src/constants.js must reach the texts as parameters, never as literals.
+  const catalog = require('../src/i18n/en');
+  const offenders = Object.entries(catalog).filter(([, text]) =>
+    /\b(18|9) mm (and|plywood|with|,)|\b160 mm|\b(8|2) (screws|holes|per batten)|\b3 mm (gap|below)|\b40 mm high|\b45 mm (wide|slides)/.test(
+      text,
+    ),
+  );
+  assert.deepStrictEqual(offenders, []);
+});
+
+test('no screw, bolt or drill sizes left in the catalogue texts', () => {
+  // Screw sizes (4.5×50), hole diameters (Ø3.5), bolt threads (M4) and slide ratings come from src/constants.js.
+  const hardwareLiteral = /\d+(?:[.,]\d+)?×\d+|Ø\s?\d|\bM\d|≥ ?\d+ kg/;
+  for (const locale of ['en', 'nl']) {
+    const catalog = require(`../src/i18n/${locale}`);
+    const offenders = Object.entries(catalog).filter(([, text]) => hardwareLiteral.test(text));
+    assert.deepStrictEqual(offenders, [], locale);
+  }
+});
+
+test('hardware sizes in the texts follow the constants, with a decimal comma in Dutch', () => {
+  const { hardwareParams } = require('../src/hardware');
+  const english = hardwareParams(createTranslator('en').formatNumber);
+  const dutch = hardwareParams(createTranslator('nl').formatNumber);
+  const { diameter, length } = constants.SCREWS.drawerCorner;
+  assert.strictEqual(english.cornerScrew, `${diameter}×${length}`);
+  assert.strictEqual(dutch.cornerScrew, `${String(diameter).replace('.', ',')}×${length}`);
+  const assembly = recordPage(require('../src/pages/exploded-drawers'), dimensions());
+  assert.ok(
+    assembly.texts.some((text) => text.includes(`${diameter}×${length}`)),
+    'corner screw size on the drawing',
+  );
+});
+
+test('a dimensions file with a byte order mark is read', () => {
+  const { loadConfig } = require('../src/config');
+  const file = path.join(require('os').tmpdir(), `slopespace-bom-${process.pid}.json`);
+  fs.writeFileSync(file, '﻿' + JSON.stringify(dimensions()));
+  try {
+    assert.strictEqual(loadConfig(file, t).installation.width, dimensions().installation.width);
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
+});

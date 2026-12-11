@@ -1,44 +1,42 @@
 'use strict';
-// Smallest and largest values the form fields can take, derived from the same constants and geometry as model.js.
-// Used by the website to show the limits; model.js stays the authority (it still validates everything).
-const {
-  THICKNESS,
-  HEIGHT_CLEARANCE,
-  FRONT_THICKNESS,
-  BACK_PANEL_CLEARANCE,
-  SLIDE_HEIGHT,
-  DRAWER_HEIGHT_LOSS,
-} = require('./constants');
+// Limits of the form fields for the website. The model stays the authority: the compartment range is found by asking
+// the model which values it accepts, so the form never suggests a value the generator refuses.
+const { THICKNESS, MIN_COMPARTMENT } = require('./constants');
+const { makeGeometry, minFlatDepth } = require('./model/geometry');
+const { buildModel } = require('./model');
+const { validate, makeSettings } = require('./config');
+const { createTranslator } = require('./i18n');
 
-// Does a cabinet with a top panel get side walls that do not end in front of the front edge?
-// Same expressions as model.js (yi at the top of the cabinet, 1 mm below the top of the installation space).
-function topFits(flatDepth, installation) {
-  const slope = (installation.depth - flatDepth) / installation.height;
-  const phk = Math.round(9 * Math.hypot(1, slope));
-  const topDepth = flatDepth - FRONT_THICKNESS + (HEIGHT_CLEARANCE / 2) * slope - BACK_PANEL_CLEARANCE - phk;
-  return topDepth >= 0;
+const translator = createTranslator('en'); // only to build the model; its texts are not shown
+
+// Range of layout.lowerCompartmentHeight the cabinet leaves room for, without looking at the slides.
+function geometricCompartmentRange(installation, flatDepth) {
+  const { hasTop, cabinetHeight } = makeGeometry(installation, flatDepth);
+  return [MIN_COMPARTMENT, cabinetHeight - (hasTop ? 3 : 2) * THICKNESS - MIN_COMPARTMENT];
 }
 
-// Smallest whole flatDepth (mm) for which a top panel fits; 0 itself is always allowed (no flat ceiling, no top).
-function minFlatDepth(installation) {
-  for (let flat = 1; flat < installation.depth; flat++) if (topFits(flat, installation)) return flat;
-  return installation.depth;
+function modelAccepts(config, lowerCompartmentHeight) {
+  const candidate = { ...config, layout: { ...config.layout, lowerCompartmentHeight } };
+  try {
+    validate(candidate, translator);
+    buildModel(makeSettings(candidate), translator);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-// Lowest inner height of a compartment: the drawer front must be at least as high as the slide.
-const MIN_COMPARTMENT = SLIDE_HEIGHT + DRAWER_HEIGHT_LOSS;
-
-// Highest lowerCompartmentHeight that still leaves the upper compartment MIN_COMPARTMENT.
-// Without a flat ceiling (flatDepth 0) there is no top panel and the cabinet stops where the back panel reaches the front.
-function maxLowerCompartment(installation, flatDepth) {
-  const maxHeight = installation.height - HEIGHT_CLEARANCE;
-  if (flatDepth > 0) return maxHeight - 3 * THICKNESS - MIN_COMPARTMENT;
-  const slope = installation.depth / installation.height;
-  const phk = Math.round(9 * Math.hypot(1, slope));
-  const apex = Math.floor(
-    installation.height - HEIGHT_CLEARANCE / 2 - (BACK_PANEL_CLEARANCE + phk + FRONT_THICKNESS) / slope,
-  );
-  return Math.min(maxHeight, apex) - 2 * THICKNESS - MIN_COMPARTMENT;
+// Whole values of layout.lowerCompartmentHeight that the model accepts for the other values in config: [min, max].
+// The accepted values form one range (a higher lower compartment only takes room from the upper drawer).
+// Falls back to the geometric range when no value works (another field is the problem; its error says which).
+function compartmentRange(config) {
+  const [low, high] = geometricCompartmentRange(config.installation, config.ceiling.flatDepth);
+  let min = Math.ceil(low);
+  while (min <= high && !modelAccepts(config, min)) min++;
+  if (min > high) return [low, Math.max(low, Math.floor(high))];
+  let max = Math.floor(high);
+  while (max > min && !modelAccepts(config, max)) max--;
+  return [min, max];
 }
 
-module.exports = { minFlatDepth, topFits, MIN_COMPARTMENT, maxLowerCompartment };
+module.exports = { minFlatDepth, compartmentRange, geometricCompartmentRange };

@@ -4,7 +4,7 @@ argument-hint: <path.in.dimensions.json> <description>
 ---
 Add the field `$ARGUMENTS` and walk the whole chain:
 1. `dimensions.json` (default value) and validation in `src/config.js` (error message with field name and limits).
-2. Use in `src/model.js`; no hardcoded numbers elsewhere (rule 1 in CLAUDE.md).
+2. Use in `src/model/` (via `makeSettings` in `src/config.js`); no hardcoded numbers elsewhere (rule 1 in CLAUDE.md).
 3. Form in `site/server.js` (`FIELDS`).
 4. The `dimensions.json` table in README.md.
 5. Tests: valid, invalid (error message) and sensitivity (`test/sensitivity.test.js`).

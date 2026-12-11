@@ -23,14 +23,15 @@ const MAC_PATHS = [
 // Path of a Chromium-based browser, or null. CHROMIUM_PATH wins; otherwise PATH and well-known locations.
 function findChromium({ env = process.env, platform = process.platform, exists = fs.existsSync } = {}) {
   if (env.CHROMIUM_PATH) return exists(env.CHROMIUM_PATH) ? env.CHROMIUM_PATH : null;
-  const exe = platform === 'win32' ? '.exe' : '';
-  const dirs = (env.PATH || env.Path || '').split(path.delimiter).filter(Boolean);
+  const extension = platform === 'win32' ? '.exe' : '';
+  const searchPath = (env.PATH || env.Path || '').split(path.delimiter).filter(Boolean);
   const candidates = [];
-  for (const dir of dirs) for (const name of COMMAND_NAMES) candidates.push(path.join(dir, name + exe));
+  for (const directory of searchPath)
+    for (const name of COMMAND_NAMES) candidates.push(path.join(directory, name + extension));
   if (platform === 'win32')
     for (const [variable, rest] of WINDOWS_PATHS) if (env[variable]) candidates.push(path.join(env[variable], rest));
   if (platform === 'darwin') candidates.push(...MAC_PATHS);
-  return candidates.find((p) => exists(p)) || null;
+  return candidates.find((candidate) => exists(candidate)) || null;
 }
 
 // Fixed command line arguments; the profile directory keeps a running browser from taking over the job.
@@ -73,15 +74,17 @@ async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), exec
         chromium,
         args,
         { timeout: TIMEOUT_MS, windowsHide: true, detached: process.platform !== 'win32' },
-        (err) => {
-          if (err && err.killed) killGroup(child);
-          err ? reject(err) : resolve();
+        (error) => {
+          if (error && error.killed) killGroup(child);
+          error ? reject(error) : resolve();
         },
       );
     });
-  } catch (e) {
+  } catch (error) {
     fs.rmSync(pdfFile, { force: true });
-    throw new Error(t('pdf.error.failed', { message: e.killed ? t('pdf.error.timeout') : e.message.split('\n')[0] }));
+    throw new Error(
+      t('pdf.error.failed', { message: error.killed ? t('pdf.error.timeout') : error.message.split('\n')[0] }),
+    );
   } finally {
     fs.rmSync(profileDir, { recursive: true, force: true });
   }

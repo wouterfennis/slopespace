@@ -6,80 +6,80 @@ const path = require('path');
 const { dimensions, generate, files } = require('./helpers');
 
 test('default dimensions: all files are created and clean', () => {
-  const r = generate(dimensions());
+  const run = generate(dimensions());
   try {
-    assert.strictEqual(r.status, 0, r.stderr);
-    const svgs = files(r.map, '.svg');
+    assert.strictEqual(run.status, 0, run.stderr);
+    const svgs = files(run.outDir, '.svg');
     assert.strictEqual(svgs.length, 15);
-    for (const f of ['cut-list.csv', 'sheet-layout.csv', 'parts-list.csv', 'drawing-book.html']) {
-      assert.ok(fs.existsSync(path.join(r.map, f)), f + ' is missing');
+    for (const file of ['cut-list.csv', 'sheet-layout.csv', 'parts-list.csv', 'drawing-book.html']) {
+      assert.ok(fs.existsSync(path.join(run.outDir, file)), file + ' is missing');
     }
-    for (const f of fs.readdirSync(r.map)) {
-      const label = fs.readFileSync(path.join(r.map, f), 'utf8');
-      assert.ok(!/NaN|undefined|Infinity/.test(label), f + ' contains NaN/undefined/Infinity');
+    for (const file of fs.readdirSync(run.outDir)) {
+      const label = fs.readFileSync(path.join(run.outDir, file), 'utf8');
+      assert.ok(!/NaN|undefined|Infinity/.test(label), file + ' contains NaN/undefined/Infinity');
     }
-    for (const f of svgs) {
-      const s = fs.readFileSync(path.join(r.map, f), 'utf8');
-      assert.ok(s.startsWith('<svg') && s.endsWith('</svg>'), f + ' is not a complete svg');
+    for (const file of svgs) {
+      const svg = fs.readFileSync(path.join(run.outDir, file), 'utf8');
+      assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), file + ' is not a complete svg');
       assert.strictEqual(
-        (s.match(/<text/g) || []).length,
-        (s.match(/<\/text>/g) || []).length,
-        f + ': <text> not closed',
+        (svg.match(/<text/g) || []).length,
+        (svg.match(/<\/text>/g) || []).length,
+        file + ': <text> not closed',
       );
     }
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });
 
 test('unusable dimensions give an Error: message without a stack trace', () => {
-  const r = generate(dimensions(['slides.lengthUpper', 600]));
+  const run = generate(dimensions(['slides.lengthUpper', 600]));
   try {
-    assert.strictEqual(r.status, 1);
-    assert.match(r.stderr, /^Error: dimensions\.json: /);
-    assert.doesNotMatch(r.stderr, /\n\s+at /);
+    assert.strictEqual(run.status, 1);
+    assert.match(run.stderr, /^Error: dimensions\.json: /);
+    assert.doesNotMatch(run.stderr, /\n\s+at /);
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });
 
-test('esc() makes <, >, & and " safe', () => {
-  const { esc } = require('../src/svg');
-  assert.strictEqual(esc('a<b>&"c"'), 'a&lt;b&gt;&amp;&quot;c&quot;');
+test('escapeXml() makes <, >, & and " safe', () => {
+  const { escapeXml } = require('../src/svg');
+  assert.strictEqual(escapeXml('a<b>&"c"'), 'a&lt;b&gt;&amp;&quot;c&quot;');
 });
 
 test('ceiling.flatDepth 0: no top panel, sloped all the way to the front', () => {
-  const r = generate(dimensions(['ceiling.flatDepth', 0], ['slides.lengthUpper', 300]));
+  const run = generate(dimensions(['ceiling.flatDepth', 0], ['slides.lengthUpper', 300]));
   try {
-    assert.strictEqual(r.status, 0, r.stderr);
-    const cut = fs.readFileSync(path.join(r.map, 'cut-list.csv'), 'utf8');
+    assert.strictEqual(run.status, 0, run.stderr);
+    const cut = fs.readFileSync(path.join(run.outDir, 'cut-list.csv'), 'utf8');
     assert.doesNotMatch(cut, /Top of cabinet/);
     assert.doesNotMatch(cut, /-\d+(\.\d+)?,/, 'negative dimension in the cut list');
-    for (const f of fs.readdirSync(r.map)) {
-      assert.ok(!/NaN|undefined|Infinity/.test(fs.readFileSync(path.join(r.map, f), 'utf8')), f);
+    for (const file of fs.readdirSync(run.outDir)) {
+      assert.ok(!/NaN|undefined|Infinity/.test(fs.readFileSync(path.join(run.outDir, file), 'utf8')), file);
     }
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });
 
 test('ceiling.flatDepth too small for a top panel: clear error with minimum, no negative dimensions', () => {
-  const r = generate(dimensions(['ceiling.flatDepth', 20]));
+  const run = generate(dimensions(['ceiling.flatDepth', 20]));
   try {
-    assert.strictEqual(r.status, 1);
-    assert.match(r.stderr, /ceiling\.flatDepth \(20 mm\) is too small.*at least \d+ mm, or 0/);
+    assert.strictEqual(run.status, 1);
+    assert.match(run.stderr, /ceiling\.flatDepth \(20 mm\) is too small.*at least \d+ mm, or 0/);
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });
 
 test('ceiling.flatDepth: negative or missing is rejected', () => {
-  const r = generate(dimensions(['ceiling.flatDepth', -5]));
+  const run = generate(dimensions(['ceiling.flatDepth', -5]));
   try {
-    assert.strictEqual(r.status, 1);
-    assert.match(r.stderr, /ceiling\.flatDepth.*0 or more/);
+    assert.strictEqual(run.status, 1);
+    assert.match(run.stderr, /ceiling\.flatDepth.*0 or more/);
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });
 
@@ -89,11 +89,11 @@ test('drawers.battens: none by default, stiffening battens everywhere when true'
   try {
     assert.strictEqual(off.status, 0, off.stderr);
     assert.strictEqual(on.status, 0, on.stderr);
-    assert.doesNotMatch(fs.readFileSync(path.join(off.map, 'cut-list.csv'), 'utf8'), /stiffening batten/);
-    assert.doesNotMatch(fs.readFileSync(path.join(off.map, 'parts-list.csv'), 'utf8'), /battens/);
-    assert.match(fs.readFileSync(path.join(on.map, 'cut-list.csv'), 'utf8'), /stiffening batten,3,/);
-    assert.match(fs.readFileSync(path.join(on.map, 'parts-list.csv'), 'utf8'), /front panels and battens/);
-    assert.strictEqual(files(on.map, '.svg').length, 16);
+    assert.doesNotMatch(fs.readFileSync(path.join(off.outDir, 'cut-list.csv'), 'utf8'), /stiffening batten/);
+    assert.doesNotMatch(fs.readFileSync(path.join(off.outDir, 'parts-list.csv'), 'utf8'), /battens/);
+    assert.match(fs.readFileSync(path.join(on.outDir, 'cut-list.csv'), 'utf8'), /stiffening batten,3,/);
+    assert.match(fs.readFileSync(path.join(on.outDir, 'parts-list.csv'), 'utf8'), /front panels and battens/);
+    assert.strictEqual(files(on.outDir, '.svg').length, 16);
   } finally {
     off.cleanUp();
     on.cleanUp();
@@ -101,38 +101,41 @@ test('drawers.battens: none by default, stiffening battens everywhere when true'
 });
 
 test('drawers.battens must be true or false', () => {
-  const r = generate(dimensions(['drawers.battens', 'yes']));
+  const run = generate(dimensions(['drawers.battens', 'yes']));
   try {
-    assert.strictEqual(r.status, 1);
-    assert.match(r.stderr, /drawers\.battens.*true or false/);
+    assert.strictEqual(run.status, 1);
+    assert.match(run.stderr, /drawers\.battens.*true or false/);
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });
 
 test('drawer bottom sits in a groove on all four sides', () => {
-  const C = require('../src/constants');
-  const r = generate(dimensions());
+  const constants = require('../src/constants');
+  const run = generate(dimensions());
   try {
-    assert.strictEqual(r.status, 0, r.stderr);
+    assert.strictEqual(run.status, 0, run.stderr);
     const rows = fs
-      .readFileSync(path.join(r.map, 'cut-list.csv'), 'utf8')
+      .readFileSync(path.join(run.outDir, 'cut-list.csv'), 'utf8')
       .split('\n')
-      .map((l) => l.split(','));
-    const byName = (name) => rows.find((c) => c[1] === name);
+      .map((line) => line.split(','));
+    const byName = (name) => rows.find((cells) => cells[1] === name);
     const num = (v) => Number(v);
     const innerWidth = (side) => num(byName(side)[3]);
     // Bottom: inner width + a tongue on both sides; depth = side length minus what is left of front and back panel.
     const front = byName('Drawer front panel lower');
     const bottom = byName('Drawer bottom lower');
     const side = byName('Drawer side lower');
-    assert.strictEqual(num(bottom[3]), innerWidth('Drawer front panel lower') + 2 * C.GROOVE_DEPTH);
-    assert.strictEqual(num(bottom[4]), num(side[3]) - 2 * (C.THICKNESS - C.GROOVE_DEPTH));
+    assert.strictEqual(num(bottom[3]), innerWidth('Drawer front panel lower') + 2 * constants.GROOVE_DEPTH);
+    assert.strictEqual(num(bottom[4]), num(side[3]) - 2 * (constants.THICKNESS - constants.GROOVE_DEPTH));
     // Sides, front panel and back panel all carry the groove dimensions.
     const back = byName('Drawer back panel lower');
-    for (const c of [front, side, back])
-      assert.match(c.join(','), new RegExp(`${C.THICKNESS_9} wide × ${C.GROOVE_DEPTH} deep, ${C.GROOVE_OFFSET} mm`));
+    for (const cells of [front, side, back])
+      assert.match(
+        cells.join(','),
+        new RegExp(`${constants.THICKNESS_9} wide × ${constants.GROOVE_DEPTH} deep, ${constants.GROOVE_OFFSET} mm`),
+      );
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });

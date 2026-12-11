@@ -6,7 +6,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { dimensions, generate, files } = require('./helpers');
-const { PW } = require('../src/page');
+const { PAGE_WIDTH } = require('../src/page');
 
 const CHAR_WIDTH = 0.5;
 const MARGIN = 12; // the sheet frame
@@ -14,32 +14,32 @@ const MARGIN = 12; // the sheet frame
 // Plain (not rotated) text elements: { x, anchor, size, text }.
 function texts(svg) {
   const found = [];
-  const re =
+  const pattern =
     /<text transform="translate\(([\d.-]+),([\d.-]+)\) rotate\(([\d.-]+)\)" font-size="([\d.]+)" text-anchor="(\w+)"[^>]*>([^<]*)<\/text>/g;
-  for (const m of svg.matchAll(re)) {
-    if (Number(m[3]) !== 0) continue;
-    found.push({ x: Number(m[1]), size: Number(m[4]), anchor: m[5], text: m[6] });
+  for (const match of svg.matchAll(pattern)) {
+    if (Number(match[3]) !== 0) continue;
+    found.push({ x: Number(match[1]), size: Number(match[4]), anchor: match[5], text: match[6] });
   }
   return found;
 }
 
 for (const lang of ['en', 'nl']) {
   test(`labels stay on the page (${lang})`, () => {
-    const r = generate(dimensions(), ['--lang', lang]);
+    const run = generate(dimensions(), ['--lang', lang]);
     try {
-      assert.strictEqual(r.status, 0, r.stderr);
+      assert.strictEqual(run.status, 0, run.stderr);
       const problems = [];
-      for (const f of files(r.map, '.svg')) {
-        for (const { x, size, anchor, text } of texts(fs.readFileSync(path.join(r.map, f), 'utf8'))) {
+      for (const file of files(run.outDir, '.svg')) {
+        for (const { x, size, anchor, text } of texts(fs.readFileSync(path.join(run.outDir, file), 'utf8'))) {
           const width = text.length * size * CHAR_WIDTH;
           const left = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2;
-          if (left < MARGIN || left + width > PW - MARGIN)
-            problems.push(`${f}: "${text.slice(0, 50)}" (${Math.round(left)}..${Math.round(left + width)})`);
+          if (left < MARGIN || left + width > PAGE_WIDTH - MARGIN)
+            problems.push(`${file}: "${text.slice(0, 50)}" (${Math.round(left)}..${Math.round(left + width)})`);
         }
       }
       assert.deepStrictEqual(problems, []);
     } finally {
-      r.cleanUp();
+      run.cleanUp();
     }
   });
 }

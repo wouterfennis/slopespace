@@ -151,7 +151,7 @@ Background, decisions and open points are in [notes.md](notes.md).
 ## Sheet layout and grain
 
 - The layout is guillotine: every cut runs through to the edge of the piece, so everything can be cut on a table saw. `saw-cuts.csv` gives the cuts per sheet in executable order (large cuts first).
-- Grain runs along the length of the sheet. Parts may only be rotated if they have free grain (`grain` in `src/model.js`: back panel, drawer bottoms, battens and the inner fronts and backs of the drawers). The Nerf column in the cut list shows this.
+- Grain runs along the length of the sheet. Parts may only be rotated if they have free grain (`FREE_GRAIN_IDS` in `src/model/parts.js`: back panel, drawer bottoms, battens and the inner fronts and backs of the drawers). The Grain column in the cut list shows this.
 - The layout tries four placement orders and picks the one with the fewest sheets.
 
 ## Development
@@ -170,20 +170,21 @@ No module writes anything or reads arguments when loaded: everything is a functi
 
 | File | Contents |
 | --- | --- |
-| `src/config.js` | `loadConfig` (read and validate `dimensions.json`) and `makeCfg` (derived input) |
+| `src/config.js` | `loadConfig` (read and validate `dimensions.json`) and `makeSettings` (the input in the form the code uses) |
 | `src/constants.js` | Fixed design choices: sheet thickness, clearances, slide height, screw pitch, density, ... |
-| `src/model.js` | `buildModel(cfg)`: geometry of cabinet and drawers and the list of parts |
-| `src/util.js` | `area` |
+| `src/model/` | `buildModel(settings, t)` (`index.js`): `geometry.js` (installation space, roof, back panel; shared with the form limits), `cabinet.js` (cabinet, drawers, front panels), `parts.js` (the list of parts), `screws.js` (screw positions) |
+| `src/limits.js` | Limits of the form fields on the website, found by asking the model |
+| `src/util.js` | `area`, `getAtPath`, `setAtPath` |
 | `src/i18n/` | `createTranslator(locale)` and the Dutch/English text catalogues (`nl.js`, `en.js`) |
 | `src/svg.js` | SVG drawing helpers: dimension lines, isometry, exploded views, legends |
 | `src/page.js` | Page frame and the sheet register (`makeRegister`) |
-| `src/pages/` | One file per kind of sheet; each exports `function ({ cfg, model, addPage })` |
+| `src/pages/` | One file per kind of sheet; each exports `function ({ settings, model, addPage, t })` |
 | `src/nesting.js` | Sheet layout without drawing: pieces, pairs, placement, saw cuts |
 | `src/sheet-layout.js` | The sheets with the sheet layouts |
 | `src/output/` | `csv.js`, `weight.js`, `parts-list.js`, `assembly.js` (steps and points of attention), `html.js`, `index.js` |
-| `test/` | Unit, smoke, sensitivity, i18n and snapshot tests (`node:test`) |
+| `test/` | Unit, smoke, sensitivity, property (random dimensions), regression, i18n and snapshot tests (`node:test`) |
 
-Parts are looked up by key (`part('sideWall')`); the number on the drawings follows the order in `src/model.js` (`nr('sideWall')`).
+Parts are looked up by key (`part('sideWall')`); the number on the drawings follows the order in `src/model/parts.js` (`numberOf('sideWall')`).
 The order of the sheets is the `pageModules` list in `generate.js`, followed by the sheet layouts.
 
 ## Contributing

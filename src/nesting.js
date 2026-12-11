@@ -6,140 +6,189 @@ const { area } = require('./util');
 // The layout is guillotine: every free rectangle is split off with two through-cuts,
 // so every layout can be cut on an ordinary table saw.
 
-// Two identical polygons (rotated 180°) against each other along edge i->j, with a saw kerf between them.
-function pair(poly, i, j, kerf) {
-  const sx = poly[i][0] + poly[j][0],
-    sy = poly[i][1] + poly[j][1];
-  let B = poly.map((p) => [sx - p[0], sy - p[1]]);
-  const dx = poly[j][0] - poly[i][0],
-    dy = poly[j][1] - poly[i][1],
-    l = Math.hypot(dx, dy);
-  let nx = dy / l,
-    ny = -dx / l;
-  const cen = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
-  const cA = cen(poly),
-    cB = cen(B);
-  if (nx * (cB[0] - cA[0]) + ny * (cB[1] - cA[1]) < 0) {
-    nx = -nx;
-    ny = -ny;
+// Two identical polygons (the second rotated 180°) against each other along the edge from point `from` to point
+// `to`, with a saw kerf between them. Returns the bounding box and both shapes inside it.
+function pair(polygon, from, to, kerf) {
+  const sumX = polygon[from][0] + polygon[to][0],
+    sumY = polygon[from][1] + polygon[to][1];
+  let rotated = polygon.map((point) => [sumX - point[0], sumY - point[1]]);
+  const edgeX = polygon[to][0] - polygon[from][0],
+    edgeY = polygon[to][1] - polygon[from][1],
+    edgeLength = Math.hypot(edgeX, edgeY);
+  let normalX = edgeY / edgeLength,
+    normalY = -edgeX / edgeLength;
+  const centre = (points) => [
+    points.reduce((sum, point) => sum + point[0], 0) / points.length,
+    points.reduce((sum, point) => sum + point[1], 0) / points.length,
+  ];
+  const centreA = centre(polygon),
+    centreB = centre(rotated);
+  if (normalX * (centreB[0] - centreA[0]) + normalY * (centreB[1] - centreA[1]) < 0) {
+    normalX = -normalX;
+    normalY = -normalY;
   }
-  B = B.map((p) => [p[0] + nx * kerf, p[1] + ny * kerf]);
-  const all = [...poly, ...B];
-  const mx = Math.min(...all.map((p) => p[0])),
-    my = Math.min(...all.map((p) => p[1]));
-  const sh = (a) => a.map((p) => [p[0] - mx, p[1] - my]);
-  const w = Math.max(...all.map((p) => p[0])) - mx,
-    h = Math.max(...all.map((p) => p[1])) - my;
-  return { w: Math.ceil(w), h: Math.ceil(h), shapes: [sh(poly), sh(B)] };
+  rotated = rotated.map((point) => [point[0] + normalX * kerf, point[1] + normalY * kerf]);
+  const all = [...polygon, ...rotated];
+  const minX = Math.min(...all.map((point) => point[0])),
+    minY = Math.min(...all.map((point) => point[1]));
+  const shift = (points) => points.map((point) => [point[0] - minX, point[1] - minY]);
+  const width = Math.max(...all.map((point) => point[0])) - minX,
+    height = Math.max(...all.map((point) => point[1])) - minY;
+  return { width: Math.ceil(width), height: Math.ceil(height), shapes: [shift(polygon), shift(rotated)] };
 }
 
-// Pieces to place for one material. Grain 'length' (default) may not be rotated, 'free' may.
-function makeItems(parts, mat, kerf, t) {
-  const r = [];
+// Pieces to place for one sheet thickness. Grain 'length' (default) may not be rotated, 'free' may.
+function makeItems(parts, thickness, kerf, t) {
+  const items = [];
   parts
-    .filter((p) => p.mat === mat)
-    .forEach((p) => {
-      if (p.pairEdge) {
-        const pr = pair(p.poly, p.pairEdge[0], p.pairEdge[1], kerf);
-        r.push({
-          n: p.n,
-          name: t('nesting.pair', { name: p.name }),
-          w: pr.w,
-          h: pr.h,
-          noRot: true,
-          shapes: pr.shapes,
-          area: 2 * area(p.poly),
+    .filter((part) => part.thickness === thickness)
+    .forEach((part) => {
+      if (part.pairEdge) {
+        const paired = pair(part.outline, part.pairEdge[0], part.pairEdge[1], kerf);
+        items.push({
+          number: part.number,
+          name: t('nesting.pair', { name: part.name }),
+          width: paired.width,
+          height: paired.height,
+          fixedGrain: true,
+          shapes: paired.shapes,
+          area: 2 * area(part.outline),
         });
       } else
-        for (let i = 0; i < p.qty; i++)
-          r.push({ n: p.n, name: p.name, w: p.L, h: p.W, noRot: p.grain !== 'free', area: p.L * p.W });
+        for (let i = 0; i < part.quantity; i++)
+          items.push({
+            number: part.number,
+            name: part.name,
+            width: part.length,
+            height: part.width,
+            fixedGrain: part.grain !== 'free',
+            area: part.length * part.width,
+          });
     });
-  return r;
+  return items;
+}
+
+// Does the piece fit on an empty sheet the way the packer may place it?
+const fitsAsIs = (item, { length, width }) => item.width <= length && item.height <= width;
+const fitsRotated = (item, { length, width }) => item.height <= length && item.width <= width;
+
+// Throws an error for the user when a piece can never be placed: too big, or only fits across the grain.
+function checkItemsFit(items, sheet, t) {
+  for (const item of items) {
+    if (fitsAsIs(item, sheet) || (!item.fixedGrain && fitsRotated(item, sheet))) continue;
+    const params = {
+      number: item.number,
+      name: item.name,
+      length: t.formatNumber(item.width),
+      width: t.formatNumber(item.height),
+      sheetLength: sheet.length,
+      sheetWidth: sheet.width,
+    };
+    throw new Error(t(fitsRotated(item, sheet) ? 'model.error.partAgainstGrain' : 'model.error.partTooBig', params));
+  }
 }
 
 // Orders in which the pieces are placed; the best result wins (first one on a tie).
 const ORDERS = [
-  ['area', (a, b) => b.w * b.h - a.w * a.h],
-  ['longest side', (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || b.w * b.h - a.w * a.h],
-  ['height', (a, b) => b.h - a.h || b.w - a.w],
-  ['width', (a, b) => b.w - a.w || b.h - a.h],
+  ['area', (a, b) => b.width * b.height - a.width * a.height],
+  [
+    'longest side',
+    (a, b) => Math.max(b.width, b.height) - Math.max(a.width, a.height) || b.width * b.height - a.width * a.height,
+  ],
+  ['height', (a, b) => b.height - a.height || b.width - a.width],
+  ['width', (a, b) => b.width - a.width || b.height - a.height],
 ];
 
-function packWith(its, { length, width, kerf }, sortBy) {
-  const sheets = [];
-  const place = (s, it) => {
-    let best = null;
-    s.free.forEach((f, i) => {
-      for (const rot of [false, true]) {
-        if (rot && it.noRot) continue;
-        const w = (rot ? it.h : it.w) + kerf,
-          h = (rot ? it.w : it.h) + kerf;
-        if (w <= f.w && h <= f.h) {
-          const score = Math.min(f.w - w, f.h - h) + (rot ? 40 : 0);
-          if (!best || score < best.score) best = { i, rot, w, h, score };
-        }
+// Places one item on the sheet in the free rectangle that leaves the smallest leftover, and records the saw cuts.
+// Returns false when it does not fit.
+function place(sheet, item, { length, width, kerf }) {
+  let best = null;
+  sheet.freeRectangles.forEach((free, index) => {
+    for (const rotated of [false, true]) {
+      if (rotated && item.fixedGrain) continue;
+      const neededWidth = (rotated ? item.height : item.width) + kerf,
+        neededHeight = (rotated ? item.width : item.height) + kerf;
+      if (neededWidth <= free.width && neededHeight <= free.height) {
+        const ROTATION_PENALTY = 40; // prefer the unrotated position when both are about as good
+        const score = Math.min(free.width - neededWidth, free.height - neededHeight) + (rotated ? ROTATION_PENALTY : 0);
+        if (!best || score < best.score) best = { index, rotated, neededWidth, neededHeight, score };
       }
-    });
-    if (!best) return false;
-    const f = s.free.splice(best.i, 1)[0];
-    const d = f.depth || 0;
-    const pw = best.w - kerf,
-      ph = best.h - kerf;
-    s.placed.push({ ...it, x: f.x, y: f.y, pw, ph, rot: best.rot });
-    const rw = f.w - best.w,
-      rh = f.h - best.h;
-    const endX = Math.min(f.x + f.w, length),
-      endY = Math.min(f.y + f.h, width);
-    const cut = (dir, pos, from, to, depth) => s.cuts.push({ dir, pos, from, to, depth: depth });
-    let r, b;
-    if (rw < rh) {
-      // first across the full width of the free rectangle, then next to the piece
-      r = { x: f.x + best.w, y: f.y, w: rw, h: best.h, depth: d + 1 };
-      b = { x: f.x, y: f.y + best.h, w: f.w, h: rh, depth: d + 1 };
-      if (rh > 0) cut('y', f.y + ph, f.x, endX, d);
-      if (rw > 0) cut('x', f.x + pw, f.y, f.y + ph, d + 1);
-    } else {
-      r = { x: f.x + best.w, y: f.y, w: rw, h: f.h, depth: d + 1 };
-      b = { x: f.x, y: f.y + best.h, w: best.w, h: rh, depth: d + 1 };
-      if (rw > 0) cut('x', f.x + pw, f.y, endY, d);
-      if (rh > 0) cut('y', f.y + ph, f.x, f.x + pw, d + 1);
     }
-    [r, b].forEach((q) => {
-      if (q.w > 0 && q.h > 0) s.free.push(q);
-    });
-    return true;
-  };
-  [...its].sort(sortBy).forEach((it) => {
-    for (const s of sheets) if (place(s, it)) return;
-    const s = { free: [{ x: 0, y: 0, w: length + kerf, h: width + kerf, depth: 0 }], placed: [], cuts: [] };
-    sheets.push(s);
-    if (!place(s, it)) throw new Error('Does not fit: ' + it.name);
+  });
+  if (!best) return false;
+  const free = sheet.freeRectangles.splice(best.index, 1)[0];
+  const depth = free.depth || 0;
+  const placedWidth = best.neededWidth - kerf,
+    placedHeight = best.neededHeight - kerf;
+  sheet.placed.push({ ...item, x: free.x, y: free.y, placedWidth, placedHeight, rotated: best.rotated });
+  const restWidth = free.width - best.neededWidth,
+    restHeight = free.height - best.neededHeight;
+  const endX = Math.min(free.x + free.width, length),
+    endY = Math.min(free.y + free.height, width);
+  const cut = (direction, position, from, to, cutDepth) =>
+    sheet.cuts.push({ direction, position, from, to, depth: cutDepth });
+  let right, below;
+  if (restWidth < restHeight) {
+    // first across the full width of the free rectangle, then next to the piece
+    right = { x: free.x + best.neededWidth, y: free.y, width: restWidth, height: best.neededHeight, depth: depth + 1 };
+    below = { x: free.x, y: free.y + best.neededHeight, width: free.width, height: restHeight, depth: depth + 1 };
+    if (restHeight > 0) cut('y', free.y + placedHeight, free.x, endX, depth);
+    if (restWidth > 0) cut('x', free.x + placedWidth, free.y, free.y + placedHeight, depth + 1);
+  } else {
+    right = { x: free.x + best.neededWidth, y: free.y, width: restWidth, height: free.height, depth: depth + 1 };
+    below = { x: free.x, y: free.y + best.neededHeight, width: best.neededWidth, height: restHeight, depth: depth + 1 };
+    if (restWidth > 0) cut('x', free.x + placedWidth, free.y, endY, depth);
+    if (restHeight > 0) cut('y', free.y + placedHeight, free.x, free.x + placedWidth, depth + 1);
+  }
+  [right, below].forEach((rest) => {
+    if (rest.width > 0 && rest.height > 0) sheet.freeRectangles.push(rest);
+  });
+  return true;
+}
+
+function packWith(items, options, sortBy) {
+  const { length, width, kerf } = options;
+  const sheets = [];
+  [...items].sort(sortBy).forEach((item) => {
+    for (const sheet of sheets) if (place(sheet, item, options)) return;
+    const sheet = {
+      freeRectangles: [{ x: 0, y: 0, width: length + kerf, height: width + kerf, depth: 0 }],
+      placed: [],
+      cuts: [],
+    };
+    sheets.push(sheet);
+    // checkItemsFit has already refused pieces that do not fit on an empty sheet.
+    if (!place(sheet, item, options))
+      throw new Error('Internal error: piece does not fit on an empty sheet: ' + item.name);
   });
   return sheets;
 }
 
 // Tries all orders; the fewest sheets wins, then the least filled last sheet (largest offcut).
-function pack(its, options) {
+function pack(items, options) {
   let bestResult = null;
   for (const [name, sortBy] of ORDERS) {
-    const sheets = packWith(its, options, sortBy);
-    const last = sheets[sheets.length - 1].placed.reduce((a, q) => a + q.area, 0);
+    const sheets = packWith(items, options, sortBy);
+    const lastSheetArea = sheets[sheets.length - 1].placed.reduce((sum, placed) => sum + placed.area, 0);
     if (
       !bestResult ||
       sheets.length < bestResult.sheets.length ||
-      (sheets.length === bestResult.sheets.length && last < bestResult.last)
+      (sheets.length === bestResult.sheets.length && lastSheetArea < bestResult.lastSheetArea)
     )
-      bestResult = { sheets, last, order: name };
+      bestResult = { sheets, lastSheetArea, order: name };
   }
-  bestResult.sheets.forEach((s) => (s.order = bestResult.order));
+  bestResult.sheets.forEach((sheet) => (sheet.order = bestResult.order));
   return bestResult.sheets;
 }
 
 // Saw cuts of one sheet in an executable order (large cuts first, then per sub-piece).
 function sawCuts(sheet) {
   return [...sheet.cuts].sort(
-    (a, b) => a.depth - b.depth || (a.dir < b.dir ? -1 : a.dir > b.dir ? 1 : 0) || a.pos - b.pos,
+    (a, b) =>
+      a.depth - b.depth ||
+      (a.direction < b.direction ? -1 : a.direction > b.direction ? 1 : 0) ||
+      a.position - b.position,
   );
 }
 
-module.exports = { pair, makeItems, pack, packWith, sawCuts, ORDERS };
+module.exports = { pair, makeItems, checkItemsFit, pack, packWith, sawCuts, ORDERS };

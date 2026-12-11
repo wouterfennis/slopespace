@@ -1,44 +1,46 @@
 'use strict';
+const { THICKNESS, THICKNESS_9 } = require('./constants');
 // ================= page frame =================
-const PW = 1485,
-  PH = 1050;
+const PAGE_WIDTH = 1485,
+  PAGE_HEIGHT = 1050;
 // Register of sheets: every sheet module calls addPage; the order of the calls is the order in the book.
 function makeRegister() {
   const pages = [];
   const addPage = (title, scale, draw) => pages.push({ title, scale, draw });
   return { pages, addPage };
 }
-function frame(svg, title, scale, idx, total, date, t) {
-  svg.rect(12, 12, PW - 24, PH - 24, { sw: 1.5 });
-  const bw = 440,
-    bh = 66,
-    bx = PW - 12 - bw,
-    by = PH - 12 - bh;
-  svg.rect(bx, by, bw, bh, { sw: 1.2, fill: '#fff' });
-  svg.line(bx, by + 24, bx + bw, by + 24, { sw: 0.8 });
-  svg.text(bx + 8, by + 17, t('frame.title', { title }), {
+// Border and title block of a drawing sheet.
+function frame(svg, title, scale, pageNumber, total, date, t) {
+  svg.rect(12, 12, PAGE_WIDTH - 24, PAGE_HEIGHT - 24, { strokeWidth: 1.5 });
+  const blockWidth = 440,
+    blockHeight = 66,
+    blockX = PAGE_WIDTH - 12 - blockWidth,
+    blockY = PAGE_HEIGHT - 12 - blockHeight;
+  svg.rect(blockX, blockY, blockWidth, blockHeight, { strokeWidth: 1.2, fill: '#fff' });
+  svg.line(blockX, blockY + 24, blockX + blockWidth, blockY + 24, { strokeWidth: 0.8 });
+  svg.text(blockX + 8, blockY + 17, t('frame.title', { title }), {
     anchor: 'start',
     size: 14,
     weight: 'bold',
     halo: false,
   });
-  svg.text(bx + 8, by + 42, t('frame.subtitle'), {
+  svg.text(blockX + 8, blockY + 42, t('frame.subtitle', { thickness: THICKNESS, thinThickness: THICKNESS_9 }), {
     anchor: 'start',
     size: 11.5,
     halo: false,
   });
-  svg.text(bx + 8, by + 59, t('frame.scale', { scale, date }), {
+  svg.text(blockX + 8, blockY + 59, t('frame.scale', { scale, date }), {
     anchor: 'start',
     size: 11.5,
     halo: false,
   });
-  svg.text(bx + bw - 8, by + 59, t('frame.page', { idx, total }), {
+  svg.text(blockX + blockWidth - 8, blockY + 59, t('frame.page', { pageNumber, total }), {
     anchor: 'end',
     size: 12,
     weight: 'bold',
     halo: false,
   });
 }
-const COL = { ply: '#e6cf9f', ply2: '#d9bd86', front: '#c9a46a', back: '#d8c9a8' };
+const COLORS = { plywood: '#e6cf9f', plywoodDark: '#d9bd86', front: '#c9a46a', back: '#d8c9a8' };
 
-module.exports = { PW, PH, makeRegister, frame, COL };
+module.exports = { PAGE_WIDTH, PAGE_HEIGHT, makeRegister, frame, COLORS };

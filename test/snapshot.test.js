@@ -7,20 +7,20 @@ const fs = require('fs');
 const path = require('path');
 const { dimensions, generate } = require('./helpers');
 
-for (const f of ['cut-list.csv', 'parts-list.csv', 'sheet-layout.csv', 'saw-cuts.csv']) {
-  test('snapshot ' + f, () => {
-    const r = generate(dimensions());
+for (const file of ['cut-list.csv', 'parts-list.csv', 'sheet-layout.csv', 'saw-cuts.csv']) {
+  test('snapshot ' + file, () => {
+    const run = generate(dimensions());
     try {
-      assert.strictEqual(r.status, 0, r.stderr);
-      const actual = fs.readFileSync(path.join(r.map, f), 'utf8');
-      const expected = fs.readFileSync(path.join(__dirname, 'snapshot', f), 'utf8');
+      assert.strictEqual(run.status, 0, run.stderr);
+      const actual = fs.readFileSync(path.join(run.outDir, file), 'utf8');
+      const expected = fs.readFileSync(path.join(__dirname, 'snapshot', file), 'utf8');
       assert.strictEqual(
         actual,
         expected,
-        f + ' differs from the snapshot (npm run test:update if this is deliberate)',
+        file + ' differs from the snapshot (npm run test:update if this is deliberate)',
       );
     } finally {
-      r.cleanUp();
+      run.cleanUp();
     }
   });
 }

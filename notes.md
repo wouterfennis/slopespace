@@ -18,6 +18,10 @@ Goal: drawings to cut and assemble from.
 - Lower drawer: slide 650 mm, compartment 288 mm; upper drawer: slide 350 mm, compartment 356 mm (wedge drawer, back 45 mm high).
 - Side walls trapezoids (765 bottom, 37 top); base/divider/top with a 46 degree bevelled back edge.
 - Back panel: 2 sloped halves 798 x 1010 mm.
+- Drawer back panel (2026-12-11): never higher than the drawer box. When the roof leaves more room at the back than the box
+  is high (a low compartment), the back panel is as high as the drawer front and the drawer side is a plain rectangle
+  (not cut as a pair). Before this, such a drawer got a back panel taller than the box and a self-intersecting side.
+  Assumption, not tested physically: a rectangular drawer box is the obvious construction here.
 
 ## Open points / risks
 - Slides of 650 mm are not available everywhere (often max 600). The upper slide can be 350 mm at most.

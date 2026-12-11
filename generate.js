@@ -2,7 +2,7 @@
 // Usage: node generate.js [dimensions.json] [outdir] [--lang nl|en] [--pdf] [--verbose]
 const fs = require('fs');
 const path = require('path');
-const { loadConfig, makeCfg } = require('./src/config');
+const { loadConfig, makeSettings } = require('./src/config');
 const { buildModel } = require('./src/model');
 const { makeRegister } = require('./src/page');
 const sheetLayout = require('./src/sheet-layout');
@@ -26,25 +26,25 @@ const pageModules = [
 
 // Generates all sheets and files. Throws an Error for unusable dimensions.
 // Model, drawing sheets and sheet layout for one language.
-function buildAll(cfg, t) {
-  const model = buildModel(cfg, t);
+function buildAll(settings, t) {
+  const model = buildModel(settings, t);
   const register = makeRegister();
-  const ctx = { cfg, model, addPage: register.addPage, t };
-  pageModules.forEach((pageModule) => pageModule(ctx));
-  const nesting = sheetLayout(ctx);
+  const context = { settings, model, addPage: register.addPage, t };
+  pageModules.forEach((pageModule) => pageModule(context));
+  const nesting = sheetLayout(context);
   return { model, pages: register.pages, nesting, t };
 }
 
 // quiet: no progress messages on the console (used by the website).
 function generate({ configFile, outDir, verbose = false, quiet = false, locale = DEFAULT_LOCALE }) {
   const t = createTranslator(locale);
-  const cfg = makeCfg(loadConfig(configFile, t));
-  const main = buildAll(cfg, t);
+  const settings = makeSettings(loadConfig(configFile, t));
+  const main = buildAll(settings, t);
   // The CSV files are always English: use a second, English run when another language is selected.
-  const csvSource = locale === 'en' ? main : buildAll(cfg, createTranslator('en'));
+  const csvSource = locale === 'en' ? main : buildAll(settings, createTranslator('en'));
   fs.mkdirSync(outDir, { recursive: true });
   writeOutput({
-    cfg,
+    settings,
     model: main.model,
     pages: main.pages,
     nesting: main.nesting,
@@ -63,12 +63,12 @@ function parseArgs(argv) {
     pdf = false,
     lang;
   for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === '--verbose') verbose = true;
-    else if (a === '--pdf') pdf = true;
-    else if (a === '--lang') lang = argv[++i];
-    else if (a.startsWith('--lang=')) lang = a.slice('--lang='.length);
-    else if (!a.startsWith('--')) args.push(a);
+    const argument = argv[i];
+    if (argument === '--verbose') verbose = true;
+    else if (argument === '--pdf') pdf = true;
+    else if (argument === '--lang') lang = argv[++i];
+    else if (argument.startsWith('--lang=')) lang = argument.slice('--lang='.length);
+    else if (!argument.startsWith('--')) args.push(argument);
   }
   return { args, lang, pdf, verbose };
 }
@@ -90,10 +90,10 @@ async function main(argv) {
       await renderPdf({ htmlFile: path.join(outDir, bookFile(t)), pdfFile, t });
       console.log(t('cli.pdf', { file: pdfFile }));
     }
-  } catch (e) {
+  } catch (error) {
     // Errors about the dimensions are meant for the user: no stack trace.
-    console.error(t ? t('cli.error', { message: e.message }) : 'Error: ' + e.message);
-    if (process.env.DEBUG) console.error(e.stack);
+    console.error(t ? t('cli.error', { message: error.message }) : 'Error: ' + error.message);
+    if (process.env.DEBUG) console.error(error.stack);
     process.exit(1);
   }
 }

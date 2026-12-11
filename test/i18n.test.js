@@ -8,15 +8,15 @@ const { createTranslator, LOCALES, catalogs } = require('../src/i18n');
 const { dimensions, generate, files } = require('./helpers');
 
 const ROOT = path.join(__dirname, '..');
-const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
 
 // All .js files with source code that may call t('...').
 function sourceFiles(dir = ROOT, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (['node_modules', '.git', 'example', 'out', 'uitvoer', 'test', 'i18n'].includes(entry.name)) continue;
-    const p = path.join(dir, entry.name);
-    if (entry.isDirectory()) sourceFiles(p, out);
-    else if (entry.name.endsWith('.js') && !p.includes(path.join('scripts', ''))) out.push(p);
+    const entryPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) sourceFiles(entryPath, out);
+    else if (entry.name.endsWith('.js') && !entryPath.includes(path.join('scripts', ''))) out.push(entryPath);
   }
   return out;
 }
@@ -27,8 +27,8 @@ const usedKeys = () => {
     quoted = new Set();
   for (const file of sourceFiles()) {
     const text = fs.readFileSync(file, 'utf8');
-    for (const m of text.matchAll(/\bt\(\s*'([\w.]+)'/g)) called.add(m[1]);
-    for (const m of text.matchAll(/'([\w.]+)'/g)) quoted.add(m[1]);
+    for (const match of text.matchAll(/\bt\(\s*'([\w.]+)'/g)) called.add(match[1]);
+    for (const match of text.matchAll(/'([\w.]+)'/g)) quoted.add(match[1]);
   }
   return { called, quoted };
 };
@@ -75,54 +75,54 @@ test('translator: fills parameters, rejects missing keys, parameters and unknown
 });
 
 test('English output: all files are created and nothing is left unfilled', () => {
-  const r = generate(dimensions(), ['--lang', 'en']);
+  const run = generate(dimensions(), ['--lang', 'en']);
   try {
-    assert.strictEqual(r.status, 0, r.stderr);
-    assert.match(r.stdout, /^Done: 15 pages/);
-    for (const f of [...files(r.map, '.svg'), ...files(r.map, '.csv'), ...files(r.map, '.html')]) {
-      const text = fs.readFileSync(path.join(r.map, f), 'utf8');
-      assert.ok(!/NaN|undefined|Infinity|\{\w+\}/.test(text), `${f} contains NaN/undefined/{param}`);
+    assert.strictEqual(run.status, 0, run.stderr);
+    assert.match(run.stdout, /^Done: 15 pages/);
+    for (const file of [...files(run.outDir, '.svg'), ...files(run.outDir, '.csv'), ...files(run.outDir, '.html')]) {
+      const text = fs.readFileSync(path.join(run.outDir, file), 'utf8');
+      assert.ok(!/NaN|undefined|Infinity|\{\w+\}/.test(text), `${file} contains NaN/undefined/{param}`);
     }
-    const html = fs.readFileSync(path.join(r.map, 'drawing-book.html'), 'utf8');
+    const html = fs.readFileSync(path.join(run.outDir, 'drawing-book.html'), 'utf8');
     assert.match(html, /<html lang="en">/);
     assert.match(html, /Assembly sequence/);
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });
 
 test('English is the default language', () => {
-  const r = generate(dimensions());
+  const run = generate(dimensions());
   try {
-    assert.strictEqual(r.status, 0, r.stderr);
-    assert.match(r.stdout, /^Done: 15 pages/);
-    assert.ok(fs.existsSync(path.join(r.map, 'drawing-book.html')));
+    assert.strictEqual(run.status, 0, run.stderr);
+    assert.match(run.stdout, /^Done: 15 pages/);
+    assert.ok(fs.existsSync(path.join(run.outDir, 'drawing-book.html')));
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });
 
 test('Dutch output: book and drawings are Dutch, the CSV files stay English', () => {
-  const r = generate(dimensions(), ['--lang', 'nl']);
+  const run = generate(dimensions(), ['--lang', 'nl']);
   try {
-    assert.strictEqual(r.status, 0, r.stderr);
-    assert.match(r.stdout, /^Klaar: 15 bladen/);
-    assert.match(fs.readFileSync(path.join(r.map, 'tekeningenboek.html'), 'utf8'), /<html lang="nl">/);
-    assert.ok(files(r.map, '.svg').includes('01-overzicht.svg'));
-    const cutList = fs.readFileSync(path.join(r.map, 'cut-list.csv'), 'utf8');
+    assert.strictEqual(run.status, 0, run.stderr);
+    assert.match(run.stdout, /^Klaar: 15 bladen/);
+    assert.match(fs.readFileSync(path.join(run.outDir, 'tekeningenboek.html'), 'utf8'), /<html lang="nl">/);
+    assert.ok(files(run.outDir, '.svg').includes('01-overzicht.svg'));
+    const cutList = fs.readFileSync(path.join(run.outDir, 'cut-list.csv'), 'utf8');
     assert.match(cutList, /^\uFEFFNo,Part,Quantity,/);
     assert.match(cutList, /Side wall of cabinet/);
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });
 
 test('an unknown language gives a clean error', () => {
-  const r = generate(dimensions(), ['--lang', 'xx']);
+  const run = generate(dimensions(), ['--lang', 'xx']);
   try {
-    assert.notStrictEqual(r.status, 0);
-    assert.match(r.stderr, /^Error: Unknown language "xx"/);
+    assert.notStrictEqual(run.status, 0);
+    assert.match(run.stderr, /^Error: Unknown language "xx"/);
   } finally {
-    r.cleanUp();
+    run.cleanUp();
   }
 });

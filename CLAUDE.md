@@ -20,7 +20,7 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 - `npm run site` – web server (`site/server.js`), also shipped as a Docker image (Podman works too).
 
 ## Structure
-- `src/config.js` reads/validates dimensions · `src/model.js` computes everything · `src/constants.js` fixed design choices · `src/i18n/` translator and text catalogues
+- `src/config.js` reads/validates dimensions · `src/model/` computes everything (geometry, cabinet, parts, screws) · `src/limits.js` form limits for the site · `src/constants.js` fixed design choices · `src/i18n/` translator and text catalogues
 - `src/pages/*` drawing sheets · `src/svg.js`, `src/page.js` drawing helpers · `src/output/*` CSV/HTML/PDF (headless Chromium)/parts list/weight/assembly
 - `src/nesting.js`, `src/sheet-layout.js` sheet layout and saw cuts
 - `test/` unit, sensitivity, smoke and snapshot tests; `test/snapshot/*.csv` are the expected outputs

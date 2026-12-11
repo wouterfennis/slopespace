@@ -1,95 +1,127 @@
 'use strict';
-const { fitIso, rectYZ, explode, legend } = require('../svg');
-const { GROOVE_DEPTH, GROOVE_OFFSET, BOTTOM_RISE, FRONT_THICKNESS } = require('../constants');
-const { COL } = require('../page');
+const { fitIsometric, rectangleYZ, explodedView, legend } = require('../svg');
+const {
+  THICKNESS,
+  THICKNESS_9,
+  GROOVE_DEPTH,
+  GROOVE_OFFSET,
+  BOTTOM_RISE,
+  FRONT_THICKNESS,
+  BATTEN_HEIGHT,
+  SCREWS_PER_BATTEN,
+  FRONT_PANEL_SCREWS,
+} = require('../constants');
+const { COLORS } = require('../page');
+const { hardwareParams } = require('../hardware');
 
-module.exports = function ({ cfg, model, addPage, t }) {
-  const { THICKNESS, THICKNESS_9, cabinet, nr, part, hasBattens } = model;
+module.exports = function ({ model, addPage, t }) {
+  const { cabinet, drawerSideProfile, numberOf, part, hasBattens } = model;
+  const hardware = hardwareParams(t.formatNumber);
 
   // ================= PAGE 5/6: exploded drawer =================
-  function drawerExplode(svg, d, nums) {
-    const I = fitIso(
+  // partIds: { frontPanel, side, front, back, bottom } part keys of this drawer.
+  function drawerExplodedView(svg, drawer, frontPanel, partIds) {
+    const project = fitIsometric(
       [
         [-250, -470, -280],
-        [cabinet.boxW + 250, d.D + 200, d.to + 20],
+        [cabinet.boxWidth + 250, drawer.depth + 200, drawer.height + 20],
       ],
       60,
       150,
       880,
       800,
     );
-    const bw = cabinet.boxW,
-      bd = d.D;
-    const sideP = [
-      [0, 0],
-      [bd, 0],
-      [bd, d.hb],
-      [d.u1, d.Hf],
-      [0, d.Hf],
-    ];
-    const fr = d === cabinet.low ? cabinet.fLow : cabinet.fUp;
-    const frontBottom = fr.z0 - d.z;
+    const boxWidth = cabinet.boxWidth,
+      depth = drawer.depth;
+    const sideProfile = drawerSideProfile(drawer);
+    const frontPanelBottom = frontPanel.bottom - drawer.bottom; // relative to the underside of the box
+    const betweenSides = [THICKNESS, boxWidth - THICKNESS];
     const items = [
       {
-        n: nr(nums.bottom),
-        x: [THICKNESS - GROOVE_DEPTH, bw - THICKNESS + GROOVE_DEPTH],
-        poly: rectYZ(THICKNESS - GROOVE_DEPTH, GROOVE_OFFSET, bd - THICKNESS + GROOVE_DEPTH, BOTTOM_RISE),
-        off: [0, 0, -260],
-        col: COL.ply2,
+        number: numberOf(partIds.bottom),
+        x: [THICKNESS - GROOVE_DEPTH, boxWidth - THICKNESS + GROOVE_DEPTH],
+        outline: rectangleYZ(THICKNESS - GROOVE_DEPTH, GROOVE_OFFSET, depth - THICKNESS + GROOVE_DEPTH, BOTTOM_RISE),
+        offset: [0, 0, -260],
+        color: COLORS.plywoodDark,
       },
-      ...d.batt.map((c) => ({
-        n: nr('batten'),
-        x: [THICKNESS, bw - THICKNESS],
-        poly: rectYZ(c - 9, BOTTOM_RISE, c + 9, BOTTOM_RISE + 40),
-        off: [0, 0, -120],
-        col: COL.ply2,
+      ...drawer.battenPositions.map((position) => ({
+        number: numberOf('batten'),
+        x: betweenSides,
+        outline: rectangleYZ(
+          position - THICKNESS / 2,
+          BOTTOM_RISE,
+          position + THICKNESS / 2,
+          BOTTOM_RISE + BATTEN_HEIGHT,
+        ),
+        offset: [0, 0, -120],
+        color: COLORS.plywoodDark,
       })),
-      { n: nr(nums.side), x: [0, THICKNESS], poly: sideP, off: [-220, 0, 0], col: COL.ply },
-      { n: nr(nums.side), x: [bw - THICKNESS, bw], poly: sideP, off: [220, 0, 0], col: COL.ply },
       {
-        n: nr(nums.front),
-        x: [THICKNESS, bw - THICKNESS],
-        poly: rectYZ(0, 0, THICKNESS, d.Hf),
-        off: [0, -170, 0],
-        col: COL.ply,
+        number: numberOf(partIds.side),
+        x: [0, THICKNESS],
+        outline: sideProfile,
+        offset: [-220, 0, 0],
+        color: COLORS.plywood,
       },
       {
-        n: nr(nums.back),
-        x: [THICKNESS, bw - THICKNESS],
-        poly: rectYZ(bd - THICKNESS, 0, bd, d.hb),
-        off: [0, 170, 0],
-        col: COL.ply,
+        number: numberOf(partIds.side),
+        x: [boxWidth - THICKNESS, boxWidth],
+        outline: sideProfile,
+        offset: [220, 0, 0],
+        color: COLORS.plywood,
       },
       {
-        n: nr(nums.panel),
-        x: [-31, bw + 31],
-        poly: rectYZ(-FRONT_THICKNESS, frontBottom, 0, frontBottom + fr.h),
-        off: [0, -420, 0],
-        col: COL.front,
+        number: numberOf(partIds.front),
+        x: betweenSides,
+        outline: rectangleYZ(0, 0, THICKNESS, drawer.height),
+        offset: [0, -170, 0],
+        color: COLORS.plywood,
+      },
+      {
+        number: numberOf(partIds.back),
+        x: betweenSides,
+        outline: rectangleYZ(depth - THICKNESS, 0, depth, drawer.backHeight),
+        offset: [0, 170, 0],
+        color: COLORS.plywood,
+      },
+      {
+        number: numberOf(partIds.frontPanel),
+        // the front panel is as wide as the cabinet: it sticks out past the box by the side wall and the slide
+        x: [-(THICKNESS + cabinet.slideClearance), boxWidth + THICKNESS + cabinet.slideClearance],
+        outline: rectangleYZ(-FRONT_THICKNESS, frontPanelBottom, 0, frontPanelBottom + frontPanel.height),
+        offset: [0, -420, 0],
+        color: COLORS.front,
       },
     ];
-    explode(svg, I, items);
+    explodedView(svg, project, items);
     legend(
       svg,
       960,
       180,
-      [nums.panel, nums.side, nums.front, nums.back, nums.bottom, ...(hasBattens ? ['batten'] : [])],
+      [
+        partIds.frontPanel,
+        partIds.side,
+        partIds.front,
+        partIds.back,
+        partIds.bottom,
+        ...(hasBattens ? ['batten'] : []),
+      ],
       part,
       t,
     );
     [
-      t('explodedDrawers.corners1'),
-      t('explodedDrawers.corners2'),
+      t('explodedDrawers.corners1', hardware),
+      t('explodedDrawers.corners2', hardware),
       t('explodedDrawers.groove', { width: THICKNESS_9, depth: GROOVE_DEPTH, offset: GROOVE_OFFSET }),
-      t('explodedDrawers.bottom'),
-      ...(hasBattens ? [t('explodedDrawers.battens')] : []),
-      t('explodedDrawers.front'),
-      t('explodedDrawers.back', { backHeight: d.hb }),
-    ].forEach((l, i) => svg.text(960, 390 + i * 22, l, { anchor: 'start', size: 13, halo: false }));
+      t('explodedDrawers.bottom', { thickness: THICKNESS_9 }),
+      ...(hasBattens ? [t('explodedDrawers.battens', { screwsPerBatten: SCREWS_PER_BATTEN })] : []),
+      t('explodedDrawers.front', { ...hardware, screws: FRONT_PANEL_SCREWS }),
+      ...(drawer.isSloped ? [t('explodedDrawers.back', { backHeight: drawer.backHeight })] : []),
+    ].forEach((line, index) => svg.text(960, 390 + index * 22, line, { anchor: 'start', size: 13, halo: false }));
   }
   addPage(t('explodedDrawers.titleLower'), t('scale.isometric3'), (svg) =>
-    drawerExplode(svg, cabinet.low, {
-      panel: 'frontPanelLower',
+    drawerExplodedView(svg, cabinet.lowerDrawer, cabinet.lowerFrontPanel, {
+      frontPanel: 'frontPanelLower',
       side: 'drawerSideLower',
       front: 'drawerFrontLower',
       back: 'drawerBackLower',
@@ -97,8 +129,8 @@ module.exports = function ({ cfg, model, addPage, t }) {
     }),
   );
   addPage(t('explodedDrawers.titleUpper'), t('scale.isometric3'), (svg) =>
-    drawerExplode(svg, cabinet.up, {
-      panel: 'frontPanelUpper',
+    drawerExplodedView(svg, cabinet.upperDrawer, cabinet.upperFrontPanel, {
+      frontPanel: 'frontPanelUpper',
       side: 'drawerSideUpper',
       front: 'drawerFrontUpper',
       back: 'drawerBackUpper',

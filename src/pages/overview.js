@@ -1,19 +1,23 @@
 'use strict';
-const { dim, fitIso, rectYZ, prism, explode } = require('../svg');
-const { FRONT_THICKNESS } = require('../constants');
-const { COL } = require('../page');
+const { dimension, fitIsometric, rectangleYZ, prism, explodedView } = require('../svg');
+const { THICKNESS, THICKNESS_9, FRONT_THICKNESS, HANDLE_SPACING, HANDLE_LENGTH, GAP } = require('../constants');
+const { COLORS } = require('../page');
 
-module.exports = function ({ cfg, model, addPage, t }) {
-  const { fmt } = t;
-  const { IN, FLAT_DEPTH } = cfg;
-  const { THICKNESS, ANG, OX0, OZ0, OYF, OYT, OX1, OZ1, yo, yi, cabinet, hx, sidePoly, hasTop } = model;
+const HANDLE_COLOR = '#8d949b';
+const HANDLE_BAR_DEPTH = 10; // drawn thickness of the handle bar and its posts
+const HANDLE_POST_LENGTH = 18; // drawn distance between the handle bar and the front panel
+
+module.exports = function ({ settings, model, addPage, t }) {
+  const { formatNumber } = t;
+  const { installation, flatDepth } = settings;
+  const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, cabinet, sideWallProfile, hasTop } = model;
 
   // ================= PAGE 1: overview =================
   addPage(t('overview.title'), t('scale.isometric7'), (svg) => {
-    const I = fitIso(
+    const project = fitIsometric(
       [
-        [OX0, -FRONT_THICKNESS, OZ0],
-        [OX1, OYF, OZ1],
+        [space.left, -FRONT_THICKNESS, space.floor],
+        [space.right, space.depthAtFloor, space.ceiling],
       ],
       190,
       170,
@@ -21,104 +25,120 @@ module.exports = function ({ cfg, model, addPage, t }) {
       560,
     );
     // ceiling profile of the installation space on the right side face (dotted)
-    const prof = [
-      [-FRONT_THICKNESS, OZ0],
-      [OYF, OZ0],
-      [OYT, OZ1],
-      [-FRONT_THICKNESS, OZ1],
-    ].map((p) => I(OX1, p[0], p[1]));
-    svg.poly(prof, { dash: '8,5', stroke: '#888', sw: 1 });
-    explode(
+    const ceilingProfile = [
+      [-FRONT_THICKNESS, space.floor],
+      [space.depthAtFloor, space.floor],
+      [space.depthAtCeiling, space.ceiling],
+      [-FRONT_THICKNESS, space.ceiling],
+    ].map((point) => project(space.right, point[0], point[1]));
+    svg.polygon(ceilingProfile, { dash: '8,5', stroke: '#888', strokeWidth: 1 });
+    const frontPanel = (panel) => rectangleYZ(-FRONT_THICKNESS, panel.bottom, 0, panel.bottom + panel.height);
+    explodedView(
       svg,
-      I,
+      project,
       [
-        { x: [0, 18], poly: sidePoly.map((p) => [p[0], cabinet.H - p[1]]), col: COL.back },
-        { x: [cabinet.W - 18, cabinet.W], poly: sidePoly.map((p) => [p[0], cabinet.H - p[1]]), col: COL.back },
+        { x: [0, THICKNESS], outline: sideWallProfile, color: COLORS.back },
+        { x: [cabinet.width - THICKNESS, cabinet.width], outline: sideWallProfile, color: COLORS.back },
         ...(hasTop
           ? [
               {
-                x: [18, cabinet.W - 18],
-                poly: [
-                  [0, cabinet.H - THICKNESS],
-                  [yi(cabinet.H - THICKNESS), cabinet.H - THICKNESS],
-                  [yi(cabinet.H), cabinet.H],
-                  [0, cabinet.H],
+                x: [THICKNESS, cabinet.width - THICKNESS],
+                outline: [
+                  [0, cabinet.height - THICKNESS],
+                  [backPanelInnerAt(cabinet.height - THICKNESS), cabinet.height - THICKNESS],
+                  [backPanelInnerAt(cabinet.height), cabinet.height],
+                  [0, cabinet.height],
                 ],
-                col: COL.back,
+                color: COLORS.back,
               },
             ]
           : []),
         {
-          x: [0, cabinet.W],
-          poly: [
-            [yi(0), 0],
-            [yo(0), 0],
-            [yo(cabinet.H), cabinet.H],
-            [yi(cabinet.H), cabinet.H],
+          x: [0, cabinet.width],
+          outline: [
+            [backPanelInnerAt(0), 0],
+            [backPanelOuterAt(0), 0],
+            [backPanelOuterAt(cabinet.height), cabinet.height],
+            [backPanelInnerAt(cabinet.height), cabinet.height],
           ],
-          col: COL.back,
+          color: COLORS.back,
         },
-        {
-          x: [0, cabinet.W],
-          poly: rectYZ(-FRONT_THICKNESS, cabinet.fLow.z0, 0, cabinet.fLow.z0 + cabinet.fLow.h),
-          col: COL.front,
-        },
-        {
-          x: [0, cabinet.W],
-          poly: rectYZ(-FRONT_THICKNESS, cabinet.fUp.z0, 0, cabinet.fUp.z0 + cabinet.fUp.h),
-          col: COL.front,
-        },
+        { x: [0, cabinet.width], outline: frontPanel(cabinet.lowerFrontPanel), color: COLORS.front },
+        { x: [0, cabinet.width], outline: frontPanel(cabinet.upperFrontPanel), color: COLORS.front },
       ],
       false,
     );
-    [cabinet.fLow, cabinet.fUp].forEach((fr) => {
-      const zc = fr.z0 + fr.h / 2;
-      hx.forEach((c) => {
-        prism(svg, I, c - 85, c + 85, rectYZ(-FRONT_THICKNESS - 28, zc - 5, -FRONT_THICKNESS - 18, zc + 5), '#8d949b', {
-          sw: 0.6,
-        });
-        [-80, 80].forEach((d) =>
+    // Handle bars: a bar in front of each front panel on two posts.
+    const barFront = -FRONT_THICKNESS - HANDLE_POST_LENGTH - HANDLE_BAR_DEPTH;
+    const barBack = -FRONT_THICKNESS - HANDLE_POST_LENGTH;
+    [cabinet.lowerFrontPanel, cabinet.upperFrontPanel].forEach((panel) => {
+      const centreZ = panel.bottom + panel.height / 2;
+      const halfBar = HANDLE_BAR_DEPTH / 2;
+      cabinet.handleCentres.forEach((centreX) => {
+        prism(
+          svg,
+          project,
+          centreX - HANDLE_LENGTH / 2,
+          centreX + HANDLE_LENGTH / 2,
+          rectangleYZ(barFront, centreZ - halfBar, barBack, centreZ + halfBar),
+          HANDLE_COLOR,
+          { strokeWidth: 0.6 },
+        );
+        [-HANDLE_SPACING / 2, HANDLE_SPACING / 2].forEach((postOffset) =>
           prism(
             svg,
-            I,
-            c + d - 5,
-            c + d + 5,
-            rectYZ(-FRONT_THICKNESS - 18, zc - 5, -FRONT_THICKNESS, zc + 5),
-            '#8d949b',
-            { sw: 0.6 },
+            project,
+            centreX + postOffset - halfBar,
+            centreX + postOffset + halfBar,
+            rectangleYZ(barBack, centreZ - halfBar, -FRONT_THICKNESS, centreZ + halfBar),
+            HANDLE_COLOR,
+            { strokeWidth: 0.6 },
           ),
         );
       });
     });
-    dim(
+    const { lowerFrontPanel, upperFrontPanel } = cabinet;
+    dimension(
       svg,
-      ...I(0, -FRONT_THICKNESS, 0),
-      ...I(cabinet.W, -FRONT_THICKNESS, 0),
+      ...project(0, -FRONT_THICKNESS, 0),
+      ...project(cabinet.width, -FRONT_THICKNESS, 0),
       36,
-      t('overview.dim.cabinetWidth', { cabinetWidth: cabinet.W }),
+      t('overview.dim.cabinetWidth', { cabinetWidth: cabinet.width }),
     );
-    dim(
+    dimension(
       svg,
-      ...I(cabinet.W, -FRONT_THICKNESS, 0),
-      ...I(cabinet.W, OYF, 0),
+      ...project(cabinet.width, -FRONT_THICKNESS, 0),
+      ...project(cabinet.width, space.depthAtFloor, 0),
       36,
-      t('overview.dim.roomDepth', { roomDepth: IN.D }),
+      t('overview.dim.roomDepth', { roomDepth: installation.depth }),
     );
-    dim(svg, ...I(0, -FRONT_THICKNESS, cabinet.fLow.h), ...I(0, -FRONT_THICKNESS, 0), 40, String(cabinet.fLow.h));
-    dim(
+    dimension(
       svg,
-      ...I(0, -FRONT_THICKNESS, cabinet.H),
-      ...I(0, -FRONT_THICKNESS, cabinet.fUp.z0),
+      ...project(0, -FRONT_THICKNESS, lowerFrontPanel.height),
+      ...project(0, -FRONT_THICKNESS, 0),
       40,
-      String(cabinet.fUp.h),
+      String(lowerFrontPanel.height),
     );
-    dim(svg, ...I(0, -FRONT_THICKNESS, cabinet.H), ...I(0, -FRONT_THICKNESS, 0), 85, String(cabinet.H));
-    dim(
+    dimension(
       svg,
-      ...I(OX0, -FRONT_THICKNESS, OZ1),
-      ...I(OX0, -FRONT_THICKNESS, OZ0),
+      ...project(0, -FRONT_THICKNESS, cabinet.height),
+      ...project(0, -FRONT_THICKNESS, upperFrontPanel.bottom),
+      40,
+      String(upperFrontPanel.height),
+    );
+    dimension(
+      svg,
+      ...project(0, -FRONT_THICKNESS, cabinet.height),
+      ...project(0, -FRONT_THICKNESS, 0),
+      85,
+      String(cabinet.height),
+    );
+    dimension(
+      svg,
+      ...project(space.left, -FRONT_THICKNESS, space.ceiling),
+      ...project(space.left, -FRONT_THICKNESS, space.floor),
       130,
-      t('overview.dim.roomHeight', { roomHeight: IN.H }),
+      t('overview.dim.roomHeight', { roomHeight: installation.height }),
     );
     svg.text(700, 100, t('overview.heading'), {
       size: 22,
@@ -129,24 +149,29 @@ module.exports = function ({ cfg, model, addPage, t }) {
       700,
       128,
       t(hasTop ? 'overview.subheading' : 'overview.subheadingNoFlat', {
-        cabinetWidth: cabinet.W,
-        cabinetHeight: cabinet.H,
-        flatDepth: FLAT_DEPTH,
-        angle: fmt(ANG),
-        roomDepth: IN.D,
+        cabinetWidth: cabinet.width,
+        cabinetHeight: cabinet.height,
+        flatDepth,
+        angle: formatNumber(roofAngle),
+        roomDepth: installation.depth,
       }),
       { size: 14, halo: false },
     );
     [
-      t('overview.note.cabinet', { sideDepthLower: Math.round(yi(0)), sideDepthUpper: Math.round(yi(cabinet.H)) }),
-      t('overview.note.drawers', {
-        lowerSlideLength: cabinet.low.D,
-        lowerCompartment: cabinet.compLow,
-        upperSlideLength: cabinet.up.D,
-        upperCompartment: cabinet.compUp,
+      t('overview.note.cabinet', {
+        thickness: THICKNESS,
+        thinThickness: THICKNESS_9,
+        sideDepthLower: Math.round(backPanelInnerAt(0)),
+        sideDepthUpper: Math.round(backPanelInnerAt(cabinet.height)),
       }),
-      t('overview.note.wedge'),
-      t('overview.note.handles'),
-    ].forEach((l, i) => svg.text(60, 920 + i * 22, l, { anchor: 'start', size: 14, halo: false }));
+      t('overview.note.drawers', {
+        lowerSlideLength: cabinet.lowerDrawer.depth,
+        lowerCompartment: cabinet.lowerCompartment,
+        upperSlideLength: cabinet.upperDrawer.depth,
+        upperCompartment: cabinet.upperCompartment,
+      }),
+      t('overview.note.wedge', { gap: GAP }),
+      t('overview.note.handles', { spacing: HANDLE_SPACING }),
+    ].forEach((line, index) => svg.text(60, 920 + index * 22, line, { anchor: 'start', size: 14, halo: false }));
   });
 };

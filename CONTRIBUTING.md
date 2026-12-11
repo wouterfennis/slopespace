@@ -22,7 +22,7 @@ npm run example    # generates example/nl and example/en with the default dimens
 - **Tests for behaviour:** new logic gets a test in `test/`. A bugfix gets a test that fails without the fix.
 - **Snapshots:** if the cut list, sheet layout or parts list changes deliberately, run `npm run test:update` and explain in the pull request what changes and why.
 - **Example:** if the output for the default dimensions changes, run `npm run example` and include `example/` in the same commit.
-- **Dimensions from `dimensions.json` do not belong hardcoded in texts or drawings.** Derive them from the model (see `src/model.js`); fixed design choices are in `src/constants.js`.
+- **Dimensions from `dimensions.json` do not belong hardcoded in texts or drawings.** Derive them from the model (see `src/model/`); fixed design choices are in `src/constants.js`.
 - **Small and focused:** one topic per pull request.
 
 ## Design and safety changes

@@ -1,105 +1,120 @@
 'use strict';
-const { dim } = require('./svg');
-const { makeItems, pack } = require('./nesting');
+const { dimension } = require('./svg');
+const { makeItems, checkItemsFit, pack } = require('./nesting');
 const { CSV_FILES } = require('./output/files');
+const { THICKNESS, THICKNESS_9 } = require('./constants');
 
-// ================= nesting =================
+// Fill colours of the parts on the sheet layout, by part number.
+const PALETTE = [
+  '#e9b8b8',
+  '#f2d2a0',
+  '#f0e29a',
+  '#c8e3a8',
+  '#a9dcc4',
+  '#a8d6ea',
+  '#b9c3ef',
+  '#d4b7ec',
+  '#efb6d9',
+  '#d0d0d0',
+  '#f5c9a6',
+  '#bfe0e0',
+  '#e0cfa8',
+  '#c9d9a0',
+  '#e3b8c8',
+  '#b8c8e3',
+];
 
 // Distributes the parts over sheets and registers the drawing sheets. Returns { sheets18, sheets9, allSheets }.
-module.exports = function makeSheetLayout({ cfg, model, addPage, t }) {
-  const { SHEET_LENGTH, SHEET_WIDTH, KERF } = cfg;
+module.exports = function makeSheetLayout({ settings, model, addPage, t }) {
+  const { sheetLength, sheetWidth, kerf } = settings;
   const { parts } = model;
   const freeParts = parts
-    .filter((p) => p.grain === 'free')
-    .map((p) => p.n)
+    .filter((part) => part.grain === 'free')
+    .map((part) => part.number)
     .join(', ');
   const pairParts = parts
-    .filter((p) => p.pairEdge)
-    .map((p) => p.n)
+    .filter((part) => part.pairEdge)
+    .map((part) => part.number)
     .join(', ');
 
-  const options = { length: SHEET_LENGTH, width: SHEET_WIDTH, kerf: KERF };
-  const sheets18 = pack(makeItems(parts, t('material.plywood18'), KERF, t), options),
-    sheets9 = pack(makeItems(parts, t('material.plywood9'), KERF, t), options);
-  const allSheets = [...sheets18.map((s) => ({ s, mat: '18 mm' })), ...sheets9.map((s) => ({ s, mat: '9 mm' }))];
-  const palette = [
-    '#e9b8b8',
-    '#f2d2a0',
-    '#f0e29a',
-    '#c8e3a8',
-    '#a9dcc4',
-    '#a8d6ea',
-    '#b9c3ef',
-    '#d4b7ec',
-    '#efb6d9',
-    '#d0d0d0',
-    '#f5c9a6',
-    '#bfe0e0',
-    '#e0cfa8',
-    '#c9d9a0',
-    '#e3b8c8',
-    '#b8c8e3',
+  const sheet = { length: sheetLength, width: sheetWidth, kerf };
+  const itemsFor = (thickness) => {
+    const items = makeItems(parts, thickness, kerf, t);
+    checkItemsFit(items, sheet, t);
+    return items;
+  };
+  const sheets18 = pack(itemsFor(THICKNESS), sheet),
+    sheets9 = pack(itemsFor(THICKNESS_9), sheet);
+  const allSheets = [
+    ...sheets18.map((layout) => ({ layout, material: `${THICKNESS} mm` })),
+    ...sheets9.map((layout) => ({ layout, material: `${THICKNESS_9} mm` })),
   ];
-  allSheets.forEach((sh, si) => {
-    const used = sh.s.placed.reduce((a, q) => a + q.area, 0),
-      pct = Math.round((used / (SHEET_LENGTH * SHEET_WIDTH)) * 100);
-    sh.pct = pct;
-    addPage(t('sheetLayout.title', { number: si + 1, count: allSheets.length, material: sh.mat }), '1:1,8', (svg) => {
-      const sc = Math.min(0.55, 1360 / SHEET_LENGTH, 700 / SHEET_WIDTH),
-        ox = 40,
-        oy = 110;
-      svg.text(
-        ox,
-        oy - 40,
-        t('sheetLayout.heading', {
-          number: si + 1,
-          material: sh.mat,
-          sheetLength: SHEET_LENGTH,
-          sheetWidth: SHEET_WIDTH,
-          kerf: KERF,
-          percent: pct,
-        }),
-        { anchor: 'start', size: 16, weight: 'bold', halo: false },
-      );
-      svg.rect(ox, oy, SHEET_LENGTH * sc, SHEET_WIDTH * sc, { fill: '#f1f1f1', sw: 1.5 });
-      sh.s.placed.forEach((q) => {
-        const col = palette[(q.n - 1) % palette.length];
-        if (q.shapes)
-          q.shapes.forEach((poly) =>
-            svg.poly(
-              poly.map((p) => [ox + (q.x + p[0]) * sc, oy + (q.y + p[1]) * sc]),
-              { fill: col, sw: 1.1 },
-            ),
-          );
-        else svg.rect(ox + q.x * sc, oy + q.y * sc, q.pw * sc, q.ph * sc, { fill: col, sw: 1.1 });
-        const cx = ox + (q.x + q.pw / 2) * sc,
-          cy = oy + (q.y + q.ph / 2) * sc;
-        if (q.ph * sc > 34) {
-          svg.text(cx, cy - 6, `${q.n} · ${q.name}`, { size: 12 });
-          const rotated = q.rot ? t('sheetLayout.rotated') : '';
-          svg.text(cx, cy + 12, `${q.pw} × ${q.ph}${rotated}`, { size: 12 });
-        } else svg.text(cx, cy + 4, `${q.n} · ${q.pw} × ${q.ph}`, { size: 10 });
-      });
-      dim(svg, ox, oy + SHEET_WIDTH * sc, ox + SHEET_LENGTH * sc, oy + SHEET_WIDTH * sc, 24, String(SHEET_LENGTH));
-      dim(svg, ox + SHEET_LENGTH * sc, oy, ox + SHEET_LENGTH * sc, oy + SHEET_WIDTH * sc, -24, String(SHEET_WIDTH));
-      svg.text(ox, oy + SHEET_WIDTH * sc + 70, t('sheetLayout.note.numbers', { file: CSV_FILES.sheetLayout }), {
-        anchor: 'start',
-        size: 13,
-        halo: false,
-      });
-      svg.text(
-        ox,
-        oy + SHEET_WIDTH * sc + 92,
-        t('sheetLayout.note.grain', { sheetLength: SHEET_LENGTH, freeParts, pairParts }),
-        { anchor: 'start', size: 13, halo: false },
-      );
-      svg.text(ox, oy + SHEET_WIDTH * sc + 114, t('sheetLayout.note.sawOrder', { file: CSV_FILES.sawCuts }), {
-        anchor: 'start',
-        size: 13,
-        halo: false,
-      });
-    });
+  allSheets.forEach((entry, index) => {
+    const usedArea = entry.layout.placed.reduce((sum, placed) => sum + placed.area, 0);
+    entry.percent = Math.round((usedArea / (sheetLength * sheetWidth)) * 100);
+    addPage(
+      t('sheetLayout.title', { number: index + 1, count: allSheets.length, material: entry.material }),
+      '1:1,8',
+      (svg) => drawSheet(svg, entry, index),
+    );
   });
+
+  function drawSheet(svg, entry, index) {
+    const scale = Math.min(0.55, 1360 / sheetLength, 700 / sheetWidth),
+      originX = 40,
+      originY = 110;
+    const sheetBottom = originY + sheetWidth * scale;
+    svg.text(
+      originX,
+      originY - 40,
+      t('sheetLayout.heading', {
+        number: index + 1,
+        material: entry.material,
+        sheetLength,
+        sheetWidth,
+        kerf,
+        percent: entry.percent,
+      }),
+      { anchor: 'start', size: 16, weight: 'bold', halo: false },
+    );
+    svg.rect(originX, originY, sheetLength * scale, sheetWidth * scale, { fill: '#f1f1f1', strokeWidth: 1.5 });
+    entry.layout.placed.forEach((placed) => {
+      const color = PALETTE[(placed.number - 1) % PALETTE.length];
+      if (placed.shapes)
+        placed.shapes.forEach((shape) =>
+          svg.polygon(
+            shape.map((point) => [originX + (placed.x + point[0]) * scale, originY + (placed.y + point[1]) * scale]),
+            { fill: color, strokeWidth: 1.1 },
+          ),
+        );
+      else
+        svg.rect(
+          originX + placed.x * scale,
+          originY + placed.y * scale,
+          placed.placedWidth * scale,
+          placed.placedHeight * scale,
+          { fill: color, strokeWidth: 1.1 },
+        );
+      const centreX = originX + (placed.x + placed.placedWidth / 2) * scale,
+        centreY = originY + (placed.y + placed.placedHeight / 2) * scale;
+      if (placed.placedHeight * scale > 34) {
+        svg.text(centreX, centreY - 6, `${placed.number} · ${placed.name}`, { size: 12 });
+        const rotated = placed.rotated ? t('sheetLayout.rotated') : '';
+        svg.text(centreX, centreY + 12, `${placed.placedWidth} × ${placed.placedHeight}${rotated}`, { size: 12 });
+      } else
+        svg.text(centreX, centreY + 4, `${placed.number} · ${placed.placedWidth} × ${placed.placedHeight}`, {
+          size: 10,
+        });
+    });
+    const sheetRight = originX + sheetLength * scale;
+    dimension(svg, originX, sheetBottom, sheetRight, sheetBottom, 24, String(sheetLength));
+    dimension(svg, sheetRight, originY, sheetRight, sheetBottom, -24, String(sheetWidth));
+    const note = (offset, text) =>
+      svg.text(originX, sheetBottom + offset, text, { anchor: 'start', size: 13, halo: false });
+    note(70, t('sheetLayout.note.numbers', { file: CSV_FILES.sheetLayout }));
+    note(92, t('sheetLayout.note.grain', { sheetLength, freeParts, pairParts }));
+    note(114, t('sheetLayout.note.sawOrder', { file: CSV_FILES.sawCuts }));
+  }
 
   return { sheets18, sheets9, allSheets };
 };

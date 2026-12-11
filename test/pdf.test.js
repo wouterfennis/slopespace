@@ -12,7 +12,7 @@ const { dimensions, generate } = require('./helpers');
 const t = createTranslator('en');
 
 test('findChromium: CHROMIUM_PATH wins, then PATH, then well-known Windows locations', () => {
-  const exists = (p) => p === '/opt/c' || p === path.join('/usr/bin', 'chromium');
+  const exists = (candidate) => candidate === '/opt/c' || candidate === path.join('/usr/bin', 'chromium');
   assert.strictEqual(
     findChromium({ env: { CHROMIUM_PATH: '/opt/c', PATH: '/usr/bin' }, platform: 'linux', exists }),
     '/opt/c',
@@ -24,7 +24,11 @@ test('findChromium: CHROMIUM_PATH wins, then PATH, then well-known Windows locat
   );
   const edge = path.join('/pf', 'Microsoft/Edge/Application/msedge.exe');
   assert.strictEqual(
-    findChromium({ env: { ProgramFiles: '/pf', PATH: '' }, platform: 'win32', exists: (p) => p === edge }),
+    findChromium({
+      env: { ProgramFiles: '/pf', PATH: '' },
+      platform: 'win32',
+      exists: (candidate) => candidate === edge,
+    }),
     edge,
   );
   assert.strictEqual(findChromium({ env: { PATH: '/bin' }, platform: 'linux', exists: () => false }), null);
@@ -44,25 +48,25 @@ test('renderPdf: clear errors without Chromium, on failure, on timeout and when 
   try {
     await assert.rejects(run(null), /No Chromium found/);
     await assert.rejects(
-      run('x', (c, a, o, cb) => cb(new Error('exit 1\nstack'))),
+      run('x', (command, args, options, callback) => callback(new Error('exit 1\nstack'))),
       /Could not create the PDF: exit 1$/,
     );
     await assert.rejects(
-      run('x', (c, a, o, cb) => cb(Object.assign(new Error('x'), { killed: true }))),
+      run('x', (command, args, options, callback) => callback(Object.assign(new Error('x'), { killed: true }))),
       /timed out/,
     );
     await assert.rejects(
-      run('x', (c, a, o, cb) => cb(null)),
+      run('x', (command, args, options, callback) => callback(null)),
       /did not write a file/,
     );
     let seen;
-    await run('x', (c, a, o, cb) => {
-      seen = { c, o };
+    await run('x', (command, args, options, callback) => {
+      seen = { command, options };
       fs.writeFileSync(pdfFile, '%PDF');
-      cb(null);
+      callback(null);
     });
-    assert.strictEqual(seen.c, 'x');
-    assert.strictEqual(seen.o.timeout, 60000);
+    assert.strictEqual(seen.command, 'x');
+    assert.strictEqual(seen.options.timeout, 60000);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -75,14 +79,14 @@ test('renderPdf: removes stale and partial files so they never pass for a result
   try {
     fs.writeFileSync(pdfFile, 'stale');
     await assert.rejects(
-      run((c, a, o, cb) => cb(null)),
+      run((command, args, options, callback) => callback(null)),
       /did not write a file/,
     );
     assert.ok(!fs.existsSync(pdfFile));
     await assert.rejects(
-      run((c, a, o, cb) => {
+      run((command, args, options, callback) => {
         fs.writeFileSync(pdfFile, '%PDF partial');
-        cb(Object.assign(new Error('x'), { killed: true }));
+        callback(Object.assign(new Error('x'), { killed: true }));
       }),
       /timed out/,
     );
@@ -93,33 +97,33 @@ test('renderPdf: removes stale and partial files so they never pass for a result
 });
 
 test('CLI --pdf without Chromium fails with a message, not a stack trace', () => {
-  const r = generate(dimensions(), ['--pdf'], { CHROMIUM_PATH: path.join(os.tmpdir(), 'no-such-browser'), PATH: '' });
-  assert.strictEqual(r.status, 1);
-  assert.match(r.stderr, /^Error: No Chromium found/);
-  assert.doesNotMatch(r.stderr, /\n\s+at /);
-  r.cleanUp();
+  const run = generate(dimensions(), ['--pdf'], { CHROMIUM_PATH: path.join(os.tmpdir(), 'no-such-browser'), PATH: '' });
+  assert.strictEqual(run.status, 1);
+  assert.match(run.stderr, /^Error: No Chromium found/);
+  assert.doesNotMatch(run.stderr, /\n\s+at /);
+  run.cleanUp();
 });
 
 test(
   'integration: real PDF has sheets + 2 text pages, A3 landscape (skipped without Chromium)',
   { skip: !findChromium() },
   () => {
-    const r = generate(dimensions(), ['--pdf']);
+    const run = generate(dimensions(), ['--pdf']);
     try {
-      assert.strictEqual(r.status, 0, r.stderr);
-      const pdf = fs.readFileSync(path.join(r.map, 'drawing-book.pdf')).toString('latin1');
+      assert.strictEqual(run.status, 0, run.stderr);
+      const pdf = fs.readFileSync(path.join(run.outDir, 'drawing-book.pdf')).toString('latin1');
       const pages = pdf.match(/\/Type\s*\/Page[^s]/g) || [];
-      const svgs = fs.readdirSync(r.map).filter((f) => f.endsWith('.svg')).length;
+      const svgs = fs.readdirSync(run.outDir).filter((file) => file.endsWith('.svg')).length;
       assert.strictEqual(pages.length, svgs + 2);
       for (const box of pdf.match(/\/MediaBox\s*\[[^\]]*\]/g)) {
-        const [w, h] = box
+        const [width, height] = box
           .match(/[\d.]+/g)
           .map(Number)
           .slice(-2);
-        assert.ok(Math.abs(w - 1190.55) < 3 && Math.abs(h - 841.89) < 3, box);
+        assert.ok(Math.abs(width - 1190.55) < 3 && Math.abs(height - 841.89) < 3, box);
       }
     } finally {
-      r.cleanUp();
+      run.cleanUp();
     }
   },
 );

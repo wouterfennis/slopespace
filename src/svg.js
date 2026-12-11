@@ -2,215 +2,299 @@
 const { createTranslator } = require('./i18n');
 
 // ================= svg helpers =================
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escapeXml = (text) =>
+  String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const DIMENSION_COLOR = '#1a4fa0';
+
+// Drawing options (all optional): stroke, strokeWidth, fill, dash; for text also size, anchor, weight, rotation,
+// halo (white outline behind the text, default on).
 class Svg {
-  static n = 0;
-  constructor(w, h, fmt = createTranslator().fmt) {
-    this.fmt = fmt;
-    this.w = w;
-    this.h = h;
-    this.e = [];
-    this.id = ++Svg.n;
+  static count = 0;
+  constructor(width, height, formatNumber = createTranslator().formatNumber) {
+    this.formatNumber = formatNumber;
+    this.width = width;
+    this.height = height;
+    this.elements = [];
+    this.id = ++Svg.count;
   }
-  raw(s) {
-    this.e.push(s);
+  raw(markup) {
+    this.elements.push(markup);
   }
-  st(o) {
-    const stroke = o.stroke === undefined ? '#111' : o.stroke;
+  strokeAttributes(options) {
+    const stroke = options.stroke === undefined ? '#111' : options.stroke;
     return (
-      `stroke="${stroke}" stroke-width="${o.sw || 1}" fill="${o.fill || 'none'}"` +
-      (o.dash ? ` stroke-dasharray="${o.dash}"` : '') +
+      `stroke="${stroke}" stroke-width="${options.strokeWidth || 1}" fill="${options.fill || 'none'}"` +
+      (options.dash ? ` stroke-dasharray="${options.dash}"` : '') +
       ' stroke-linejoin="round"'
     );
   }
-  line(x1, y1, x2, y2, o = {}) {
+  line(x1, y1, x2, y2, options = {}) {
     this.raw(
-      `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" ${this.st(o)}/>`,
+      `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" ${this.strokeAttributes(options)}/>`,
     );
   }
-  rect(x, y, w, h, o = {}) {
+  rect(x, y, width, height, options = {}) {
     this.raw(
-      `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" ${this.st(o)}/>`,
+      `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${width.toFixed(2)}" height="${height.toFixed(2)}" ${this.strokeAttributes(options)}/>`,
     );
   }
-  poly(pts, o = {}) {
-    this.raw(`<polygon points="${pts.map((p) => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(' ')}" ${this.st(o)}/>`);
-  }
-  circle(x, y, r, o = {}) {
-    this.raw(`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r.toFixed(2)}" ${this.st(o)}/>`);
-  }
-  text(x, y, s, o = {}) {
+  polygon(points, options = {}) {
     this.raw(
-      `<text transform="translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${o.rot || 0})" font-size="${o.size || 13}" text-anchor="${o.anchor || 'middle'}" fill="${o.fill || '#111'}" font-weight="${o.weight || 'normal'}"` +
-        (o.halo === false ? '' : ' stroke="#fff" stroke-width="3.5" paint-order="stroke"') +
-        `>${esc(s)}</text>`,
+      `<polygon points="${points.map((point) => point[0].toFixed(2) + ',' + point[1].toFixed(2)).join(' ')}" ${this.strokeAttributes(options)}/>`,
+    );
+  }
+  circle(x, y, radius, options = {}) {
+    this.raw(
+      `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${radius.toFixed(2)}" ${this.strokeAttributes(options)}/>`,
+    );
+  }
+  text(x, y, text, options = {}) {
+    this.raw(
+      `<text transform="translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${options.rotation || 0})" font-size="${options.size || 13}" text-anchor="${options.anchor || 'middle'}" fill="${options.fill || '#111'}" font-weight="${options.weight || 'normal'}"` +
+        (options.halo === false ? '' : ' stroke="#fff" stroke-width="3.5" paint-order="stroke"') +
+        `>${escapeXml(text)}</text>`,
     );
   }
   toString() {
     return (
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.w} ${this.h}" font-family="Arial, Helvetica, sans-serif">` +
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.width} ${this.height}" font-family="Arial, Helvetica, sans-serif">` +
       `<defs><pattern id="hatch${this.id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#444" stroke-width="1"/></pattern></defs>` +
-      `<rect width="${this.w}" height="${this.h}" fill="#fff"/>` +
-      this.e.join('').split('url(#hatch)').join(`url(#hatch${this.id})`) +
+      `<rect width="${this.width}" height="${this.height}" fill="#fff"/>` +
+      this.elements.join('').split('url(#hatch)').join(`url(#hatch${this.id})`) +
       '</svg>'
     );
   }
 }
-function arrow(svg, tx, ty, dx, dy, s) {
-  const px = -dy,
-    py = dx;
-  svg.poly(
+
+// Arrow head with its tip at (tipX, tipY), pointing against the unit direction (directionX, directionY).
+function arrow(svg, tipX, tipY, directionX, directionY, size) {
+  const perpendicularX = -directionY,
+    perpendicularY = directionX;
+  svg.polygon(
     [
-      [tx, ty],
-      [tx + dx * s + px * s * 0.3, ty + dy * s + py * s * 0.3],
-      [tx + dx * s - px * s * 0.3, ty + dy * s - py * s * 0.3],
+      [tipX, tipY],
+      [tipX + directionX * size + perpendicularX * size * 0.3, tipY + directionY * size + perpendicularY * size * 0.3],
+      [tipX + directionX * size - perpendicularX * size * 0.3, tipY + directionY * size - perpendicularY * size * 0.3],
     ],
-    { stroke: '#1a4fa0', fill: '#1a4fa0', sw: 0.5 },
+    { stroke: DIMENSION_COLOR, fill: DIMENSION_COLOR, strokeWidth: 0.5 },
   );
 }
-function dim(svg, x1, y1, x2, y2, off, label, o = {}) {
-  const dx = x2 - x1,
-    dy = y2 - y1,
-    len = Math.hypot(dx, dy);
-  if (len < 0.5) return;
-  const ux = dx / len,
-    uy = dy / len,
-    nx = -uy,
-    ny = ux,
-    sg = Math.sign(off) || 1;
-  const ax = x1 + nx * off,
-    ay = y1 + ny * off,
-    bx = x2 + nx * off,
-    by = y2 + ny * off;
-  const st = { stroke: '#1a4fa0', sw: 0.8 };
-  svg.line(x1 + nx * sg * 3, y1 + ny * sg * 3, ax + nx * sg * 5, ay + ny * sg * 5, st);
-  svg.line(x2 + nx * sg * 3, y2 + ny * sg * 3, bx + nx * sg * 5, by + ny * sg * 5, st);
-  svg.line(ax, ay, bx, by, st);
-  const as = o.arrow || 6;
-  if (len > as * 3) {
-    arrow(svg, ax, ay, ux, uy, as);
-    arrow(svg, bx, by, -ux, -uy, as);
+
+// Dimension line between two points, `offset` px beside them, with a label. options: arrow (size), size (font).
+function dimension(svg, x1, y1, x2, y2, offset, label, options = {}) {
+  const deltaX = x2 - x1,
+    deltaY = y2 - y1,
+    length = Math.hypot(deltaX, deltaY);
+  if (length < 0.5) return;
+  const unitX = deltaX / length,
+    unitY = deltaY / length,
+    normalX = -unitY,
+    normalY = unitX,
+    side = Math.sign(offset) || 1;
+  const startX = x1 + normalX * offset,
+    startY = y1 + normalY * offset,
+    endX = x2 + normalX * offset,
+    endY = y2 + normalY * offset;
+  const lineStyle = { stroke: DIMENSION_COLOR, strokeWidth: 0.8 };
+  svg.line(
+    x1 + normalX * side * 3,
+    y1 + normalY * side * 3,
+    startX + normalX * side * 5,
+    startY + normalY * side * 5,
+    lineStyle,
+  );
+  svg.line(
+    x2 + normalX * side * 3,
+    y2 + normalY * side * 3,
+    endX + normalX * side * 5,
+    endY + normalY * side * 5,
+    lineStyle,
+  );
+  svg.line(startX, startY, endX, endY, lineStyle);
+  const arrowSize = options.arrow || 6;
+  if (length > arrowSize * 3) {
+    arrow(svg, startX, startY, unitX, unitY, arrowSize);
+    arrow(svg, endX, endY, -unitX, -unitY, arrowSize);
   } else {
-    arrow(svg, ax, ay, -ux, -uy, as);
-    arrow(svg, bx, by, ux, uy, as);
-    svg.line(ax - ux * 14, ay - uy * 14, ax, ay, st);
-    svg.line(bx + ux * 14, by + uy * 14, bx, by, st);
+    // too short for arrows inside: arrows outside, pointing inwards
+    arrow(svg, startX, startY, -unitX, -unitY, arrowSize);
+    arrow(svg, endX, endY, unitX, unitY, arrowSize);
+    svg.line(startX - unitX * 14, startY - unitY * 14, startX, startY, lineStyle);
+    svg.line(endX + unitX * 14, endY + unitY * 14, endX, endY, lineStyle);
   }
-  let ang = (Math.atan2(dy, dx) * 180) / Math.PI;
-  if (ang > 90) ang -= 180;
-  if (ang < -90) ang += 180;
+  let angle = (Math.atan2(deltaY, deltaX) * 180) / Math.PI;
+  if (angle > 90) angle -= 180;
+  if (angle < -90) angle += 180;
   svg.raw(
-    `<text transform="translate(${((ax + bx) / 2).toFixed(1)},${((ay + by) / 2).toFixed(1)}) rotate(${ang.toFixed(1)})" font-size="${o.size || 12}" text-anchor="middle" dy="-3" fill="#1a4fa0" stroke="#fff" stroke-width="3.5" paint-order="stroke">${esc(label)}</text>`,
+    `<text transform="translate(${((startX + endX) / 2).toFixed(1)},${((startY + endY) / 2).toFixed(1)}) rotate(${angle.toFixed(1)})" font-size="${options.size || 12}" text-anchor="middle" dy="-3" fill="${DIMENSION_COLOR}" stroke="#fff" stroke-width="3.5" paint-order="stroke">${escapeXml(label)}</text>`,
   );
 }
-function chain(svg, pts, off, X, Y, horiz, fixed, o = {}) {
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i],
-      b = pts[i + 1];
-    if (horiz) dim(svg, X(a), fixed, X(b), fixed, off, svg.fmt(b - a), o);
-    else dim(svg, fixed, Y(a), fixed, Y(b), off, svg.fmt(b - a), o);
+
+// Chain of dimensions between consecutive positions. horizontal: positions are along x (toX), at y = fixed;
+// otherwise along y (toY), at x = fixed.
+function dimensionChain(svg, positions, offset, toX, toY, horizontal, fixed, options = {}) {
+  for (let i = 0; i < positions.length - 1; i++) {
+    const from = positions[i],
+      to = positions[i + 1];
+    if (horizontal) dimension(svg, toX(from), fixed, toX(to), fixed, offset, svg.formatNumber(to - from), options);
+    else dimension(svg, fixed, toY(from), fixed, toY(to), offset, svg.formatNumber(to - from), options);
   }
 }
 
-// ================= iso =================
-const C30 = Math.cos(Math.PI / 6);
-const mkIso = (s, ox, oy) => (x, y, z) => [ox + (x + y) * C30 * s, oy + ((x - y) * 0.5 - z) * s];
-function fitIso(pts, rx, ry, rw, rh) {
-  const I1 = mkIso(1, 0, 0);
-  const q = pts.map((p) => I1(...p));
-  const x0 = Math.min(...q.map((a) => a[0])),
-    x1 = Math.max(...q.map((a) => a[0])),
-    y0 = Math.min(...q.map((a) => a[1])),
-    y1 = Math.max(...q.map((a) => a[1]));
-  const sc = Math.min(rw / (x1 - x0), rh / (y1 - y0));
-  return mkIso(sc, rx - x0 * sc + (rw - (x1 - x0) * sc) / 2, ry - y0 * sc + (rh - (y1 - y0) * sc) / 2);
+// ================= isometric projection =================
+const COS_30 = Math.cos(Math.PI / 6);
+const makeIsometric = (scale, originX, originY) => (x, y, z) => [
+  originX + (x + y) * COS_30 * scale,
+  originY + ((x - y) * 0.5 - z) * scale,
+];
+// Projection that fits the box spanned by `points` into the rectangle (left, top, width, height), centred.
+function fitIsometric(points, left, top, width, height) {
+  const unitProjection = makeIsometric(1, 0, 0);
+  const projected = points.map((point) => unitProjection(...point));
+  const minX = Math.min(...projected.map((point) => point[0])),
+    maxX = Math.max(...projected.map((point) => point[0])),
+    minY = Math.min(...projected.map((point) => point[1])),
+    maxY = Math.max(...projected.map((point) => point[1]));
+  const scale = Math.min(width / (maxX - minX), height / (maxY - minY));
+  return makeIsometric(
+    scale,
+    left - minX * scale + (width - (maxX - minX) * scale) / 2,
+    top - minY * scale + (height - (maxY - minY) * scale) / 2,
+  );
 }
-function shade(hex, f) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = (n >> 16) & 255,
-    g = (n >> 8) & 255,
-    b = n & 255;
-  const c = (v) => Math.max(0, Math.min(255, Math.round(v * f)));
-  return '#' + [c(r), c(g), c(b)].map((v) => v.toString(16).padStart(2, '0')).join('');
+// Colour (#rrggbb) made lighter (factor > 1) or darker (factor < 1).
+function shade(hex, factor) {
+  const value = parseInt(hex.slice(1), 16);
+  const red = (value >> 16) & 255,
+    green = (value >> 8) & 255,
+    blue = value & 255;
+  const channel = (level) => Math.max(0, Math.min(255, Math.round(level * factor)));
+  return (
+    '#' + [channel(red), channel(green), channel(blue)].map((level) => level.toString(16).padStart(2, '0')).join('')
+  );
 }
-const rectYZ = (y0, z0, y1, z1) => [
+// Rectangle in the (y, z) plane.
+const rectangleYZ = (y0, z0, y1, z1) => [
   [y0, z0],
   [y1, z0],
   [y1, z1],
   [y0, z1],
 ];
-function prism(svg, I, x0, x1, poly, col, o = {}) {
-  const n = poly.length,
-    lw = o.sw || 0.9;
-  for (let i = 0; i < n; i++) {
-    const a = poly[i],
-      b = poly[(i + 1) % n];
-    const dy = b[0] - a[0],
-      dz = b[1] - a[1];
-    const ny = dz,
-      nz = -dy;
-    if (-ny + nz > 1e-6) {
-      const f = [I(x0, a[0], a[1]), I(x1, a[0], a[1]), I(x1, b[0], b[1]), I(x0, b[0], b[1])];
-      svg.poly(f, { fill: shade(col, Math.abs(nz) > Math.abs(ny) ? 1.08 : 1.0), sw: lw });
+// Solid made by extruding a (y, z) outline from x0 to x1; only faces turned towards the viewer are drawn.
+function prism(svg, project, x0, x1, outline, color, options = {}) {
+  const count = outline.length,
+    lineWidth = options.strokeWidth || 0.9;
+  // The outward normal of an edge depends on the direction the outline runs; works for both directions.
+  const doubleArea = outline.reduce((sum, point, i) => {
+    const next = outline[(i + 1) % count];
+    return sum + point[0] * next[1] - next[0] * point[1];
+  }, 0);
+  const orientation = doubleArea < 0 ? -1 : 1;
+  for (let i = 0; i < count; i++) {
+    const from = outline[i],
+      to = outline[(i + 1) % count];
+    const deltaY = to[0] - from[0],
+      deltaZ = to[1] - from[1];
+    const normalY = deltaZ * orientation,
+      normalZ = -deltaY * orientation;
+    if (-normalY + normalZ > 1e-6) {
+      const face = [
+        project(x0, from[0], from[1]),
+        project(x1, from[0], from[1]),
+        project(x1, to[0], to[1]),
+        project(x0, to[0], to[1]),
+      ];
+      svg.polygon(face, {
+        fill: shade(color, Math.abs(normalZ) > Math.abs(normalY) ? 1.08 : 1.0),
+        strokeWidth: lineWidth,
+      });
     }
   }
-  svg.poly(
-    poly.map((p) => I(x1, p[0], p[1])),
-    { fill: shade(col, 0.82), sw: lw },
+  svg.polygon(
+    outline.map((point) => project(x1, point[0], point[1])),
+    { fill: shade(color, 0.82), strokeWidth: lineWidth },
   );
 }
-function callout(svg, p, n) {
-  svg.circle(p[0], p[1], 10, { fill: '#fff', stroke: '#c0392b', sw: 1.4 });
-  svg.text(p[0], p[1] + 4.3, n, { size: 12, weight: 'bold', fill: '#c0392b', halo: false });
+// Part number in a circle.
+function callout(svg, point, number) {
+  svg.circle(point[0], point[1], 10, { fill: '#fff', stroke: '#c0392b', strokeWidth: 1.4 });
+  svg.text(point[0], point[1] + 4.3, number, { size: 12, weight: 'bold', fill: '#c0392b', halo: false });
 }
-function explode(svg, I, items, calls = true) {
-  const prep = items.map((it) => {
-    const d = it.off || [0, 0, 0];
-    const poly = it.poly.map((p) => [p[0] + d[1], p[1] + d[2]]);
-    const cy = poly.reduce((a, p) => a + p[0], 0) / poly.length,
-      cz = poly.reduce((a, p) => a + p[1], 0) / poly.length;
-    const x0 = it.x[0] + d[0],
-      x1 = it.x[1] + d[0];
-    return { ...it, poly, x0, x1, c: [(x0 + x1) / 2, cy, cz], key: (x0 + x1) / 2 - cy + cz * 0.9 };
+// Exploded view. items: { number, x: [x0, x1], outline (y, z), offset: [x, y, z] (moved out), color }.
+function explodedView(svg, project, items, withCallouts = true) {
+  const prepared = items.map((item) => {
+    const offset = item.offset || [0, 0, 0];
+    const outline = item.outline.map((point) => [point[0] + offset[1], point[1] + offset[2]]);
+    const centreY = outline.reduce((sum, point) => sum + point[0], 0) / outline.length,
+      centreZ = outline.reduce((sum, point) => sum + point[1], 0) / outline.length;
+    const x0 = item.x[0] + offset[0],
+      x1 = item.x[1] + offset[0];
+    // drawing order: back to front
+    return {
+      ...item,
+      outline,
+      x0,
+      x1,
+      centre: [(x0 + x1) / 2, centreY, centreZ],
+      order: (x0 + x1) / 2 - centreY + centreZ * 0.9,
+    };
   });
-  prep.forEach((it) => {
-    const d = it.off || [0, 0, 0];
-    if (d[0] || d[1] || d[2])
-      svg.line(...I(it.c[0] - d[0], it.c[1] - d[1], it.c[2] - d[2]), ...I(...it.c), {
-        stroke: '#888',
-        dash: '5,4',
-        sw: 0.8,
-      });
+  prepared.forEach((item) => {
+    const offset = item.offset || [0, 0, 0];
+    if (offset[0] || offset[1] || offset[2])
+      svg.line(
+        ...project(item.centre[0] - offset[0], item.centre[1] - offset[1], item.centre[2] - offset[2]),
+        ...project(...item.centre),
+        { stroke: '#888', dash: '5,4', strokeWidth: 0.8 },
+      );
   });
-  prep.sort((a, b) => a.key - b.key).forEach((it) => prism(svg, I, it.x0, it.x1, it.poly, it.col));
-  if (calls)
-    prep.forEach((it) => {
-      const ys = it.poly.map((p) => p[0]),
-        zs = it.poly.map((p) => p[1]);
-      const y0 = Math.min(...ys),
-        y1 = Math.max(...ys),
-        z0 = Math.min(...zs),
-        z1 = Math.max(...zs);
-      let p;
-      if (z1 - z0 <= 60 && it.x1 - it.x0 > 100) p = I((it.x0 + it.x1) / 2, (y0 + y1) / 2, z1);
-      else if (it.x1 - it.x0 <= 20) p = I(it.x1, (y0 + y1) / 2, (z0 + z1) / 2);
-      else p = I((it.x0 + it.x1) / 2, y0, (z0 + z1) / 2);
-      callout(svg, p, it.n);
+  prepared
+    .sort((a, b) => a.order - b.order)
+    .forEach((item) => prism(svg, project, item.x0, item.x1, item.outline, item.color));
+  if (withCallouts)
+    prepared.forEach((item) => {
+      const depths = item.outline.map((point) => point[0]),
+        heights = item.outline.map((point) => point[1]);
+      const minY = Math.min(...depths),
+        maxY = Math.max(...depths),
+        minZ = Math.min(...heights),
+        maxZ = Math.max(...heights);
+      let point;
+      if (maxZ - minZ <= 60 && item.x1 - item.x0 > 100)
+        point = project((item.x0 + item.x1) / 2, (minY + maxY) / 2, maxZ);
+      else if (item.x1 - item.x0 <= 20) point = project(item.x1, (minY + maxY) / 2, (minZ + maxZ) / 2);
+      else point = project((item.x0 + item.x1) / 2, minY, (minZ + maxZ) / 2);
+      callout(svg, point, item.number);
     });
 }
 
 // ids: keys of the parts that appear in the legend
 const legend = (svg, x, y, ids, part, t) => {
   svg.text(x, y, t('legend.heading'), { anchor: 'start', size: 15, weight: 'bold', halo: false });
-  ids.forEach((id, i) => {
-    const p = part(id);
-    callout(svg, [x + 10, y + 28 + i * 28], p.n);
-    svg.text(x + 30, y + 33 + i * 28, `${p.qty}× ${p.name} — ${p.L} × ${p.W} × ${p.t}`, {
-      anchor: 'start',
-      size: 14,
-      halo: false,
-    });
+  ids.forEach((id, index) => {
+    const shown = part(id);
+    callout(svg, [x + 10, y + 28 + index * 28], shown.number);
+    svg.text(
+      x + 30,
+      y + 33 + index * 28,
+      `${shown.quantity}× ${shown.name} — ${shown.length} × ${shown.width} × ${shown.thickness}`,
+      { anchor: 'start', size: 14, halo: false },
+    );
   });
 };
 
-module.exports = { esc, Svg, arrow, dim, chain, mkIso, fitIso, shade, rectYZ, prism, callout, explode, legend };
+module.exports = {
+  escapeXml,
+  Svg,
+  arrow,
+  dimension,
+  dimensionChain,
+  makeIsometric,
+  fitIsometric,
+  shade,
+  rectangleYZ,
+  prism,
+  callout,
+  explodedView,
+  legend,
+};
