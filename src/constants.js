@@ -73,7 +73,20 @@ const SPARE_SCREWS = { cabinet: 5, corners: 6, backPanel: 10, frontPanels: 10 };
 const CHECK_STEP = 100; // distance between the height measuring points along the depth (or a multiple of it)
 const CHECK_MAX_STATIONS = 10; // at most this many height measuring points
 
-const DENSITY = 680; // kg/m³ plywood
+// Plywood types for the weight table, density in kg/m³ (guide values from manufacturer and shop data, 2026-12):
+// birch: Metsä Wood and WISA datasheets (9 mm 6.1, 18 mm 12.2 kg/m²); okoume: 18 mm board 1250 × 610 of 6.9 kg;
+// poplar: 18 mm sheet 2440 × 1220 of 24.9 kg; falcata (lightweight): 9 and 18 mm sheets 2440 × 1220 of 10.7 and 21.4 kg;
+// softwood: spruce from the Metsä Wood and WISA datasheets (460); pine 18 mm sheets 2440 × 1220 of 22.5 to 29.1 kg (500).
+const PLYWOOD_TYPES = [
+  // key = translation key of the name
+  { key: 'plywood.birch', density: 680 },
+  { key: 'plywood.okoume', density: 500 },
+  { key: 'plywood.pine', density: 500 },
+  { key: 'plywood.poplar', density: 470 },
+  { key: 'plywood.spruce', density: 460 },
+  { key: 'plywood.falcata', density: 400 },
+];
+const DENSITY = PLYWOOD_TYPES[0].density; // kg/m³ plywood the book calculates with (birch)
 const ASSUMED_CONTENTS_KG = [10, 20]; // assumed weight of clothes in a drawer (low, high)
 
 module.exports = {
@@ -118,5 +131,6 @@ module.exports = {
   CHECK_STEP,
   CHECK_MAX_STATIONS,
   DENSITY,
+  PLYWOOD_TYPES,
   ASSUMED_CONTENTS_KG,
 };

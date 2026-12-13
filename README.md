@@ -16,7 +16,7 @@ No dependencies to run it: only [Node.js](https://nodejs.org) (version 26 or new
 
 | Output                                             | Contents                                                                                                                                                          |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `drawing-book.html` (Dutch: `tekeningenboek.html`) | The whole book in one file, printable on A3 landscape: cut and parts list, assembly steps, all drawings                                                           |
+| `drawing-book.html` (Dutch: `tekeningenboek.html`) | The whole book in one file, printable on A3 landscape: cut and parts list, assembly steps, weight and load capacity, all drawings                                                           |
 | `*.svg` (17 sheets, names follow the language)     | Isometric overview, check measurements for the installation space, front and side views, sections, exploded views, parts with holes and dimensions, sheet layouts |
 | `cut-list.csv`                                     | All parts with dimensions, quantity, material and grain                                                                                                           |
 | `sheet-layout.csv`                                 | Position of every part on every sheet                                                                                                                             |
@@ -139,7 +139,9 @@ Fixed assumptions in the code (see [src/constants.js](src/constants.js)):
 - Sloped back panel, 3 mm below the ceiling, in one piece over the full width.
 - Wedge-shaped drawers: the sides follow the roof slope with 10 mm clearance; ball-bearing slides 45 mm high.
 - Overlay drawer fronts of 9 mm plywood (`FRONT_THICKNESS` in `src/constants.js`), glued and screwed (4×25 from the inside) onto the 18 mm front of the drawer box, with a 3 mm gap at the boundary between the drawers; two handle bars per drawer, 160 mm centre to centre.
-- Weights calculated with plywood of 680 kg/m³ and 10 to 20 kg of clothes per drawer.
+- Weights calculated with birch plywood of 680 kg/m³ and 10 to 20 kg of clothes per drawer. The page "Weight and load capacity"
+  compares birch, okoume, pine, poplar, spruce and falcata (`PLYWOOD_TYPES` in `src/constants.js`, guide values from manufacturer and
+  shop data) and shows how much load is left per drawer with slides of 45 kg per pair (`SLIDE_MIN_LOAD_KG`).
 
 Derived from your dimensions (so not fixed): the bevel angle of base and top, the thickness of the sloped
 back panel and the maximum slide length.

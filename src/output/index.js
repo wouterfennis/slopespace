@@ -4,7 +4,7 @@ const path = require('path');
 const { Svg } = require('../svg');
 const { PAGE_WIDTH, PAGE_HEIGHT, frame } = require('../page');
 const { cutListRows, sheetLayoutRows, sawCutRows, writeCsv } = require('./csv');
-const { weights } = require('./weight');
+const { weights, weightTable } = require('./weight');
 const { makePartsList } = require('./parts-list');
 const { makeAssembly } = require('./assembly');
 const { makeHtml } = require('./html');
@@ -47,7 +47,7 @@ function writeOutput({ settings, model, pages, nesting, outDir, verbose, quiet, 
   writeCsv(outDir, CSV_FILES.partsList, csvPartsList);
   fs.writeFileSync(
     path.join(outDir, bookFile(t)),
-    makeHtml({ settings, model, partsList, assembly, nesting, pageSvgs, t }),
+    makeHtml({ settings, model, partsList, assembly, weightTable: weightTable(model, settings), nesting, pageSvgs, t }),
   );
 
   if (!quiet) {
