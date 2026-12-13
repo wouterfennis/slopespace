@@ -62,7 +62,9 @@ const SCREWS = {
   frontPanel: { diameter: 4, length: 25, clearanceHole: 4 }, // through the drawer front into the front panel; also battens
 };
 const HANDLE_BOLT = { thread: 4, hole: 4.5 }; // M4 bolts for the handle bars, through front panel and drawer front
-const SLIDE_MIN_LOAD_KG = 60; // load capacity per pair of slides to buy
+// Load capacity per pair of slides to buy. 45 kg per pair is the usual rating of 45 mm high ball-bearing slides sold in
+// the Netherlands (Topslide 757, Hettich KA 5632, SO-TECH KV1-45; checked 2026-12); stronger slides are taller.
+const SLIDE_MIN_LOAD_KG = 45;
 const SQUARENESS_TOLERANCE = 1; // largest allowed difference between the diagonals of the cabinet front
 // Spare screws added to the counts in the parts list.
 const SPARE_SCREWS = { cabinet: 5, corners: 6, backPanel: 10, frontPanels: 10 };

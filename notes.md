@@ -37,7 +37,10 @@ Goal: drawings to cut and assemble from.
 ## Open points / risks
 
 - Slides of 650 mm are not available everywhere (often max 600). The upper slide can be 350 mm at most.
-- Wide drawers (1534 mm) are heavy: an empty lower drawer is about 23 kg. Choose slides of >= 60 kg per pair.
+- Wide drawers (1534 mm) are heavy: an empty lower drawer is about 23 kg (birch). The book now asks for slides of >= 45 kg
+  per pair: 45 mm high slides with 60 kg are hardly sold in the Netherlands (Topslide 757, Hettich KA 5632 and SO-TECH
+  KV1-45 are all 45 kg per pair, checked 2026-12); heavy-duty slides (75 kg) are 53 mm high, which `SLIDE_HEIGHT` does
+  not support. With 45 kg the default lower drawer leaves about 22 kg for the contents. Not tested physically.
   Alternative: a middle divider (2 compartments, 4 drawers) = lighter and stiffer. Not built into the generator.
 - Profile, wall and skirting must be measured on site before cutting.
 - The top is only 56 mm deep; the cabinet gets its stiffness from the back panel and the fixing to the wall.

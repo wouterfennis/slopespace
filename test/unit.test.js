@@ -200,3 +200,20 @@ test('sawCuts: every cut stays on the sheet and crosses no piece', () => {
     for (let i = 1; i < cuts.length; i++) assert.ok(cuts[i].depth >= cuts[i - 1].depth, 'order');
   });
 });
+
+test('the slide load capacity in the texts comes from the constants, not from the catalogues', () => {
+  const constants = require('../src/constants');
+  for (const locale of ['nl', 'en']) {
+    const catalog = require(`../src/i18n/${locale}`);
+    assert.doesNotMatch(catalog['assembly.note.weight'], /d+ kg per/, locale);
+    assert.match(catalog['assembly.note.weight'], /{slideLoad}/, locale);
+  }
+  const run = require('./helpers').generate(dimensions(), ['--lang', 'nl']);
+  try {
+    assert.strictEqual(run.status, 0, run.stderr);
+    const book = require('fs').readFileSync(require('path').join(run.outDir, 'tekeningenboek.html'), 'utf8');
+    assert.ok(book.includes(`minimaal ${constants.SLIDE_MIN_LOAD_KG} kg per paar`), 'note uses the constant');
+  } finally {
+    run.cleanUp();
+  }
+});

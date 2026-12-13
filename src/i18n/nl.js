@@ -14,7 +14,7 @@ module.exports = {
   'assembly.note.wedge':
     'De bovenste lade is een wig: voorin {upperFrontHeight} mm hoog, achterin {upperBackHeight} mm. Dat past bij een schuine achterkant, maar is minder ruim dan een rechte lade.',
   'assembly.note.weight':
-    'Gewicht: een lege onderste lade weegt ca. {lowerWeight} kg, de bovenste ca. {upperWeight} kg (multiplex ca. {density} kg/m³). Met {contentsLow} tot {contentsHigh} kg kleding komt de onderste op {lowerTotalLow} tot {lowerTotalHigh} kg. Gebruik geleiders met een draagvermogen van minimaal 60 kg per paar.',
+    'Gewicht: een lege onderste lade weegt ca. {lowerWeight} kg, de bovenste ca. {upperWeight} kg (multiplex ca. {density} kg/m³). Met {contentsLow} tot {contentsHigh} kg kleding komt de onderste op {lowerTotalLow} tot {lowerTotalHigh} kg. Gebruik geleiders met een draagvermogen van minimaal {slideLoad} kg per paar.',
   'assembly.step.bevelNoTop':
     'Afschuinen: zaag de achterkant van de bodem ({baseNumber}) met het zaagblad {bevel}° gekanteld, zodat de lange zijde onderaan zit (zie maten in de tekening). De schuine achterwand ligt er dan vlak tegenaan.',
   'assembly.step.bevel':

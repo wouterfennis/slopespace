@@ -14,7 +14,7 @@ module.exports = {
   'assembly.note.wedge':
     'The upper drawer is a wedge: {upperFrontHeight} mm high at the front, {upperBackHeight} mm at the back. That suits a sloped back, but is less roomy than a straight drawer.',
   'assembly.note.weight':
-    'Weight: an empty lower drawer weighs about {lowerWeight} kg, the upper about {upperWeight} kg (plywood about {density} kg/m³). With {contentsLow} to {contentsHigh} kg of clothes the lower one comes to {lowerTotalLow} to {lowerTotalHigh} kg. Use slides with a load capacity of at least 60 kg per pair.',
+    'Weight: an empty lower drawer weighs about {lowerWeight} kg, the upper about {upperWeight} kg (plywood about {density} kg/m³). With {contentsLow} to {contentsHigh} kg of clothes the lower one comes to {lowerTotalLow} to {lowerTotalHigh} kg. Use slides with a load capacity of at least {slideLoad} kg per pair.',
   'assembly.step.bevelNoTop':
     'Bevelling: cut the back edge of the base ({baseNumber}) with the saw blade tilted {bevel}°, so that the long side is at the bottom (see dimensions in the drawing). The sloped back panel will lie flat against it.',
   'assembly.step.bevel':

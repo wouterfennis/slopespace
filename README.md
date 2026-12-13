@@ -146,7 +146,7 @@ back panel and the maximum slide length.
 
 Known limitations:
 
-- One wide cabinet over the full width, no middle divider. Wide drawers are heavy: choose slides of at least 60 kg per pair.
+- One wide cabinet over the full width, no middle divider. Wide drawers are heavy: 45 mm high slides are rated 45 kg per pair; stronger ones are taller and not supported.
 - Slides of 650 mm are not available everywhere.
 - Only this construction (two drawers on top of each other, sloped ceiling at the back).
 
