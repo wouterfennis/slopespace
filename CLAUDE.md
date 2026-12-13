@@ -1,6 +1,6 @@
 # Slopespace – working agreements for Claude
 
-Generator (Node.js ≥ 22, no runtime dependencies) that turns `dimensions.json` into a drawing book for a
+Generator (Node.js ≥ 26, no runtime dependencies) that turns `dimensions.json` into a drawing book for a
 two-drawer unit under a sloped roof ("knieschot", knee wall): SVG sheets, `drawing-book.html` (HTML) and four CSV files.
 See [README.md](README.md) for usage and [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules.
 
@@ -12,7 +12,7 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 (default `en`; CSV files are always English; see [plan 07](plans/07-english-and-bilingual.md) for what is left). Old commit messages stay Dutch.
 
 ## Commands
-- `npm run check` – Prettier check, ESLint and tests. Must be green before every commit (also runs in CI, Node 22 and 24).
+- `npm run check` – Prettier check, ESLint and tests. Must be green before every commit (also runs in CI on the latest Node LTS).
 - `npm run format` – apply Prettier.
 - `npm test` / `npm run test:update` – run tests / deliberately update snapshots.
 - `npm run example` – regenerate `example/nl` and `example/en` with the default dimensions.

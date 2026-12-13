@@ -10,7 +10,7 @@ plywood and ball-bearing drawer slides. You enter a few dimensions in `dimension
 book to cut and assemble from. Everything is calculated from your dimensions, so the sloped dimensions, the cut
 list and the sheet layout are also correct for a different installation space.
 
-No dependencies to run it: only [Node.js](https://nodejs.org) (version 22 or newer).
+No dependencies to run it: only [Node.js](https://nodejs.org) (version 26 or newer).
 
 ## What you get
 

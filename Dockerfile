@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:lts-alpine
 ENV NODE_ENV=production PORT=3000
 # PDF download needs Chromium (several hundred MB extra): build with --build-arg WITH_PDF=1.
 ARG WITH_PDF=0
