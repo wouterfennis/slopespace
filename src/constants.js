@@ -67,6 +67,10 @@ const SQUARENESS_TOLERANCE = 1; // largest allowed difference between the diagon
 // Spare screws added to the counts in the parts list.
 const SPARE_SCREWS = { cabinet: 5, corners: 6, backPanel: 10, frontPanels: 10 };
 
+// Check measurements in the installation space (sheet "check measurements").
+const CHECK_STEP = 100; // distance between the height measuring points along the depth (or a multiple of it)
+const CHECK_MAX_STATIONS = 10; // at most this many height measuring points
+
 const DENSITY = 680; // kg/m³ plywood
 const ASSUMED_CONTENTS_KG = [10, 20]; // assumed weight of clothes in a drawer (low, high)
 
@@ -109,6 +113,8 @@ module.exports = {
   SLIDE_MIN_LOAD_KG,
   SQUARENESS_TOLERANCE,
   SPARE_SCREWS,
+  CHECK_STEP,
+  CHECK_MAX_STATIONS,
   DENSITY,
   ASSUMED_CONTENTS_KG,
 };
