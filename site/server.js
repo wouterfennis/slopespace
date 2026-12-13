@@ -13,6 +13,7 @@ const { getAtPath, setAtPath } = require('../src/util');
 const { createTranslator, LOCALES, DEFAULT_LOCALE } = require('../src/i18n');
 const { renderPdf: defaultRenderPdf, findChromium } = require('../src/output/pdf');
 const { pdfFileName, bookFile } = require('../src/output/files');
+const { inlineMark } = require('./logo');
 
 const MAX_BODY = 10 * 1024;
 const RETENTION_MS = 60 * 60 * 1000;
@@ -120,7 +121,8 @@ const STYLE = `
   main { max-width:44rem; margin:0 auto; padding:1.5rem 1rem 3rem }
   h1 { margin:.2rem 0 .3rem } h2 { font-size:1.05rem; margin:0 0 .6rem; color:var(--acc) }
   p.lead { color:var(--muted); margin-top:0 }
-  header { display:flex; justify-content:flex-end }
+  header { display:flex; justify-content:space-between; align-items:center }
+  header a.brand { display:flex }
   header form { display:flex; gap:.5rem; align-items:center; color:var(--muted) }
   select { font:inherit; padding:.3rem; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg) }
   fieldset { border:1px solid var(--line); background:var(--card); border-radius:8px; margin:0 0 1rem; padding:1rem }
@@ -149,7 +151,7 @@ function page(t, nonce, title, content, langAction) {
 <html lang="${t.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>${STYLE}</style></head><body><main>
-<header><form method="get" action="${escapeHtml(langAction)}"><label for="lang">${escapeHtml(t('site.language'))}</label>
+<header><a class="brand" href="/">${inlineMark(escapeHtml(t('site.title')))}</a><form method="get" action="${escapeHtml(langAction)}"><label for="lang">${escapeHtml(t('site.language'))}</label>
 <select id="lang" name="lang">${options}</select><noscript><button type="submit">OK</button></noscript></form></header>
 ${content}
 <footer>${escapeHtml(t('site.disclaimer'))}</footer>

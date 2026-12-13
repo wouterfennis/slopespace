@@ -16,6 +16,7 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 - `npm run format` – apply Prettier.
 - `npm test` / `npm run test:update` – run tests / deliberately update snapshots.
 - `npm run example` – regenerate `example/nl` and `example/en` with the default dimensions.
+- `npm run logo` – rebuild `docs/branding/*.svg` (README logo) from the mark in `site/logo.js`; a test fails when they are stale.
 - `node generate.js [dimensions.json] [output dir] [--lang nl|en] [--pdf] [--verbose]` – run the generator. `out/` is gitignored.
 - `npm run site` – web server (`site/server.js`), also shipped as a Docker image (Podman works too).
 
@@ -24,6 +25,7 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 - `src/pages/*` drawing sheets · `src/svg.js`, `src/page.js` drawing helpers · `src/output/*` CSV/HTML/PDF (headless Chromium)/parts list/weight/assembly
 - `src/nesting.js`, `src/sheet-layout.js` sheet layout and saw cuts
 - `test/` unit, sensitivity, smoke and snapshot tests; `test/snapshot/*.csv` are the expected outputs
+- `site/logo.js` the logo mark (site header) · `docs/branding/` logo files for the README and the outlined name
 - `plans/` improvement plans (history and ongoing work) · `notes.md` design decisions and open risks
 
 ## Rules you must not break
