@@ -200,3 +200,49 @@ test('sawCuts: every cut stays on the sheet and crosses no piece', () => {
     for (let i = 1; i < cuts.length; i++) assert.ok(cuts[i].depth >= cuts[i - 1].depth, 'order');
   });
 });
+
+test('weightTable: weight scales with density and the load left is the slide capacity minus the empty drawer', () => {
+  const constants = require('../src/constants');
+  const { weights, weightTable } = require('../src/output/weight');
+  const { settings, model } = build();
+  const table = weightTable(model, settings);
+  assert.deepStrictEqual(
+    table.rows.map((row) => row.key),
+    constants.PLYWOOD_TYPES.map((type) => type.key),
+  );
+  assert.strictEqual(table.slideLoad, constants.SLIDE_MIN_LOAD_KG);
+  const book = weights(model);
+  for (const row of table.rows) {
+    const ratio = row.density / constants.DENSITY;
+    assert.ok(Math.abs(row.lowerDrawerWeight - book.lowerDrawerWeight * ratio) < 1e-9, row.key);
+    assert.ok(Math.abs(row.upperDrawerWeight - book.upperDrawerWeight * ratio) < 1e-9, row.key);
+    assert.strictEqual(row.lowerRemaining, constants.SLIDE_MIN_LOAD_KG - row.lowerDrawerWeight);
+    assert.strictEqual(row.upperRemaining, constants.SLIDE_MIN_LOAD_KG - row.upperDrawerWeight);
+    // kg/m² = density × thickness; a sheet weighs that times its area.
+    table.thicknesses.forEach((thickness, index) => {
+      assert.strictEqual(row.perSquareMetre[index], (row.density * thickness) / 1000);
+      const sheetArea = (settings.sheetLength * settings.sheetWidth) / 1e6;
+      assert.ok(Math.abs(row.perSheet[index] - row.perSquareMetre[index] * sheetArea) < 1e-9);
+    });
+  }
+});
+
+test('the slide load capacity in the texts comes from the constants, not from the catalogues', () => {
+  const constants = require('../src/constants');
+  for (const locale of ['nl', 'en']) {
+    const catalog = require(`../src/i18n/${locale}`);
+    for (const key of ['assembly.note.weight', 'book.drawerWeightsText']) {
+      assert.doesNotMatch(catalog[key], /\d+ kg (per|draag|load)/, `${locale} ${key}`);
+      assert.match(catalog[key], /\{slideLoad\}/, `${locale} ${key}`);
+    }
+  }
+  const run = require('./helpers').generate(dimensions(), ['--lang', 'nl']);
+  try {
+    assert.strictEqual(run.status, 0, run.stderr);
+    const book = require('fs').readFileSync(require('path').join(run.outDir, 'tekeningenboek.html'), 'utf8');
+    assert.ok(book.includes(t('book.weightHeading') + '</h1>'), 'weight page');
+    assert.ok(book.includes(`minimaal ${constants.SLIDE_MIN_LOAD_KG} kg per paar`), 'note uses the constant');
+  } finally {
+    run.cleanUp();
+  }
+});

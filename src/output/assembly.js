@@ -2,6 +2,7 @@
 const {
   DENSITY,
   ASSUMED_CONTENTS_KG,
+  SLIDE_MIN_LOAD_KG,
   SCREW_PITCH,
   GAP,
   THICKNESS,
@@ -124,6 +125,8 @@ function makeAssembly({ settings, model, weight, t }) {
       contentsHigh: ASSUMED_CONTENTS_KG[1],
       lowerTotalLow: Math.round(lowerDrawerWeight + ASSUMED_CONTENTS_KG[0]),
       lowerTotalHigh: Math.round(lowerDrawerWeight + ASSUMED_CONTENTS_KG[1]),
+      slideLoad: SLIDE_MIN_LOAD_KG,
+      weightHeading: t('book.weightHeading'),
     }),
     t('assembly.note.slideLength', {
       lowerSlideLength: lowerDrawer.depth,

@@ -15,8 +15,8 @@ const { dimensions } = require('./helpers');
 const CASES = 2000;
 const DRAW_EVERY = 8; // drawing all pages is slower; draw every 8th accepted case
 const TOLERANCE = 1e-6;
-const pageModules = ['overview', 'views', 'section', 'exploded-cabinet', 'exploded-drawers', 'parts'].map((name) =>
-  require(`../src/pages/${name}`),
+const pageModules = ['overview', 'check', 'views', 'section', 'exploded-cabinet', 'exploded-drawers', 'parts'].map(
+  (name) => require(`../src/pages/${name}`),
 );
 
 // Small deterministic random generator (mulberry32).

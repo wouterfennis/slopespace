@@ -2,12 +2,57 @@
 const { escapeXml } = require('../svg');
 const { cutListRow } = require('./csv');
 const { sheetCountParams } = require('./sheet-count');
+const { DENSITY, ASSUMED_CONTENTS_KG } = require('../constants');
 
 const table = (header, rows) =>
   `<table><thead><tr>${header.map((cell) => `<th>${escapeXml(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeXml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
+// Text page with the weight per plywood type and thickness, and per drawer the empty weight and the load left over.
+function weightPage({ weightTable, sheetLength, sheetWidth, t }) {
+  const { formatNumber } = t;
+  const { thicknesses, slideLoad, rows } = weightTable;
+  const bookType = rows.find((row) => row.density === DENSITY);
+  return `<div class="page txt"><h1>${escapeXml(t('book.weightHeading'))}</h1>
+<h2>${escapeXml(t('book.plywoodWeights'))}</h2>${table(
+    [
+      t('book.col.plywoodType'),
+      t('book.col.density'),
+      ...thicknesses.map((thickness) => t('book.col.perSquareMetre', { thickness })),
+      ...thicknesses.map((thickness) => t('book.col.perSheet', { thickness })),
+    ],
+    rows.map((row) => [
+      t(row.key),
+      row.density,
+      ...row.perSquareMetre.map(formatNumber),
+      ...row.perSheet.map(formatNumber),
+    ]),
+  )}<p>${escapeXml(t('book.sheetSize', { sheetLength, sheetWidth }))}</p>
+<h2>${escapeXml(t('book.drawerWeights'))}</h2><p>${escapeXml(
+    t('book.drawerWeightsText', {
+      slideLoad,
+      contentsLow: ASSUMED_CONTENTS_KG[0],
+      contentsHigh: ASSUMED_CONTENTS_KG[1],
+    }),
+  )}</p>${table(
+    [
+      t('book.col.plywoodType'),
+      t('book.col.lowerEmpty'),
+      t('book.col.lowerRemaining'),
+      t('book.col.upperEmpty'),
+      t('book.col.upperRemaining'),
+    ],
+    rows.map((row) => [
+      t(row.key),
+      formatNumber(row.lowerDrawerWeight),
+      formatNumber(row.lowerRemaining),
+      formatNumber(row.upperDrawerWeight),
+      formatNumber(row.upperRemaining),
+    ]),
+  )}<p>${escapeXml(t('book.weightSource', { density: DENSITY, plywoodType: t(bookType.key) }))}</p></div>`;
+}
+
 // The drawing book as a single HTML file (A3 landscape, text and drawing sheets).
-function makeHtml({ settings, model, partsList, assembly, nesting, pageSvgs, t }) {
+function makeHtml({ settings, model, partsList, assembly, weightTable, nesting, pageSvgs, t }) {
   const { sheetLength, sheetWidth } = settings;
   const { parts } = model;
   const { steps, notes } = assembly;
@@ -46,6 +91,7 @@ th,td{border:1px solid #999;padding:3px 7px;text-align:left}th{background:#eee}o
   )}</p></div>
 <div class="page txt"><h1>${escapeXml(t('book.assemblyHeading'))}</h1><ol>${steps.map((step) => `<li>${escapeXml(step)}</li>`).join('')}</ol>
 <h2>${escapeXml(t('book.attention'))}</h2><ul>${notes.map((note) => `<li>${escapeXml(note)}</li>`).join('')}</ul></div>
+${weightPage({ weightTable, sheetLength, sheetWidth, t })}
 ${pageSvgs.map((page) => `<div class="page">${page.svg}</div>`).join('\n')}
 </body></html>`;
 }

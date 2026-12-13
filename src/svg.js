@@ -320,6 +320,7 @@ const legend = (svg, x, y, ids, part, t) => {
 };
 
 module.exports = {
+  DIMENSION_COLOR,
   escapeXml,
   Svg,
   arrow,

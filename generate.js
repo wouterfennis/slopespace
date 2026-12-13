@@ -17,6 +17,7 @@ const DEFAULT_LOCALE = 'en';
 // The order of the sheets is the order in this list (followed by the sheet layouts).
 const pageModules = [
   require('./src/pages/overview'),
+  require('./src/pages/check'),
   require('./src/pages/views'),
   require('./src/pages/section'),
   require('./src/pages/exploded-cabinet'),

@@ -5,7 +5,7 @@ Thanks for wanting to help. This project is small; an issue or pull request is a
 ## Before you start
 
 - Check whether there is already an [issue](https://github.com/wouterfennis/slopespace/issues) about it. For a larger change (for example a different design, such as a middle divider with four drawers) open an issue first to agree on the direction.
-- There is no build step. You need [Node.js](https://nodejs.org) 22 or newer.
+- There is no build step. You need [Node.js](https://nodejs.org) 26 or newer.
 
 ## Getting started
 
@@ -17,7 +17,7 @@ npm run example    # generates example/nl and example/en with the default dimens
 
 ## What we ask
 
-- **Keep `npm run check` green.** It also runs in CI (Node 22 and 24).
+- **Keep `npm run check` green.** It also runs in CI (latest Node LTS).
 - **Formatting:** `npm run format` (Prettier). Code, identifiers, comments and documentation are in English. Texts shown to users (drawings, book, CSVs, error messages) live in the Dutch and English catalogues in `src/i18n/`; add a key to both (`t('key', { param })`, named parameters) instead of writing text in code. A test checks that both catalogues match.
 - **Tests for behaviour:** new logic gets a test in `test/`. A bugfix gets a test that fails without the fix.
 - **Snapshots:** if the cut list, sheet layout or parts list changes deliberately, run `npm run test:update` and explain in the pull request what changes and why.

@@ -105,7 +105,7 @@ test('CLI --pdf without Chromium fails with a message, not a stack trace', () =>
 });
 
 test(
-  'integration: real PDF has sheets + 2 text pages, A3 landscape (skipped without Chromium)',
+  'integration: real PDF has sheets + 3 text pages, A3 landscape (skipped without Chromium)',
   { skip: !findChromium() },
   () => {
     const run = generate(dimensions(), ['--pdf']);
@@ -114,7 +114,7 @@ test(
       const pdf = fs.readFileSync(path.join(run.outDir, 'drawing-book.pdf')).toString('latin1');
       const pages = pdf.match(/\/Type\s*\/Page[^s]/g) || [];
       const svgs = fs.readdirSync(run.outDir).filter((file) => file.endsWith('.svg')).length;
-      assert.strictEqual(pages.length, svgs + 2);
+      assert.strictEqual(pages.length, svgs + 3);
       for (const box of pdf.match(/\/MediaBox\s*\[[^\]]*\]/g)) {
         const [width, height] = box
           .match(/[\d.]+/g)
