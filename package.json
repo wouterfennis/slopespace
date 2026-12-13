@@ -10,6 +10,7 @@
     "generate": "node generate.js dimensions.json out",
     "site": "node site/server.js",
     "example": "node scripts/update-example.js",
+    "logo": "node scripts/build-logo.js",
     "format": "prettier --write generate.js site src test scripts eslint.config.js",
     "format:check": "prettier --check generate.js site src test scripts eslint.config.js",
     "lint": "eslint .",

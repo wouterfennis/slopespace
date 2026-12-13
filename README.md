@@ -1,4 +1,4 @@
-# Slopespace
+# ![Slopespace](docs/branding/logo-lockup.svg)
 
 **Drawers that fit under your roof.** Measure once, get the full build plan.
 

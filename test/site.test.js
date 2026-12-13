@@ -70,6 +70,7 @@ test('form: English by default, dropdown with both languages, nonce-based CSP', 
     assert.strictEqual(res.status, 200);
     assert.match(html, /<html lang="en">/);
     assert.match(html, /<h1>Slopespace<\/h1>/);
+    assert.match(html, /<header><a class="brand" href="\/"><svg [^>]*aria-label="Slopespace"/);
     assert.match(html, /<option value="en" selected>English<\/option>/);
     assert.match(html, /<option value="nl">Nederlands<\/option>/);
     const csp = res.headers.get('content-security-policy');

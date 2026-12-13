@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="72" height="72" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Slopespace logo">
+  <title>Slopespace</title>
+  <style>
+    .ink-stroke { stroke: #222; }
+    .ink-fill { fill: #222; }
+    .wood-stroke { stroke: #8a5a2b; }
+    @media (prefers-color-scheme: dark) {
+      .ink-stroke { stroke: #eee; }
+      .ink-fill { fill: #eee; }
+      .wood-stroke { stroke: #d9a066; }
+    }
+  </style>
+  <mask id="handles"><rect width="48" height="48" fill="#fff"/><path d="M9 33.5 h5 M9 21.25 h3" stroke="#000" stroke-width="2.5"/></mask>
+  <path d="M5 6 L43 40" class="wood-stroke" stroke-width="5"/>
+  <path d="M5 42 H43" class="ink-stroke" stroke-width="3"/>
+  <g mask="url(#handles)">
+    <rect x="5" y="29" width="22" height="9" rx="2" class="ink-fill"/>
+    <rect x="5" y="17" width="11" height="8.5" rx="2" class="ink-fill"/>
+  </g>
+</svg>
