@@ -99,19 +99,25 @@ const ORDERS = [
   ['width', (a, b) => b.width - a.width || b.height - a.height],
 ];
 
+// How the item fits in the free rectangle in one orientation, with a score (the smallest leftover, lower is better),
+// or null when it does not fit.
+function fitIn(free, item, rotated, kerf) {
+  const neededWidth = (rotated ? item.height : item.width) + kerf,
+    neededHeight = (rotated ? item.width : item.height) + kerf;
+  if (neededWidth > free.width || neededHeight > free.height) return null;
+  const ROTATION_PENALTY = 40; // prefer the unrotated position when both are about as good
+  const score = Math.min(free.width - neededWidth, free.height - neededHeight) + (rotated ? ROTATION_PENALTY : 0);
+  return { rotated, neededWidth, neededHeight, score };
+}
+
 // The free rectangle (and rotation) that leaves the smallest leftover for the item, or null when it fits nowhere.
 function bestPosition(freeRectangles, item, kerf) {
+  const orientations = item.fixedGrain ? [false] : [false, true];
   let best = null;
   freeRectangles.forEach((free, index) => {
-    for (const rotated of [false, true]) {
-      if (rotated && item.fixedGrain) continue;
-      const neededWidth = (rotated ? item.height : item.width) + kerf,
-        neededHeight = (rotated ? item.width : item.height) + kerf;
-      if (neededWidth <= free.width && neededHeight <= free.height) {
-        const ROTATION_PENALTY = 40; // prefer the unrotated position when both are about as good
-        const score = Math.min(free.width - neededWidth, free.height - neededHeight) + (rotated ? ROTATION_PENALTY : 0);
-        if (!best || score < best.score) best = { index, rotated, neededWidth, neededHeight, score };
-      }
+    for (const rotated of orientations) {
+      const fit = fitIn(free, item, rotated, kerf);
+      if (fit && (!best || fit.score < best.score)) best = { index, ...fit };
     }
   });
   return best;
