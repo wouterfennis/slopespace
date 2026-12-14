@@ -21,6 +21,13 @@ module.exports = [
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: nodeGlobals },
-    rules: { 'no-unused-vars': ['warn', { args: 'none' }] },
+    rules: {
+      'no-unused-vars': ['warn', { args: 'none' }],
+      curly: ['error', 'all'],
+      'one-var': ['error', 'never'],
+      'prefer-template': 'error',
+      'prefer-const': 'error',
+      'no-nested-ternary': 'error',
+    },
   },
 ];

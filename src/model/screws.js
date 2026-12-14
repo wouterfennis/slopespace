@@ -21,7 +21,9 @@ function jointScrewPositions(panelDepth) {
 
 // Drawer corner: screws through the side into a panel of the given height; always at least 2.
 function cornerScrewPositions(panelHeight) {
-  if (panelHeight <= CORNER_SCREW_SMALL_PANEL) return [Math.round(panelHeight * 0.25), Math.round(panelHeight * 0.75)];
+  if (panelHeight <= CORNER_SCREW_SMALL_PANEL) {
+    return [Math.round(panelHeight * 0.25), Math.round(panelHeight * 0.75)];
+  }
   const count = Math.max(2, Math.round((panelHeight - 2 * CORNER_SCREW_EDGE) / CORNER_SCREW_PITCH) + 1);
   return spread(CORNER_SCREW_EDGE, panelHeight - 2 * CORNER_SCREW_EDGE, count);
 }
@@ -33,7 +35,9 @@ function frontPanelScrewPositions(drawerFrontLength) {
     FRONT_PANEL_SCREW_MAX_PITCH,
     (drawerFrontLength - 2 * FRONT_PANEL_SCREW_END_MARGIN) / (FRONT_PANEL_SCREWS - 1),
   );
-  if (drawerFrontLength <= 2 * FRONT_PANEL_SCREW_END_MARGIN || pitch <= 0) return null;
+  if (drawerFrontLength <= 2 * FRONT_PANEL_SCREW_END_MARGIN || pitch <= 0) {
+    return null;
+  }
   const first = (drawerFrontLength - (FRONT_PANEL_SCREWS - 1) * pitch) / 2;
   return Array.from({ length: FRONT_PANEL_SCREWS }, (_, i) => first + pitch * i);
 }

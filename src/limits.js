@@ -32,10 +32,16 @@ function modelAccepts(config, lowerCompartmentHeight) {
 function compartmentRange(config) {
   const [low, high] = geometricCompartmentRange(config.installation, config.ceiling.flatDepth);
   let min = Math.ceil(low);
-  while (min <= high && !modelAccepts(config, min)) min++;
-  if (min > high) return [low, Math.max(low, Math.floor(high))];
+  while (min <= high && !modelAccepts(config, min)) {
+    min++;
+  }
+  if (min > high) {
+    return [low, Math.max(low, Math.floor(high))];
+  }
   let max = Math.floor(high);
-  while (max > min && !modelAccepts(config, max)) max--;
+  while (max > min && !modelAccepts(config, max)) {
+    max--;
+  }
   return [min, max];
 }
 

@@ -105,7 +105,7 @@ module.exports = function drawExplodedCabinet({ model, addPage, t }) {
     const screwCountsText =
       screwCounts.length === 1
         ? String(screwCounts[0])
-        : screwCounts.slice(0, -1).join(', ') + ' ' + t('common.and') + ' ' + screwCounts.at(-1);
+        : `${screwCounts.slice(0, -1).join(', ')} ${t('common.and')} ${screwCounts.at(-1)}`;
     [
       t('explodedCabinet.joints1', hardware),
       t(hasTop ? 'explodedCabinet.joints2' : 'explodedCabinet.joints2NoTop'),

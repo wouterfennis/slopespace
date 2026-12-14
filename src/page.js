@@ -1,8 +1,8 @@
 'use strict';
 const { THICKNESS, THICKNESS_9 } = require('./constants');
 // ================= page frame =================
-const PAGE_WIDTH = 1485,
-  PAGE_HEIGHT = 1050;
+const PAGE_WIDTH = 1485;
+const PAGE_HEIGHT = 1050;
 // Register of sheets: every sheet module calls addPage; the order of the calls is the order in the book.
 function makeRegister() {
   const pages = [];
@@ -12,10 +12,10 @@ function makeRegister() {
 // Border and title block of a drawing sheet.
 function frame(svg, title, scale, pageNumber, total, date, t) {
   svg.rect(12, 12, PAGE_WIDTH - 24, PAGE_HEIGHT - 24, { strokeWidth: 1.5 });
-  const blockWidth = 440,
-    blockHeight = 66,
-    blockX = PAGE_WIDTH - 12 - blockWidth,
-    blockY = PAGE_HEIGHT - 12 - blockHeight;
+  const blockWidth = 440;
+  const blockHeight = 66;
+  const blockX = PAGE_WIDTH - 12 - blockWidth;
+  const blockY = PAGE_HEIGHT - 12 - blockHeight;
   svg.rect(blockX, blockY, blockWidth, blockHeight, { strokeWidth: 1.2, fill: '#fff' });
   svg.line(blockX, blockY + 24, blockX + blockWidth, blockY + 24, { strokeWidth: 0.8 });
   svg.text(blockX + 8, blockY + 17, t('frame.title', { title }), {

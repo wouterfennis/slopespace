@@ -13,13 +13,10 @@ const { sheetCountParams } = require('./sheet-count');
 
 // File name of a drawing sheet: "03-side-section-profile.svg".
 const pageFileName = (pageNumber, title) =>
-  String(pageNumber).padStart(2, '0') +
-  '-' +
-  title
+  `${String(pageNumber).padStart(2, '0')}-${title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/-$/, '') +
-  '.svg';
+    .replace(/-$/, '')}.svg`;
 
 // Draws all sheets and writes the SVGs, CSVs and the drawing book to outDir.
 // csvSource ({ model, nesting, t }) is the English version of the data: the CSV files are always English.
@@ -74,7 +71,7 @@ function writeOutput({ settings, model, pages, nesting, outDir, verbose, quiet, 
         'sheet',
         index + 1,
         entry.material,
-        entry.percent + '%',
+        `${entry.percent}%`,
         entry.layout.placed.map((placed) => placed.number).join(','),
       ),
     );

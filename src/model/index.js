@@ -10,12 +10,16 @@ function buildModel(settings, t) {
   const geometry = makeGeometry(settings.installation, settings.flatDepth);
   const cabinet = buildCabinet(settings, geometry, t);
   const frontPanelScrews = frontPanelScrewPositions(cabinet.boxInnerWidth);
-  if (!frontPanelScrews) throw new Error(t('model.error.narrow', { innerWidth: cabinet.boxInnerWidth }));
+  if (!frontPanelScrews) {
+    throw new Error(t('model.error.narrow', { innerWidth: cabinet.boxInnerWidth }));
+  }
   const { parts, sideWallOutline, backPanelLength } = buildParts({ geometry, cabinet, battens: settings.battens, t });
 
   const part = (id) => {
     const found = parts.find((candidate) => candidate.id === id);
-    if (!found) throw new Error('Unknown part: ' + id); // programming error, not a user error
+    if (!found) {
+      throw new Error(`Unknown part: ${id}`);
+    } // programming error, not a user error
     return found;
   };
   const numberOf = (id) => part(id).number;

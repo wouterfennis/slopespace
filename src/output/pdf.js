@@ -22,15 +22,27 @@ const MAC_PATHS = [
 
 // Path of a Chromium-based browser, or null. CHROMIUM_PATH wins; otherwise PATH and well-known locations.
 function findChromium({ env = process.env, platform = process.platform, exists = fs.existsSync } = {}) {
-  if (env.CHROMIUM_PATH) return exists(env.CHROMIUM_PATH) ? env.CHROMIUM_PATH : null;
+  if (env.CHROMIUM_PATH) {
+    return exists(env.CHROMIUM_PATH) ? env.CHROMIUM_PATH : null;
+  }
   const extension = platform === 'win32' ? '.exe' : '';
   const searchPath = (env.PATH || env.Path || '').split(path.delimiter).filter(Boolean);
   const candidates = [];
-  for (const directory of searchPath)
-    for (const name of COMMAND_NAMES) candidates.push(path.join(directory, name + extension));
-  if (platform === 'win32')
-    for (const [variable, rest] of WINDOWS_PATHS) if (env[variable]) candidates.push(path.join(env[variable], rest));
-  if (platform === 'darwin') candidates.push(...MAC_PATHS);
+  for (const directory of searchPath) {
+    for (const name of COMMAND_NAMES) {
+      candidates.push(path.join(directory, name + extension));
+    }
+  }
+  if (platform === 'win32') {
+    for (const [variable, rest] of WINDOWS_PATHS) {
+      if (env[variable]) {
+        candidates.push(path.join(env[variable], rest));
+      }
+    }
+  }
+  if (platform === 'darwin') {
+    candidates.push(...MAC_PATHS);
+  }
   return candidates.find((candidate) => exists(candidate)) || null;
 }
 
@@ -50,7 +62,9 @@ function buildArgs({ htmlFile, pdfFile, profileDir }) {
 
 // Stops the helper processes Chromium left behind after the main process was killed.
 function killGroup(child) {
-  if (!child?.pid || process.platform === 'win32') return;
+  if (!child?.pid || process.platform === 'win32') {
+    return;
+  }
   try {
     process.kill(-child.pid, 'SIGKILL');
   } catch {
@@ -61,7 +75,9 @@ function killGroup(child) {
 // Writes pdfFile from htmlFile. Rejects with an Error whose message is meant for the user.
 // execFile and chromium can be replaced (tests).
 async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), execFile = nodeExecFile }) {
-  if (!chromium) throw new Error(t('pdf.error.noChromium'));
+  if (!chromium) {
+    throw new Error(t('pdf.error.noChromium'));
+  }
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-chromium-'));
   const args = buildArgs({ htmlFile, pdfFile: path.resolve(pdfFile), profileDir });
   // A file from an earlier run (or a partial one from a failed run) must never pass for the result of this run.
@@ -69,13 +85,17 @@ async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), exec
   try {
     await new Promise((resolve, reject) => {
       // Own process group (not on Windows) so a timeout can stop Chromium's helper processes too.
+      // Declared before the call: the callback reads child and may run before execFile returns (as in the tests).
       let child;
+      // eslint-disable-next-line prefer-const
       child = execFile(
         chromium,
         args,
         { timeout: TIMEOUT_MS, windowsHide: true, detached: process.platform !== 'win32' },
         (error) => {
-          if (error?.killed) killGroup(child);
+          if (error?.killed) {
+            killGroup(child);
+          }
           error ? reject(error) : resolve();
         },
       );
@@ -88,7 +108,9 @@ async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), exec
   } finally {
     fs.rmSync(profileDir, { recursive: true, force: true });
   }
-  if (!fs.existsSync(pdfFile)) throw new Error(t('pdf.error.failed', { message: t('pdf.error.noFile') }));
+  if (!fs.existsSync(pdfFile)) {
+    throw new Error(t('pdf.error.failed', { message: t('pdf.error.noFile') }));
+  }
 }
 
 module.exports = { renderPdf, findChromium, buildArgs, TIMEOUT_MS };

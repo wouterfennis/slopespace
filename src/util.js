@@ -4,8 +4,8 @@
 const area = (points) => {
   let doubleArea = 0;
   for (let i = 0; i < points.length; i++) {
-    const current = points[i],
-      next = points[(i + 1) % points.length];
+    const current = points[i];
+    const next = points[(i + 1) % points.length];
     doubleArea += current[0] * next[1] - next[0] * current[1];
   }
   return Math.abs(doubleArea) / 2;

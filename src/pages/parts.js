@@ -130,11 +130,11 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
 
   function frontPanelDrawing(id, shown, drawing, hole) {
     const lower = id === 'frontPanelLower';
-    const frontPanel = lower ? cabinet.lowerFrontPanel : cabinet.upperFrontPanel,
-      drawer = lower ? cabinet.lowerDrawer : cabinet.upperDrawer;
+    const frontPanel = lower ? cabinet.lowerFrontPanel : cabinet.upperFrontPanel;
+    const drawer = lower ? cabinet.lowerDrawer : cabinet.upperDrawer;
     // Distance from the top edge of the front panel to the top of the box, and from its bottom edge to the box.
-    const boxTopOffset = frontPanel.bottom + frontPanel.height - (drawer.bottom + drawer.height),
-      bottomOffset = drawer.bottom - frontPanel.bottom;
+    const boxTopOffset = frontPanel.bottom + frontPanel.height - (drawer.bottom + drawer.height);
+    const bottomOffset = drawer.bottom - frontPanel.bottom;
     const halfSpacing = HANDLE_SPACING / 2;
     cabinet.handleCentres.forEach((centre) =>
       [-halfSpacing, halfSpacing].forEach((offset) => hole(centre + offset, shown.width / 2, HOLE.handle)),
@@ -232,7 +232,9 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
       hole(0, v, HOLE.drawerPanelEnd);
       hole(shown.length, v, HOLE.drawerPanelEnd);
     });
-    if (isFront) frontPanelScrews.forEach((u) => hole(u, shown.width / 2, HOLE.screw));
+    if (isFront) {
+      frontPanelScrews.forEach((u) => hole(u, shown.width / 2, HOLE.screw));
+    }
     drawing.dashed.push({
       u: 0,
       v: shown.width - BOTTOM_RISE,
@@ -277,7 +279,7 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
       ...(hasBattens
         ? [
             t('parts.drawerBottom.battens', {
-              battenPositions: drawer.battenPositions.join(' ' + t('common.and') + ' '),
+              battenPositions: drawer.battenPositions.join(` ${t('common.and')} `),
             }),
           ]
         : []),
@@ -373,37 +375,41 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
   function drawPart(svg, originX, originY, shown, maxWidth, maxHeight) {
     const drawing = partDrawing(shown.id);
     const scale = Math.min(maxWidth / shown.length, maxHeight / shown.width, 1.0);
-    const toX = (u) => originX + u * scale,
-      toY = (v) => originY + v * scale;
-    if (drawing.outline)
+    const toX = (u) => originX + u * scale;
+    const toY = (v) => originY + v * scale;
+    if (drawing.outline) {
       svg.polygon(
         drawing.outline.map((point) => [toX(point[0]), toY(point[1])]),
         { fill: COLORS.plywood, strokeWidth: 1.6 },
       );
-    else
+    } else {
       svg.rect(toX(0), toY(0), shown.length * scale, shown.width * scale, {
         fill: shown.thickness === THICKNESS_9 ? COLORS.back : COLORS.plywood,
         strokeWidth: 1.6,
       });
+    }
     drawing.dashed.forEach((dashed) => {
       svg.rect(toX(dashed.u), toY(dashed.v), dashed.width * scale, dashed.height * scale, {
         dash: '6,4',
         stroke: dashed.color || PANEL_COLOR,
         strokeWidth: 1,
       });
-      if (dashed.label)
+      if (dashed.label) {
         svg.text(toX(dashed.u) + 6, toY(dashed.v) - 4, dashed.label, {
           anchor: 'start',
           size: 11,
           fill: dashed.color || PANEL_COLOR,
           halo: false,
         });
+      }
     });
     drawing.holes.forEach((hole) => {
       if (hole.cross) {
         svg.line(toX(hole.u) - 4, toY(hole.v), toX(hole.u) + 4, toY(hole.v), { strokeWidth: 1 });
         svg.line(toX(hole.u), toY(hole.v) - 4, toX(hole.u), toY(hole.v) + 4, { strokeWidth: 1 });
-      } else svg.circle(toX(hole.u), toY(hole.v), Math.max(2.4, hole.radius * scale), { fill: '#fff', strokeWidth: 1 });
+      } else {
+        svg.circle(toX(hole.u), toY(hole.v), Math.max(2.4, hole.radius * scale), { fill: '#fff', strokeWidth: 1 });
+      }
     });
     svg.dimension(
       toX(0),
@@ -413,11 +419,16 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
       drawing.chainU ? 54 : 26,
       formatNumber(shown.length),
     );
-    if (drawing.chainU) dimensionChain(svg, drawing.chainU, 26, { toX, y: toY(shown.width) }, { size: 10 });
+    if (drawing.chainU) {
+      dimensionChain(svg, drawing.chainU, 26, { toX, y: toY(shown.width) }, { size: 10 });
+    }
     svg.dimension(toX(shown.length), toY(0), toX(shown.length), toY(shown.width), -28, formatNumber(shown.width));
     if (drawing.chainV) {
-      if (drawing.chainVLeft) dimensionChain(svg, drawing.chainV, 28, { toY, x: toX(0) }, { size: 10 });
-      else dimensionChain(svg, drawing.chainV, -62, { toY, x: toX(shown.length) }, { size: 10 });
+      if (drawing.chainVLeft) {
+        dimensionChain(svg, drawing.chainV, 28, { toY, x: toX(0) }, { size: 10 });
+      } else {
+        dimensionChain(svg, drawing.chainV, -62, { toY, x: toX(shown.length) }, { size: 10 });
+      }
     }
     drawing.extraDimensions.forEach((extra) =>
       svg.dimension(
@@ -465,7 +476,7 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
         drawing.notes
           .filter(Boolean)
           .forEach((line, index) =>
-            svg.text(textX, top + 100 + index * 20, '• ' + line, { anchor: 'start', size: 13, halo: false }),
+            svg.text(textX, top + 100 + index * 20, `• ${line}`, { anchor: 'start', size: 13, halo: false }),
           );
         top += 310;
       });

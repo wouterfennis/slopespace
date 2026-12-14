@@ -13,22 +13,31 @@ const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => m
 // All .js files with source code that may call t('...').
 function sourceFiles(dir = ROOT, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (['node_modules', '.git', 'example', 'out', 'uitvoer', 'test', 'i18n'].includes(entry.name)) continue;
+    if (['node_modules', '.git', 'example', 'out', 'uitvoer', 'test', 'i18n'].includes(entry.name)) {
+      continue;
+    }
     const entryPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) sourceFiles(entryPath, out);
-    else if (entry.name.endsWith('.js') && !entryPath.includes(path.join('scripts', ''))) out.push(entryPath);
+    if (entry.isDirectory()) {
+      sourceFiles(entryPath, out);
+    } else if (entry.name.endsWith('.js') && !entryPath.includes(path.join('scripts', ''))) {
+      out.push(entryPath);
+    }
   }
   return out;
 }
 
 // Keys called directly as t('key'), and every quoted string in the source (keys can also be kept in tables).
 const usedKeys = () => {
-  const called = new Set(),
-    quoted = new Set();
+  const called = new Set();
+  const quoted = new Set();
   for (const file of sourceFiles()) {
     const text = fs.readFileSync(file, 'utf8');
-    for (const match of text.matchAll(/\bt\(\s*'([\w.]+)'/g)) called.add(match[1]);
-    for (const match of text.matchAll(/'([\w.]+)'/g)) quoted.add(match[1]);
+    for (const match of text.matchAll(/\bt\(\s*'([\w.]+)'/g)) {
+      called.add(match[1]);
+    }
+    for (const match of text.matchAll(/'([\w.]+)'/g)) {
+      quoted.add(match[1]);
+    }
   }
   return { called, quoted };
 };
@@ -62,8 +71,12 @@ test('all languages use the same parameters per key, and no text is empty', () =
 test('every key used in the source exists, and every key in the catalogue is used', () => {
   const { called, quoted } = usedKeys();
   const defined = new Set(Object.keys(catalogs.en));
-  for (const key of called) assert.ok(defined.has(key), `key ${key} is used but not defined`);
-  for (const key of defined) assert.ok(quoted.has(key), `key ${key} is defined but not used`);
+  for (const key of called) {
+    assert.ok(defined.has(key), `key ${key} is used but not defined`);
+  }
+  for (const key of defined) {
+    assert.ok(quoted.has(key), `key ${key} is defined but not used`);
+  }
 });
 
 test('translator: fills parameters, rejects missing keys, parameters and unknown languages', () => {

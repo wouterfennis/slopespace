@@ -104,7 +104,9 @@ function parseCookies(header = '') {
   const cookies = {};
   for (const part of header.split(';')) {
     const separator = part.indexOf('=');
-    if (separator > 0) cookies[part.slice(0, separator).trim()] = part.slice(separator + 1).trim();
+    if (separator > 0) {
+      cookies[part.slice(0, separator).trim()] = part.slice(separator + 1).trim();
+    }
   }
   return cookies;
 }
@@ -114,7 +116,9 @@ function fromAcceptLanguage(header = '') {
   for (const entry of header.split(',')) {
     const code = entry.split(';')[0].trim().toLowerCase().split('-')[0];
     const locale = pick(LOCALES, code);
-    if (locale) return locale;
+    if (locale) {
+      return locale;
+    }
   }
   return null;
 }
@@ -122,9 +126,13 @@ function fromAcceptLanguage(header = '') {
 // Order of choice: ?lang= (also remembered in a cookie), cookie, browser language, default.
 function chooseLocale(req, url) {
   const asked = pick(LOCALES, url.searchParams.get('lang'));
-  if (asked) return { locale: asked, setCookie: true };
+  if (asked) {
+    return { locale: asked, setCookie: true };
+  }
   const cookie = pick(LOCALES, parseCookies(req.headers.cookie).lang);
-  if (cookie) return { locale: cookie, setCookie: false };
+  if (cookie) {
+    return { locale: cookie, setCookie: false };
+  }
   return { locale: fromAcceptLanguage(req.headers['accept-language']) || DEFAULT_LOCALE, setCookie: false };
 }
 
@@ -181,13 +189,18 @@ ${content}
 // static, so these follow the values as they were when the page was made.
 function limitsFor(values) {
   const usable = structuredClone(DEFAULTS);
-  for (const [, fields] of FIELDS)
+  for (const [, fields] of FIELDS) {
     for (const [keyPath] of fields) {
       const value = getAtPath(values, keyPath);
       const allowsZero = keyPath === 'ceiling.flatDepth';
-      if (Number.isFinite(value) && (value > 0 || (allowsZero && value === 0))) setAtPath(usable, keyPath, value);
+      if (Number.isFinite(value) && (value > 0 || (allowsZero && value === 0))) {
+        setAtPath(usable, keyPath, value);
+      }
     }
-  if (usable.ceiling.flatDepth >= usable.installation.depth) usable.ceiling.flatDepth = 0;
+  }
+  if (usable.ceiling.flatDepth >= usable.installation.depth) {
+    usable.ceiling.flatDepth = 0;
+  }
   const [compartmentMin, compartmentMax] = compartmentRange(usable);
   return {
     flatDepthMin: minFlatDepth(usable.installation),
@@ -294,7 +307,9 @@ function sendPage(res, status, build, locale, setCookie) {
   const headers = {
     'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; form-action 'self'; base-uri 'none'`,
   };
-  if (setCookie) headers['Set-Cookie'] = langCookie(locale);
+  if (setCookie) {
+    headers['Set-Cookie'] = langCookie(locale);
+  }
   send(res, status, 'text/html; charset=utf-8', build(createTranslator(locale), nonce), headers);
 }
 
@@ -326,7 +341,9 @@ function createServer({
     for (const entry of fs.readdirSync(workDir)) {
       const resultDir = path.join(workDir, entry);
       try {
-        if (fs.statSync(resultDir).mtimeMs < cutoff) fs.rmSync(resultDir, { recursive: true, force: true });
+        if (fs.statSync(resultDir).mtimeMs < cutoff) {
+          fs.rmSync(resultDir, { recursive: true, force: true });
+        }
       } catch {
         // Already gone or in use: the next round tries again.
       }
@@ -336,8 +353,9 @@ function createServer({
   // Output of one result in one language, generated on first request.
   function ensureGenerated(id, locale) {
     const outDir = path.join(workDir, id, 'out', locale);
-    if (!fs.existsSync(outDir))
+    if (!fs.existsSync(outDir)) {
       generate({ configFile: path.join(workDir, id, 'dimensions.json'), outDir, locale, quiet: true });
+    }
     return outDir;
   }
 
@@ -347,13 +365,19 @@ function createServer({
     const outDir = ensureGenerated(id, locale);
     const t = createTranslator(locale);
     const pdfFile = path.join(outDir, pdfFileName(t));
-    if (fs.existsSync(pdfFile)) return pdfFile;
+    if (fs.existsSync(pdfFile)) {
+      return pdfFile;
+    }
     const now = Date.now();
     pdfStarts = pdfStarts.filter((start) => now - start < 60 * 1000);
-    if (pdfStarts.length >= PDF_PER_MINUTE) return null;
+    if (pdfStarts.length >= PDF_PER_MINUTE) {
+      return null;
+    }
     pdfStarts.push(now);
     const job = pdfQueue.then(async () => {
-      if (fs.existsSync(pdfFile)) return;
+      if (fs.existsSync(pdfFile)) {
+        return;
+      }
       await renderPdf({ htmlFile: path.join(outDir, bookFile(t)), pdfFile, t, chromium });
     });
     pdfQueue = job.catch(() => {});
@@ -376,8 +400,11 @@ function createServer({
   async function createResult(req, res, html, locale, setCookie) {
     const input = new URLSearchParams(await readBody(req));
     const config = { project: { date: new Date().toISOString().slice(0, 10) } };
-    for (const [, fields] of FIELDS)
-      for (const [keyPath] of fields) setAtPath(config, keyPath, Number(input.get(keyPath)));
+    for (const [, fields] of FIELDS) {
+      for (const [keyPath] of fields) {
+        setAtPath(config, keyPath, Number(input.get(keyPath)));
+      }
+    }
     config.drawers = { battens: input.get('drawers.battens') === 'on' };
     const id = crypto.randomBytes(12).toString('hex');
     const dir = path.join(workDir, id);
@@ -386,7 +413,9 @@ function createServer({
       fs.writeFileSync(path.join(dir, 'dimensions.json'), JSON.stringify(config));
       ensureGenerated(id, locale);
       const headers = { Location: `/b/${id}/` };
-      if (setCookie) headers['Set-Cookie'] = langCookie(locale);
+      if (setCookie) {
+        headers['Set-Cookie'] = langCookie(locale);
+      }
       return send(res, 303, 'text/plain', '', headers);
     } catch (error) {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -396,13 +425,14 @@ function createServer({
   }
 
   async function servePdf(res, id, fileLocale, locale) {
-    let pdfFile, failed;
+    let pdfFile;
+    let failed;
     try {
       pdfFile = await ensurePdf(id, fileLocale);
     } catch {
       failed = true;
     }
-    if (!pdfFile)
+    if (!pdfFile) {
       return send(
         res,
         503,
@@ -410,6 +440,7 @@ function createServer({
         createTranslator(locale)(failed ? 'site.result.pdfFailed' : 'site.result.pdfBusy'),
         { 'Retry-After': '60' },
       );
+    }
     return send(res, 200, TYPES['.pdf'], fs.readFileSync(pdfFile), {
       'Content-Security-Policy': FILE_CSP,
       'Content-Disposition': `attachment; filename="${path.basename(pdfFile)}"`,
@@ -420,7 +451,9 @@ function createServer({
     const outDir = ensureGenerated(id, fileLocale);
     // The name comes from the listing of the output folder, not from the request.
     const name = pick(fs.readdirSync(outDir), requestedName);
-    if (!name) return html(404, notFoundPage);
+    if (!name) {
+      return html(404, notFoundPage);
+    }
     const ext = path.extname(name);
     return send(res, 200, TYPES[ext] || 'application/octet-stream', fs.readFileSync(path.join(outDir, name)), {
       'Content-Security-Policy': FILE_CSP,
@@ -431,7 +464,9 @@ function createServer({
   // /b/<id>/ is the result page, /b/<id>/<language>/<file> one generated file.
   async function serveResult(res, html, locale, [, requestedId, requestedLocale, encodedName]) {
     const id = findResult(requestedId);
-    if (!id) return html(404, expiredPage);
+    if (!id) {
+      return html(404, expiredPage);
+    }
     if (requestedLocale === undefined) {
       const files = fs.readdirSync(ensureGenerated(id, locale)).sort();
       const bookName = createTranslator(locale)('book.file');
@@ -439,8 +474,12 @@ function createServer({
     }
     const fileLocale = pick(LOCALES, requestedLocale);
     const name = decodeName(encodedName);
-    if (!fileLocale || name === undefined) return html(404, notFoundPage);
-    if (chromium && name === pdfFileName(createTranslator(fileLocale))) return servePdf(res, id, fileLocale, locale);
+    if (!fileLocale || name === undefined) {
+      return html(404, notFoundPage);
+    }
+    if (chromium && name === pdfFileName(createTranslator(fileLocale))) {
+      return servePdf(res, id, fileLocale, locale);
+    }
     return serveFile(res, html, id, fileLocale, name);
   }
 
@@ -449,12 +488,20 @@ function createServer({
     const { locale, setCookie } = chooseLocale(req, url);
     const html = (status, build) => sendPage(res, status, build, locale, setCookie);
 
-    if (req.method === 'POST' && url.pathname === '/generate') return createResult(req, res, html, locale, setCookie);
+    if (req.method === 'POST' && url.pathname === '/generate') {
+      return createResult(req, res, html, locale, setCookie);
+    }
     if (req.method === 'GET') {
-      if (url.pathname === '/health') return send(res, 200, 'text/plain', 'ok');
-      if (url.pathname === '/') return html(200, (t, nonce) => formPage(t, nonce, DEFAULTS));
+      if (url.pathname === '/health') {
+        return send(res, 200, 'text/plain', 'ok');
+      }
+      if (url.pathname === '/') {
+        return html(200, (t, nonce) => formPage(t, nonce, DEFAULTS));
+      }
       const match = RESULT_PATH.exec(url.pathname);
-      if (match) return serveResult(res, html, locale, match);
+      if (match) {
+        return serveResult(res, html, locale, match);
+      }
     }
     html(404, notFoundPage);
   }
@@ -465,7 +512,9 @@ function createServer({
         const t = createTranslator(chooseLocale(req, new URL(req.url, 'http://x')).locale);
         send(res, error.status || 500, 'text/plain; charset=utf-8', error.status ? error.message : t('site.error'));
       }
-      if (!error.status) console.error(error);
+      if (!error.status) {
+        console.error(error);
+      }
     });
   });
   const timer = setInterval(cleanUp, 10 * 60 * 1000);

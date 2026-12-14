@@ -42,8 +42,8 @@ module.exports = function makeSheetLayout({ settings, model, addPage, t }) {
     checkItemsFit(items, sheet, t);
     return items;
   };
-  const sheets18 = pack(itemsFor(THICKNESS), sheet),
-    sheets9 = pack(itemsFor(THICKNESS_9), sheet);
+  const sheets18 = pack(itemsFor(THICKNESS), sheet);
+  const sheets9 = pack(itemsFor(THICKNESS_9), sheet);
   const allSheets = [
     ...sheets18.map((layout) => ({ layout, material: `${THICKNESS} mm` })),
     ...sheets9.map((layout) => ({ layout, material: `${THICKNESS_9} mm` })),
@@ -59,9 +59,9 @@ module.exports = function makeSheetLayout({ settings, model, addPage, t }) {
   });
 
   function drawSheet(svg, entry, index) {
-    const scale = Math.min(0.55, 1360 / sheetLength, 700 / sheetWidth),
-      originX = 40,
-      originY = 110;
+    const scale = Math.min(0.55, 1360 / sheetLength, 700 / sheetWidth);
+    const originX = 40;
+    const originY = 110;
     const sheetBottom = originY + sheetWidth * scale;
     svg.text(
       originX,
@@ -79,14 +79,14 @@ module.exports = function makeSheetLayout({ settings, model, addPage, t }) {
     svg.rect(originX, originY, sheetLength * scale, sheetWidth * scale, { fill: '#f1f1f1', strokeWidth: 1.5 });
     entry.layout.placed.forEach((placed) => {
       const color = PALETTE[(placed.number - 1) % PALETTE.length];
-      if (placed.shapes)
+      if (placed.shapes) {
         placed.shapes.forEach((shape) =>
           svg.polygon(
             shape.map((point) => [originX + (placed.x + point[0]) * scale, originY + (placed.y + point[1]) * scale]),
             { fill: color, strokeWidth: 1.1 },
           ),
         );
-      else
+      } else {
         svg.rect(
           originX + placed.x * scale,
           originY + placed.y * scale,
@@ -94,16 +94,18 @@ module.exports = function makeSheetLayout({ settings, model, addPage, t }) {
           placed.placedHeight * scale,
           { fill: color, strokeWidth: 1.1 },
         );
-      const centreX = originX + (placed.x + placed.placedWidth / 2) * scale,
-        centreY = originY + (placed.y + placed.placedHeight / 2) * scale;
+      }
+      const centreX = originX + (placed.x + placed.placedWidth / 2) * scale;
+      const centreY = originY + (placed.y + placed.placedHeight / 2) * scale;
       if (placed.placedHeight * scale > 34) {
         svg.text(centreX, centreY - 6, `${placed.number} · ${placed.name}`, { size: 12 });
         const rotated = placed.rotated ? t('sheetLayout.rotated') : '';
         svg.text(centreX, centreY + 12, `${placed.placedWidth} × ${placed.placedHeight}${rotated}`, { size: 12 });
-      } else
+      } else {
         svg.text(centreX, centreY + 4, `${placed.number} · ${placed.placedWidth} × ${placed.placedHeight}`, {
           size: 10,
         });
+      }
     });
     const sheetRight = originX + sheetLength * scale;
     svg.dimension(originX, sheetBottom, sheetRight, sheetBottom, 24, String(sheetLength));

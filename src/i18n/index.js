@@ -13,12 +13,18 @@ const formatters = {
 
 function createTranslator(locale = DEFAULT_LOCALE) {
   const catalog = catalogs[locale];
-  if (!catalog) throw new Error(`Unknown language "${locale}"; supported: ${LOCALES.join(', ')}`);
+  if (!catalog) {
+    throw new Error(`Unknown language "${locale}"; supported: ${LOCALES.join(', ')}`);
+  }
   const t = (key, params = {}) => {
     const text = catalog[key];
-    if (text === undefined) throw new Error(`Missing translation key "${key}" for language "${locale}"`);
+    if (text === undefined) {
+      throw new Error(`Missing translation key "${key}" for language "${locale}"`);
+    }
     return text.replace(/\{(\w+)\}/g, (_, name) => {
-      if (!(name in params)) throw new Error(`Missing parameter "${name}" for translation key "${key}"`);
+      if (!(name in params)) {
+        throw new Error(`Missing parameter "${name}" for translation key "${key}"`);
+      }
       return String(params[name]);
     });
   };

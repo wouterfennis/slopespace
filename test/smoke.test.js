@@ -12,19 +12,19 @@ test('default dimensions: all files are created and clean', () => {
     const svgs = files(run.outDir, '.svg');
     assert.strictEqual(svgs.length, 17);
     for (const file of ['cut-list.csv', 'sheet-layout.csv', 'parts-list.csv', 'drawing-book.html']) {
-      assert.ok(fs.existsSync(path.join(run.outDir, file)), file + ' is missing');
+      assert.ok(fs.existsSync(path.join(run.outDir, file)), `${file} is missing`);
     }
     for (const file of fs.readdirSync(run.outDir)) {
       const label = fs.readFileSync(path.join(run.outDir, file), 'utf8');
-      assert.ok(!/NaN|undefined|Infinity/.test(label), file + ' contains NaN/undefined/Infinity');
+      assert.ok(!/NaN|undefined|Infinity/.test(label), `${file} contains NaN/undefined/Infinity`);
     }
     for (const file of svgs) {
       const svg = fs.readFileSync(path.join(run.outDir, file), 'utf8');
-      assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), file + ' is not a complete svg');
+      assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), `${file} is not a complete svg`);
       assert.strictEqual(
         (svg.match(/<text/g) || []).length,
         (svg.match(/<\/text>/g) || []).length,
-        file + ': <text> not closed',
+        `${file}: <text> not closed`,
       );
     }
   } finally {
@@ -130,11 +130,12 @@ test('drawer bottom sits in a groove on all four sides', () => {
     assert.strictEqual(num(bottom[4]), num(side[3]) - 2 * (constants.THICKNESS - constants.GROOVE_DEPTH));
     // Sides, front panel and back panel all carry the groove dimensions.
     const back = byName('Drawer back panel lower');
-    for (const cells of [front, side, back])
+    for (const cells of [front, side, back]) {
       assert.match(
         cells.join(','),
         new RegExp(`${constants.THICKNESS_9} wide × ${constants.GROOVE_DEPTH} deep, ${constants.GROOVE_OFFSET} mm`),
       );
+    }
   } finally {
     run.cleanUp();
   }

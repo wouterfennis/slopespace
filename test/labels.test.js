@@ -10,6 +10,8 @@ const { PAGE_WIDTH } = require('../src/page');
 
 const CHAR_WIDTH = 0.5;
 const MARGIN = 12; // the sheet frame
+// Part of the text width that lies left of x, per SVG text-anchor.
+const LEFT_SHARE = { start: 0, middle: 0.5, end: 1 };
 
 // Plain (not rotated) text elements: { x, anchor, size, text }.
 function texts(svg) {
@@ -17,7 +19,9 @@ function texts(svg) {
   const pattern =
     /<text transform="translate\(([\d.-]+),([\d.-]+)\) rotate\(([\d.-]+)\)" font-size="([\d.]+)" text-anchor="(\w+)"[^>]*>([^<]*)<\/text>/g;
   for (const match of svg.matchAll(pattern)) {
-    if (Number(match[3]) !== 0) continue;
+    if (Number(match[3]) !== 0) {
+      continue;
+    }
     found.push({ x: Number(match[1]), size: Number(match[4]), anchor: match[5], text: match[6] });
   }
   return found;
@@ -31,10 +35,12 @@ for (const lang of ['en', 'nl']) {
       const problems = [];
       for (const file of files(run.outDir, '.svg')) {
         for (const { x, size, anchor, text } of texts(fs.readFileSync(path.join(run.outDir, file), 'utf8'))) {
+          assert.ok(anchor in LEFT_SHARE, `${file}: unknown text-anchor "${anchor}"`);
           const width = text.length * size * CHAR_WIDTH;
-          const left = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2;
-          if (left < MARGIN || left + width > PAGE_WIDTH - MARGIN)
+          const left = x - width * LEFT_SHARE[anchor];
+          if (left < MARGIN || left + width > PAGE_WIDTH - MARGIN) {
             problems.push(`${file}: "${text.slice(0, 50)}" (${Math.round(left)}..${Math.round(left + width)})`);
+          }
         }
       }
       assert.deepStrictEqual(problems, []);

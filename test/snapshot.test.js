@@ -8,7 +8,7 @@ const path = require('node:path');
 const { dimensions, generate } = require('./helpers');
 
 for (const file of ['cut-list.csv', 'parts-list.csv', 'sheet-layout.csv', 'saw-cuts.csv']) {
-  test('snapshot ' + file, () => {
+  test(`snapshot ${file}`, () => {
     const run = generate(dimensions());
     try {
       assert.strictEqual(run.status, 0, run.stderr);
@@ -17,7 +17,7 @@ for (const file of ['cut-list.csv', 'parts-list.csv', 'sheet-layout.csv', 'saw-c
       assert.strictEqual(
         actual,
         expected,
-        file + ' differs from the snapshot (npm run test:update if this is deliberate)',
+        `${file} differs from the snapshot (npm run test:update if this is deliberate)`,
       );
     } finally {
       run.cleanUp();

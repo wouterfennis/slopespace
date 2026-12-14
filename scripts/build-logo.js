@@ -41,7 +41,9 @@ function buildLogo() {
 }
 
 if (require.main === module) {
-  for (const [name, content] of Object.entries(buildLogo())) fs.writeFileSync(path.join(DIR, name), content);
+  for (const [name, content] of Object.entries(buildLogo())) {
+    fs.writeFileSync(path.join(DIR, name), content);
+  }
   console.log(`Logo written to ${path.relative(process.cwd(), DIR)}`);
 }
 

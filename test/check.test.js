@@ -36,7 +36,9 @@ test('check measurements: a roof without flat ceiling gives the roof height and 
     [0, 100, 200, 300, 400, 500, 600, 700, 800, 900],
   );
   // The roof falls linearly from the full height at the front to the floor at the installation depth.
-  for (const point of check.heights) assert.ok(Math.abs(point.expectedRaw - 590 * (1 - point.depth / 925)) < 1e-9);
+  for (const point of check.heights) {
+    assert.ok(Math.abs(point.expectedRaw - 590 * (1 - point.depth / 925)) < 1e-9);
+  }
   assert.deepStrictEqual(check.floorDepth, { expected: 925, minimum: Math.ceil(model.backPanelOuterAt(0) + 9) });
   for (const width of check.widths) {
     assert.strictEqual(width.expected, 1060);
@@ -46,8 +48,9 @@ test('check measurements: a roof without flat ceiling gives the roof height and 
 
 test('check measurements: the minimum under the slope is where the outside of the back panel is', () => {
   const { model, check } = build(noFlatCeiling);
-  for (const point of check.heights.filter((candidate) => candidate.minimumRaw < model.cabinet.height))
+  for (const point of check.heights.filter((candidate) => candidate.minimumRaw < model.cabinet.height)) {
     assert.ok(Math.abs(model.backPanelOuterAt(point.minimumRaw) - (point.depth - FRONT_THICKNESS)) < 1e-9);
+  }
   assert.ok(check.smallestMargin > 0 && check.smallestMargin < 5, `margin ${check.smallestMargin}`);
 });
 
@@ -78,7 +81,8 @@ test('check measurements: the cabinet never needs more than the room offers, and
     );
     const { check } = build(config);
     assert.ok(check.heights.length <= CHECK_MAX_STATIONS + 1, `${check.heights.length} points`);
-    for (const point of [...check.heights, check.floorDepth, ...check.widths])
+    for (const point of [...check.heights, check.floorDepth, ...check.widths]) {
       assert.ok(point.minimum <= point.expected, `${JSON.stringify(point)}`);
+    }
   }
 });

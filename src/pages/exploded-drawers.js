@@ -31,8 +31,8 @@ module.exports = function drawExplodedDrawers({ model, addPage, t }) {
       880,
       800,
     );
-    const boxWidth = cabinet.boxWidth,
-      depth = drawer.depth;
+    const boxWidth = cabinet.boxWidth;
+    const depth = drawer.depth;
     const sideProfile = drawerSideProfile(drawer);
     const frontPanelBottom = frontPanel.bottom - drawer.bottom; // relative to the underside of the box
     const betweenSides = [THICKNESS, boxWidth - THICKNESS];

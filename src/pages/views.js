@@ -22,11 +22,11 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
 
   // ================= PAGE 2: front + plan =================
   addPage(t('views.title'), '1:2,2', (svg) => {
-    const scale = Math.min(0.45, 780 / (space.right - space.left), 700 / (installation.height + installation.depth)),
-      originX = 150,
-      originY = 80;
-    const toX = (x) => originX + (x - space.left) * scale,
-      toZ = (z) => originY + (space.ceiling - z) * scale;
+    const scale = Math.min(0.45, 780 / (space.right - space.left), 700 / (installation.height + installation.depth));
+    const originX = 150;
+    const originY = 80;
+    const toX = (x) => originX + (x - space.left) * scale;
+    const toZ = (z) => originY + (space.ceiling - z) * scale;
     svg.text(originX, originY - 38, t('views.front.heading'), {
       anchor: 'start',
       size: 15,
@@ -157,16 +157,16 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
     });
 
     // Horizontal section through the lower drawer.
-    const sectionTop = originY + (space.ceiling - space.floor) * scale + 135,
-      toY = (y) => sectionTop + (y + FRONT_THICKNESS) * scale;
+    const sectionTop = originY + (space.ceiling - space.floor) * scale + 135;
+    const toY = (y) => sectionTop + (y + FRONT_THICKNESS) * scale;
     svg.text(originX, sectionTop - 34, t('views.section.heading', { sectionHeight: SECTION_HEIGHT }), {
       anchor: 'start',
       size: 15,
       weight: 'bold',
       halo: false,
     });
-    const sideDepth = backPanelInnerAt(SECTION_HEIGHT),
-      roomDepth = ceilingDepthAt(SECTION_HEIGHT);
+    const sideDepth = backPanelInnerAt(SECTION_HEIGHT);
+    const roomDepth = ceilingDepthAt(SECTION_HEIGHT);
     svg.rect(
       toX(space.left),
       toY(-FRONT_THICKNESS),
@@ -185,8 +185,8 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       fill: COLORS.front,
       strokeWidth: 1,
     });
-    const drawer = cabinet.lowerDrawer,
-      boxLeft = THICKNESS + cabinet.slideClearance;
+    const drawer = cabinet.lowerDrawer;
+    const boxLeft = THICKNESS + cabinet.slideClearance;
     svg.rect(toX(boxLeft), toY(0), THICKNESS * scale, drawer.depth * scale, hatched);
     svg.rect(toX(boxLeft + cabinet.boxWidth - THICKNESS), toY(0), THICKNESS * scale, drawer.depth * scale, hatched);
     svg.rect(toX(boxLeft + THICKNESS), toY(0), cabinet.boxInnerWidth * scale, THICKNESS * scale, hatched);

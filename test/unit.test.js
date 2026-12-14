@@ -24,8 +24,8 @@ const layout = (...changes) => {
 };
 
 test('formatNumber: one decimal, comma for Dutch and point for English', () => {
-  const nl = createTranslator('nl').formatNumber,
-    en = createTranslator('en').formatNumber;
+  const nl = createTranslator('nl').formatNumber;
+  const en = createTranslator('en').formatNumber;
   assert.strictEqual(nl(12), '12');
   assert.strictEqual(nl(12.34), '12,3');
   assert.strictEqual(nl(0.05), '0,1');
@@ -105,10 +105,10 @@ test('sheet layout: everything placed, within the sheet, without overlap', () =>
         `sheet ${index + 1}: outside the sheet`,
       );
     });
-    for (let i = 0; i < boxes.length; i++)
+    for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) {
-        const a = boxes[i],
-          b = boxes[j];
+        const a = boxes[i];
+        const b = boxes[j];
         const overlap =
           a.x < b.x + b.placedWidth &&
           b.x < a.x + a.placedWidth &&
@@ -116,6 +116,7 @@ test('sheet layout: everything placed, within the sheet, without overlap', () =>
           b.y < a.y + a.placedHeight;
         assert.ok(!overlap, `sheet ${index + 1}: ${a.number} and ${b.number} overlap`);
       }
+    }
   });
 });
 
@@ -170,8 +171,8 @@ test('sheet layout: only parts with free grain are rotated', () => {
 test('sheet layout: default dimensions use no more than 3 + 3 sheets', () => {
   // 9 mm: the one-piece back panel (1596 mm) takes a sheet of its own.
   const { sheets18, sheets9 } = layout();
-  assert.ok(sheets18.length <= 3, 'sheets 18 mm: ' + sheets18.length);
-  assert.ok(sheets9.length <= 3, 'sheets 9 mm: ' + sheets9.length);
+  assert.ok(sheets18.length <= 3, `sheets 18 mm: ${sheets18.length}`);
+  assert.ok(sheets9.length <= 3, `sheets 9 mm: ${sheets9.length}`);
 });
 
 test('sawCuts: every cut stays on the sheet and crosses no piece', () => {
@@ -197,7 +198,9 @@ test('sawCuts: every cut stays on the sheet and crosses no piece', () => {
         assert.ok(!crosses, `sheet ${index + 1}: cut ${order + 1} cuts part ${placed.number}`);
       });
     });
-    for (let i = 1; i < cuts.length; i++) assert.ok(cuts[i].depth >= cuts[i - 1].depth, 'order');
+    for (let i = 1; i < cuts.length; i++) {
+      assert.ok(cuts[i].depth >= cuts[i - 1].depth, 'order');
+    }
   });
 });
 
@@ -240,7 +243,7 @@ test('the slide load capacity in the texts comes from the constants, not from th
   try {
     assert.strictEqual(run.status, 0, run.stderr);
     const book = require('node:fs').readFileSync(require('node:path').join(run.outDir, 'tekeningenboek.html'), 'utf8');
-    assert.ok(book.includes(t('book.weightHeading') + '</h1>'), 'weight page');
+    assert.ok(book.includes(`${t('book.weightHeading')}</h1>`), 'weight page');
     assert.ok(book.includes(`minimaal ${constants.SLIDE_MIN_LOAD_KG} kg per paar`), 'note uses the constant');
   } finally {
     run.cleanUp();

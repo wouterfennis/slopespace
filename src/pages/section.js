@@ -22,11 +22,11 @@ module.exports = function drawSection({ settings, model, addPage, t }) {
 
   // ================= PAGE 3: side section =================
   addPage(t('section.title'), '1:1,2', (svg) => {
-    const scale = Math.min(0.8, 680 / (space.depthAtFloor + FRONT_THICKNESS), 600 / (space.ceiling - space.floor)),
-      originX = 60,
-      originY = 150;
-    const toY = (y) => originX + (y + FRONT_THICKNESS) * scale,
-      toZ = (z) => originY + (space.ceiling - z) * scale;
+    const scale = Math.min(0.8, 680 / (space.depthAtFloor + FRONT_THICKNESS), 600 / (space.ceiling - space.floor));
+    const originX = 60;
+    const originY = 150;
+    const toY = (y) => originX + (y + FRONT_THICKNESS) * scale;
+    const toZ = (z) => originY + (space.ceiling - z) * scale;
     const toPage = (points) => points.map((point) => [toY(point[0]), toZ(point[1])]);
     const hatched = { fill: 'url(#hatch)', strokeWidth: 1 };
     svg.text(originX, 50, t('section.heading'), {
@@ -139,7 +139,9 @@ module.exports = function drawSection({ settings, model, addPage, t }) {
     [THICKNESS, cabinet.drawerBoundary, ceilingUnderside].forEach((z) =>
       svg.line(toY(backPanelOuterAt(z)) + 4, toZ(z), rightX, toZ(z), { stroke: '#bbb', strokeWidth: 0.6, dash: '3,3' }),
     );
-    if (hasTop) svg.dimension(rightX, toZ(cabinet.height), rightX, toZ(ceilingUnderside), -26, String(THICKNESS));
+    if (hasTop) {
+      svg.dimension(rightX, toZ(cabinet.height), rightX, toZ(ceilingUnderside), -26, String(THICKNESS));
+    }
     svg.dimension(
       rightX,
       toZ(ceilingUnderside),
@@ -176,7 +178,7 @@ module.exports = function drawSection({ settings, model, addPage, t }) {
     );
     svg.dimension(toY(-FRONT_THICKNESS), floorZ, toY(space.depthAtFloor), floorZ, 76, String(installation.depth));
     const ceilingZ = toZ(space.ceiling);
-    if (hasTop)
+    if (hasTop) {
       svg.dimension(
         toY(-FRONT_THICKNESS),
         ceilingZ,
@@ -185,6 +187,7 @@ module.exports = function drawSection({ settings, model, addPage, t }) {
         -22,
         t('section.dim.flatCeiling', { flatDepth }),
       );
+    }
     svg.dimension(
       toY(0),
       ceilingZ,
@@ -209,14 +212,14 @@ module.exports = function drawSection({ settings, model, addPage, t }) {
     );
 
     // Detail A: left front corner seen from above. Drawn at a fixed scale with schematic lengths.
-    const detailScale = 5,
-      detailX = 960,
-      detailY = 160;
+    const detailScale = 5;
+    const detailX = 960;
+    const detailY = 160;
     const DETAIL_WALL = 2; // drawn wall thickness
     const DETAIL_LENGTH = 100; // drawn length of the side wall and drawer side
     const DETAIL_WIDTH = 120; // drawn width of the front panel and drawer front
-    const toDetailX = (x) => detailX + (x + SIDE_CLEARANCE + DETAIL_WALL) * detailScale,
-      toDetailY = (y) => detailY + (y + 22) * detailScale;
+    const toDetailX = (x) => detailX + (x + SIDE_CLEARANCE + DETAIL_WALL) * detailScale;
+    const toDetailY = (y) => detailY + (y + 22) * detailScale;
     svg.text(detailX, detailY - 52, t('section.detail.heading'), {
       anchor: 'start',
       size: 15,

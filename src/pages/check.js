@@ -22,11 +22,11 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
     const markerText = { size: 12, fill: DIMENSION_COLOR, weight: 'bold' };
 
     // ---------- side view: heights to the roof ----------
-    const sideX = 70,
-      sideY = 150,
-      sideScale = Math.min(680 / installation.depth, 370 / installation.height);
-    const toX = (depth) => sideX + depth * sideScale,
-      toY = (height) => sideY + (installation.height - height) * sideScale;
+    const sideX = 70;
+    const sideY = 150;
+    const sideScale = Math.min(680 / installation.depth, 370 / installation.height);
+    const toX = (depth) => sideX + depth * sideScale;
+    const toY = (height) => sideY + (installation.height - height) * sideScale;
     heading(sideX - 10, 60, t('check.side.heading'));
     svg.polygon(
       [
@@ -75,8 +75,8 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
     });
     // Width measuring points: where the width is measured, seen from the side.
     check.widths.forEach((point) => {
-      const x = toX(point.depth),
-        y = toY(point.height);
+      const x = toX(point.depth);
+      const y = toY(point.height);
       svg.circle(x, y, 5, { stroke: DIMENSION_COLOR, strokeWidth: 1.5, fill: '#fff' });
       svg.text(x + 9, y - 7, widthPoint(point), { ...markerText, anchor: 'start' });
     });
@@ -90,11 +90,11 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
     );
 
     // ---------- front view: widths of the opening ----------
-    const frontX = 860,
-      frontY = 150,
-      frontScale = Math.min(540 / installation.width, 260 / installation.height);
-    const toFrontX = (x) => frontX + x * frontScale,
-      toFrontY = (height) => frontY + (installation.height - height) * frontScale;
+    const frontX = 860;
+    const frontY = 150;
+    const frontScale = Math.min(540 / installation.width, 260 / installation.height);
+    const toFrontX = (x) => frontX + x * frontScale;
+    const toFrontY = (height) => frontY + (installation.height - height) * frontScale;
     heading(frontX - 10, 60, t('check.front.heading'));
     svg.rect(
       toFrontX(0),
@@ -144,8 +144,8 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
     });
 
     // ---------- measurement sheet ----------
-    const tableX = 60,
-      tableY = 640;
+    const tableX = 60;
+    const tableY = 640;
     heading(tableX, tableY - 22, t('check.table.heading'));
     const columns = [
       { title: t('check.col.point'), width: 60 },
@@ -183,18 +183,21 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
     const tableWidth = columns.reduce((sum, column) => sum + column.width, 0);
     [[...columns.map((column) => column.title)], ...rows].forEach((row, rowIndex) => {
       const y = tableY + rowIndex * ROW_HEIGHT;
-      if (rowIndex === 0) svg.rect(tableX, y, tableWidth, ROW_HEIGHT, { fill: '#eee', strokeWidth: 0.6 });
+      if (rowIndex === 0) {
+        svg.rect(tableX, y, tableWidth, ROW_HEIGHT, { fill: '#eee', strokeWidth: 0.6 });
+      }
       svg.line(tableX, y + ROW_HEIGHT, tableX + tableWidth, y + ROW_HEIGHT, { strokeWidth: 0.6, stroke: '#999' });
       let x = tableX;
       columns.forEach((column, columnIndex) => {
         const cell = row[columnIndex];
-        if (cell !== undefined)
+        if (cell !== undefined) {
           svg.text(column.number && rowIndex > 0 ? x + column.width - 8 : x + 6, y + 15, String(cell), {
             anchor: column.number && rowIndex > 0 ? 'end' : 'start',
             size: 12.5,
             weight: rowIndex === 0 ? 'bold' : 'normal',
             halo: false,
           });
+        }
         x += column.width;
       });
     });
@@ -207,8 +210,8 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
     svg.rect(tableX, tableY, tableWidth, tableHeight, { strokeWidth: 1 });
 
     // ---------- how to measure ----------
-    const notesX = 860,
-      notesY = 560;
+    const notesX = 860;
+    const notesY = 560;
     heading(notesX - 10, notesY - 30, t('check.notes.heading'));
     [
       t('check.notes.reference'),
@@ -223,7 +226,7 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
       t('check.notes.straight'),
       t('check.notes.level'),
     ].forEach((line, index) =>
-      svg.text(notesX, notesY + index * 24, '• ' + line, { anchor: 'start', size: 13, halo: false }),
+      svg.text(notesX, notesY + index * 24, `• ${line}`, { anchor: 'start', size: 13, halo: false }),
     );
   });
 };

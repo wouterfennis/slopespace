@@ -19,7 +19,7 @@ test('findChromium: CHROMIUM_PATH wins, then PATH, then well-known Windows locat
   );
   assert.strictEqual(findChromium({ env: { CHROMIUM_PATH: '/missing' }, platform: 'linux', exists }), null);
   assert.strictEqual(
-    findChromium({ env: { PATH: '/bin' + path.delimiter + '/usr/bin' }, platform: 'linux', exists }),
+    findChromium({ env: { PATH: `/bin${path.delimiter}/usr/bin` }, platform: 'linux', exists }),
     path.join('/usr/bin', 'chromium'),
   );
   const edge = path.join('/pf', 'Microsoft/Edge/Application/msedge.exe');

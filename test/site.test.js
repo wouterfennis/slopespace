@@ -156,8 +156,11 @@ test('health check and oversized request', async () => {
     assert.strictEqual(await (await get('/health')).text(), 'ok');
     const tooLarge = await post('/generate', 'x='.padEnd(20000, 'a')).catch((e) => e);
     // either a clean 413 or the connection is closed because the body is rejected
-    if (tooLarge instanceof Error) assert.ok(tooLarge);
-    else assert.strictEqual(tooLarge.status, 413);
+    if (tooLarge instanceof Error) {
+      assert.ok(tooLarge);
+    } else {
+      assert.strictEqual(tooLarge.status, 413);
+    }
   });
 });
 
