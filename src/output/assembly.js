@@ -21,9 +21,9 @@ function makeAssembly({ settings, model, weight, t }) {
   const { roofAngle, bevelAngle, cabinet, jointScrewsAt, numberOf, hasTop, hasBattens } = model;
   const { lowerDrawer, upperDrawer } = cabinet;
   const { lowerDrawerWeight, upperDrawerWeight } = weight;
-  const frontDiagonal = Math.hypot(cabinet.width, cabinet.height),
-    lowerDiagonal = Math.hypot(cabinet.boxWidth, lowerDrawer.depth),
-    upperDiagonal = Math.hypot(cabinet.boxWidth, upperDrawer.depth);
+  const frontDiagonal = Math.hypot(cabinet.width, cabinet.height);
+  const lowerDiagonal = Math.hypot(cabinet.boxWidth, lowerDrawer.depth);
+  const upperDiagonal = Math.hypot(cabinet.boxWidth, upperDrawer.depth);
   const screwsPerCorner = {
     base: jointScrewsAt(THICKNESS / 2).length,
     top: jointScrewsAt(cabinet.height - THICKNESS / 2).length,

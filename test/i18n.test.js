@@ -28,8 +28,8 @@ function sourceFiles(dir = ROOT, out = []) {
 
 // Keys called directly as t('key'), and every quoted string in the source (keys can also be kept in tables).
 const usedKeys = () => {
-  const called = new Set(),
-    quoted = new Set();
+  const called = new Set();
+  const quoted = new Set();
   for (const file of sourceFiles()) {
     const text = fs.readFileSync(file, 'utf8');
     for (const match of text.matchAll(/\bt\(\s*'([\w.]+)'/g)) {

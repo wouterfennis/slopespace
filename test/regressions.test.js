@@ -139,8 +139,8 @@ test('there is no divider: the upper drawer and the gap between the fronts follo
 });
 
 test('sheet counts use the singular for one sheet, in both languages', () => {
-  const english = createTranslator('en'),
-    dutch = createTranslator('nl');
+  const english = createTranslator('en');
+  const dutch = createTranslator('nl');
   assert.strictEqual(english.plural(1, 'sheets.one', 'sheets.other', { thickness: 18 }), '1 sheet of 18 mm');
   assert.strictEqual(english.plural(2, 'sheets.one', 'sheets.other', { thickness: 18 }), '2 sheets of 18 mm');
   assert.strictEqual(dutch.plural(1, 'sheets.one', 'sheets.other', { thickness: 18 }), '1 plaat 18 mm');

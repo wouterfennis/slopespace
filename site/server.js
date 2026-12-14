@@ -425,7 +425,8 @@ function createServer({
   }
 
   async function servePdf(res, id, fileLocale, locale) {
-    let pdfFile, failed;
+    let pdfFile;
+    let failed;
     try {
       pdfFile = await ensurePdf(id, fileLocale);
     } catch {

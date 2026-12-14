@@ -130,11 +130,11 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
 
   function frontPanelDrawing(id, shown, drawing, hole) {
     const lower = id === 'frontPanelLower';
-    const frontPanel = lower ? cabinet.lowerFrontPanel : cabinet.upperFrontPanel,
-      drawer = lower ? cabinet.lowerDrawer : cabinet.upperDrawer;
+    const frontPanel = lower ? cabinet.lowerFrontPanel : cabinet.upperFrontPanel;
+    const drawer = lower ? cabinet.lowerDrawer : cabinet.upperDrawer;
     // Distance from the top edge of the front panel to the top of the box, and from its bottom edge to the box.
-    const boxTopOffset = frontPanel.bottom + frontPanel.height - (drawer.bottom + drawer.height),
-      bottomOffset = drawer.bottom - frontPanel.bottom;
+    const boxTopOffset = frontPanel.bottom + frontPanel.height - (drawer.bottom + drawer.height);
+    const bottomOffset = drawer.bottom - frontPanel.bottom;
     const halfSpacing = HANDLE_SPACING / 2;
     cabinet.handleCentres.forEach((centre) =>
       [-halfSpacing, halfSpacing].forEach((offset) => hole(centre + offset, shown.width / 2, HOLE.handle)),
@@ -375,8 +375,8 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
   function drawPart(svg, originX, originY, shown, maxWidth, maxHeight) {
     const drawing = partDrawing(shown.id);
     const scale = Math.min(maxWidth / shown.length, maxHeight / shown.width, 1.0);
-    const toX = (u) => originX + u * scale,
-      toY = (v) => originY + v * scale;
+    const toX = (u) => originX + u * scale;
+    const toY = (v) => originY + v * scale;
     if (drawing.outline) {
       svg.polygon(
         drawing.outline.map((point) => [toX(point[0]), toY(point[1])]),

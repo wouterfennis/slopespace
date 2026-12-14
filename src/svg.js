@@ -57,21 +57,21 @@ class Svg {
   }
   // Dimension line between two points, `offset` px beside them, with a label. options: arrow (size), size (font).
   dimension(x1, y1, x2, y2, offset, label, options = {}) {
-    const deltaX = x2 - x1,
-      deltaY = y2 - y1,
-      length = Math.hypot(deltaX, deltaY);
+    const deltaX = x2 - x1;
+    const deltaY = y2 - y1;
+    const length = Math.hypot(deltaX, deltaY);
     if (length < 0.5) {
       return;
     }
-    const unitX = deltaX / length,
-      unitY = deltaY / length,
-      normalX = -unitY,
-      normalY = unitX,
-      side = Math.sign(offset) || 1;
-    const startX = x1 + normalX * offset,
-      startY = y1 + normalY * offset,
-      endX = x2 + normalX * offset,
-      endY = y2 + normalY * offset;
+    const unitX = deltaX / length;
+    const unitY = deltaY / length;
+    const normalX = -unitY;
+    const normalY = unitX;
+    const side = Math.sign(offset) || 1;
+    const startX = x1 + normalX * offset;
+    const startY = y1 + normalY * offset;
+    const endX = x2 + normalX * offset;
+    const endY = y2 + normalY * offset;
     const lineStyle = { stroke: DIMENSION_COLOR, strokeWidth: 0.8 };
     this.line(
       x1 + normalX * side * 3,
@@ -123,8 +123,8 @@ class Svg {
 
 // Arrow head with its tip at (tipX, tipY), pointing against the unit direction (directionX, directionY).
 function arrow(svg, tipX, tipY, directionX, directionY, size) {
-  const perpendicularX = -directionY,
-    perpendicularY = directionX;
+  const perpendicularX = -directionY;
+  const perpendicularY = directionX;
   svg.polygon(
     [
       [tipX, tipY],
@@ -139,8 +139,8 @@ function arrow(svg, tipX, tipY, directionX, directionY, size) {
 // { toY, x } for positions along y (drawn at x).
 function dimensionChain(svg, positions, offset, axis, options = {}) {
   for (let i = 0; i < positions.length - 1; i++) {
-    const from = positions[i],
-      to = positions[i + 1];
+    const from = positions[i];
+    const to = positions[i + 1];
     const label = svg.formatNumber(to - from);
     if (axis.toX) {
       svg.dimension(axis.toX(from), axis.y, axis.toX(to), axis.y, offset, label, options);
@@ -160,10 +160,10 @@ const makeIsometric = (scale, originX, originY) => (x, y, z) => [
 function fitIsometric(points, left, top, width, height) {
   const unitProjection = makeIsometric(1, 0, 0);
   const projected = points.map((point) => unitProjection(...point));
-  const minX = Math.min(...projected.map((point) => point[0])),
-    maxX = Math.max(...projected.map((point) => point[0])),
-    minY = Math.min(...projected.map((point) => point[1])),
-    maxY = Math.max(...projected.map((point) => point[1]));
+  const minX = Math.min(...projected.map((point) => point[0]));
+  const maxX = Math.max(...projected.map((point) => point[0]));
+  const minY = Math.min(...projected.map((point) => point[1]));
+  const maxY = Math.max(...projected.map((point) => point[1]));
   const scale = Math.min(width / (maxX - minX), height / (maxY - minY));
   return makeIsometric(
     scale,
@@ -174,9 +174,9 @@ function fitIsometric(points, left, top, width, height) {
 // Colour (#rrggbb) made lighter (factor > 1) or darker (factor < 1).
 function shade(hex, factor) {
   const value = Number.parseInt(hex.slice(1), 16);
-  const red = (value >> 16) & 255,
-    green = (value >> 8) & 255,
-    blue = value & 255;
+  const red = (value >> 16) & 255;
+  const green = (value >> 8) & 255;
+  const blue = value & 255;
   const channel = (level) => Math.max(0, Math.min(255, Math.round(level * factor)));
   return (
     '#' + [channel(red), channel(green), channel(blue)].map((level) => level.toString(16).padStart(2, '0')).join('')
@@ -191,8 +191,8 @@ const rectangleYZ = (y0, z0, y1, z1) => [
 ];
 // Solid made by extruding a (y, z) outline from x0 to x1; only faces turned towards the viewer are drawn.
 function prism(svg, project, x0, x1, outline, color, options = {}) {
-  const count = outline.length,
-    lineWidth = options.strokeWidth || 0.9;
+  const count = outline.length;
+  const lineWidth = options.strokeWidth || 0.9;
   // The outward normal of an edge depends on the direction the outline runs; works for both directions.
   const doubleArea = outline.reduce((sum, point, i) => {
     const next = outline[(i + 1) % count];
@@ -200,12 +200,12 @@ function prism(svg, project, x0, x1, outline, color, options = {}) {
   }, 0);
   const orientation = doubleArea < 0 ? -1 : 1;
   for (let i = 0; i < count; i++) {
-    const from = outline[i],
-      to = outline[(i + 1) % count];
-    const deltaY = to[0] - from[0],
-      deltaZ = to[1] - from[1];
-    const normalY = deltaZ * orientation,
-      normalZ = -deltaY * orientation;
+    const from = outline[i];
+    const to = outline[(i + 1) % count];
+    const deltaY = to[0] - from[0];
+    const deltaZ = to[1] - from[1];
+    const normalY = deltaZ * orientation;
+    const normalZ = -deltaY * orientation;
     if (-normalY + normalZ > 1e-6) {
       const face = [
         project(x0, from[0], from[1]),
@@ -234,16 +234,16 @@ function callout(svg, point, number) {
 // Decided by the first axis along which the two bounding boxes do not overlap.
 function inFront(a, b) {
   const box = (item) => {
-    const depths = item.outline.map((point) => point[0]),
-      heights = item.outline.map((point) => point[1]);
+    const depths = item.outline.map((point) => point[0]);
+    const heights = item.outline.map((point) => point[1]);
     return {
       x: [item.x0, item.x1],
       y: [Math.min(...depths), Math.max(...depths)],
       z: [Math.min(...heights), Math.max(...heights)],
     };
   };
-  const boxA = box(a),
-    boxB = box(b);
+  const boxA = box(a);
+  const boxB = box(b);
   if (boxA.x[0] >= boxB.x[1]) {
     return 1;
   }
@@ -284,10 +284,10 @@ function explodedView(svg, project, items, withCallouts = true) {
   const prepared = items.map((item) => {
     const offset = item.offset || [0, 0, 0];
     const outline = item.outline.map((point) => [point[0] + offset[1], point[1] + offset[2]]);
-    const centreY = outline.reduce((sum, point) => sum + point[0], 0) / outline.length,
-      centreZ = outline.reduce((sum, point) => sum + point[1], 0) / outline.length;
-    const x0 = item.x[0] + offset[0],
-      x1 = item.x[1] + offset[0];
+    const centreY = outline.reduce((sum, point) => sum + point[0], 0) / outline.length;
+    const centreZ = outline.reduce((sum, point) => sum + point[1], 0) / outline.length;
+    const x0 = item.x[0] + offset[0];
+    const x1 = item.x[1] + offset[0];
     // drawing order: back to front
     return {
       ...item,
@@ -311,12 +311,12 @@ function explodedView(svg, project, items, withCallouts = true) {
   backToFront(prepared).forEach((item) => prism(svg, project, item.x0, item.x1, item.outline, item.color));
   if (withCallouts) {
     prepared.forEach((item) => {
-      const depths = item.outline.map((point) => point[0]),
-        heights = item.outline.map((point) => point[1]);
-      const minY = Math.min(...depths),
-        maxY = Math.max(...depths),
-        minZ = Math.min(...heights),
-        maxZ = Math.max(...heights);
+      const depths = item.outline.map((point) => point[0]);
+      const heights = item.outline.map((point) => point[1]);
+      const minY = Math.min(...depths);
+      const maxY = Math.max(...depths);
+      const minZ = Math.min(...heights);
+      const maxZ = Math.max(...heights);
       let point;
       if (maxZ - minZ <= 60 && item.x1 - item.x0 > 100) {
         point = project((item.x0 + item.x1) / 2, (minY + maxY) / 2, maxZ);

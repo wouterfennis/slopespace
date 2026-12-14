@@ -60,9 +60,9 @@ function generate({ configFile, outDir, verbose = false, quiet = false, locale =
 // Splits the command line into positional arguments and options.
 function parseArgs(argv) {
   const args = [];
-  let verbose = false,
-    pdf = false,
-    lang;
+  let verbose = false;
+  let pdf = false;
+  let lang;
   for (let i = 0; i < argv.length; i++) {
     const argument = argv[i];
     if (argument === '--verbose') {

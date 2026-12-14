@@ -24,8 +24,8 @@ const layout = (...changes) => {
 };
 
 test('formatNumber: one decimal, comma for Dutch and point for English', () => {
-  const nl = createTranslator('nl').formatNumber,
-    en = createTranslator('en').formatNumber;
+  const nl = createTranslator('nl').formatNumber;
+  const en = createTranslator('en').formatNumber;
   assert.strictEqual(nl(12), '12');
   assert.strictEqual(nl(12.34), '12,3');
   assert.strictEqual(nl(0.05), '0,1');
@@ -107,8 +107,8 @@ test('sheet layout: everything placed, within the sheet, without overlap', () =>
     });
     for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) {
-        const a = boxes[i],
-          b = boxes[j];
+        const a = boxes[i];
+        const b = boxes[j];
         const overlap =
           a.x < b.x + b.placedWidth &&
           b.x < a.x + a.placedWidth &&

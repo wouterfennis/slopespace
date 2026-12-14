@@ -9,31 +9,31 @@ const { area } = require('./util');
 // Two identical polygons (the second rotated 180°) against each other along the edge from point `from` to point
 // `to`, with a saw kerf between them. Returns the bounding box and both shapes inside it.
 function pair(polygon, from, to, kerf) {
-  const sumX = polygon[from][0] + polygon[to][0],
-    sumY = polygon[from][1] + polygon[to][1];
+  const sumX = polygon[from][0] + polygon[to][0];
+  const sumY = polygon[from][1] + polygon[to][1];
   let rotated = polygon.map((point) => [sumX - point[0], sumY - point[1]]);
-  const edgeX = polygon[to][0] - polygon[from][0],
-    edgeY = polygon[to][1] - polygon[from][1],
-    edgeLength = Math.hypot(edgeX, edgeY);
-  let normalX = edgeY / edgeLength,
-    normalY = -edgeX / edgeLength;
+  const edgeX = polygon[to][0] - polygon[from][0];
+  const edgeY = polygon[to][1] - polygon[from][1];
+  const edgeLength = Math.hypot(edgeX, edgeY);
+  let normalX = edgeY / edgeLength;
+  let normalY = -edgeX / edgeLength;
   const centre = (points) => [
     points.reduce((sum, point) => sum + point[0], 0) / points.length,
     points.reduce((sum, point) => sum + point[1], 0) / points.length,
   ];
-  const centreA = centre(polygon),
-    centreB = centre(rotated);
+  const centreA = centre(polygon);
+  const centreB = centre(rotated);
   if (normalX * (centreB[0] - centreA[0]) + normalY * (centreB[1] - centreA[1]) < 0) {
     normalX = -normalX;
     normalY = -normalY;
   }
   rotated = rotated.map((point) => [point[0] + normalX * kerf, point[1] + normalY * kerf]);
   const all = [...polygon, ...rotated];
-  const minX = Math.min(...all.map((point) => point[0])),
-    minY = Math.min(...all.map((point) => point[1]));
+  const minX = Math.min(...all.map((point) => point[0]));
+  const minY = Math.min(...all.map((point) => point[1]));
   const shift = (points) => points.map((point) => [point[0] - minX, point[1] - minY]);
-  const width = Math.max(...all.map((point) => point[0])) - minX,
-    height = Math.max(...all.map((point) => point[1])) - minY;
+  const width = Math.max(...all.map((point) => point[0])) - minX;
+  const height = Math.max(...all.map((point) => point[1])) - minY;
   return { width: Math.ceil(width), height: Math.ceil(height), shapes: [shift(polygon), shift(rotated)] };
 }
 
@@ -106,8 +106,8 @@ const ORDERS = [
 // How the item fits in the free rectangle in one orientation, with a score (the smallest leftover, lower is better),
 // or null when it does not fit.
 function fitIn(free, item, rotated, kerf) {
-  const neededWidth = (rotated ? item.height : item.width) + kerf,
-    neededHeight = (rotated ? item.width : item.height) + kerf;
+  const neededWidth = (rotated ? item.height : item.width) + kerf;
+  const neededHeight = (rotated ? item.width : item.height) + kerf;
   if (neededWidth > free.width || neededHeight > free.height) {
     return null;
   }
@@ -140,16 +140,17 @@ function place(sheet, item, { length, width, kerf }) {
   }
   const free = sheet.freeRectangles.splice(best.index, 1)[0];
   const depth = free.depth || 0;
-  const placedWidth = best.neededWidth - kerf,
-    placedHeight = best.neededHeight - kerf;
+  const placedWidth = best.neededWidth - kerf;
+  const placedHeight = best.neededHeight - kerf;
   sheet.placed.push({ ...item, x: free.x, y: free.y, placedWidth, placedHeight, rotated: best.rotated });
-  const restWidth = free.width - best.neededWidth,
-    restHeight = free.height - best.neededHeight;
-  const endX = Math.min(free.x + free.width, length),
-    endY = Math.min(free.y + free.height, width);
+  const restWidth = free.width - best.neededWidth;
+  const restHeight = free.height - best.neededHeight;
+  const endX = Math.min(free.x + free.width, length);
+  const endY = Math.min(free.y + free.height, width);
   const cut = (direction, position, from, to, cutDepth) =>
     sheet.cuts.push({ direction, position, from, to, depth: cutDepth });
-  let right, below;
+  let right;
+  let below;
   if (restWidth < restHeight) {
     // first across the full width of the free rectangle, then next to the piece
     right = { x: free.x + best.neededWidth, y: free.y, width: restWidth, height: best.neededHeight, depth: depth + 1 };
