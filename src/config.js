@@ -1,5 +1,5 @@
 'use strict';
-const fs = require('fs');
+const fs = require('node:fs');
 const { getAtPath } = require('./util');
 
 const REQUIRED_SECTIONS = ['installation', 'ceiling', 'layout', 'slides', 'sheet'];

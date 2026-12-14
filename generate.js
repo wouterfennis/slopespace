@@ -1,7 +1,7 @@
 'use strict';
 // Usage: node generate.js [dimensions.json] [outdir] [--lang nl|en] [--pdf] [--verbose]
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { loadConfig, makeSettings } = require('./src/config');
 const { buildModel } = require('./src/model');
 const { makeRegister } = require('./src/page');

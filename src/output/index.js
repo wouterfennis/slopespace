@@ -1,6 +1,6 @@
 'use strict';
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { Svg } = require('../svg');
 const { PAGE_WIDTH, PAGE_HEIGHT, frame } = require('../page');
 const { cutListRows, sheetLayoutRows, sawCutRows, writeCsv } = require('./csv');

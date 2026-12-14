@@ -1,9 +1,9 @@
 'use strict';
 // Helpers for the tests: run the generator as a separate process, with its own dimensions and a temporary output directory.
-const { spawnSync } = require('child_process');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const DEFAULTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'dimensions.json'), 'utf8'));

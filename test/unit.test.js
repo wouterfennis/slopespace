@@ -239,7 +239,7 @@ test('the slide load capacity in the texts comes from the constants, not from th
   const run = require('./helpers').generate(dimensions(), ['--lang', 'nl']);
   try {
     assert.strictEqual(run.status, 0, run.stderr);
-    const book = require('fs').readFileSync(require('path').join(run.outDir, 'tekeningenboek.html'), 'utf8');
+    const book = require('node:fs').readFileSync(require('node:path').join(run.outDir, 'tekeningenboek.html'), 'utf8');
     assert.ok(book.includes(t('book.weightHeading') + '</h1>'), 'weight page');
     assert.ok(book.includes(`minimaal ${constants.SLIDE_MIN_LOAD_KG} kg per paar`), 'note uses the constant');
   } finally {

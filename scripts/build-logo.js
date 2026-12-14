@@ -1,8 +1,8 @@
 'use strict';
 // Writes the logo files in docs/branding from the mark in site/logo.js and the outlined name in
 // docs/branding/wordmark.json. Usage: npm run logo. A test fails when the committed files are out of date.
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { COLORS, geometry, SVG_ATTRS } = require('../site/logo');
 
 const DIR = path.join(__dirname, '..', 'docs', 'branding');

@@ -3,8 +3,8 @@
 // fixed positions. The width is estimated from the number of characters (Arial text averages about 0.5 × font size per character).
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { dimensions, generate, files } = require('./helpers');
 const { PAGE_WIDTH } = require('../src/page');
 

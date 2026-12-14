@@ -1,11 +1,11 @@
 'use strict';
 // Small web server around the generator: form with dimensions -> drawing book and files.
 // The language (English or Dutch) is chosen with a dropdown. No dependencies, only Node.js.
-const http = require('http');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const crypto = require('crypto');
+const http = require('node:http');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
 const { generate } = require('../generate');
 const constants = require('../src/constants');
 const { minFlatDepth, compartmentRange } = require('../src/limits');
