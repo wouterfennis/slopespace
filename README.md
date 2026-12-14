@@ -3,6 +3,9 @@
 **Drawers that fit under your roof.** Measure once, get the full build plan.
 
 [![CI](https://github.com/wouterfennis/slopespace/actions/workflows/ci.yml/badge.svg)](https://github.com/wouterfennis/slopespace/actions/workflows/ci.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_slopespace&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=wouterfennis_slopespace)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_slopespace&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=wouterfennis_slopespace)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_slopespace&metric=coverage)](https://sonarcloud.io/summary/new_code?id=wouterfennis_slopespace)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A generator for working drawings of a two-drawer unit under a sloped roof ("knieschot", a knee wall), made of
@@ -166,10 +169,16 @@ Background, decisions and open points are in [notes.md](notes.md).
 npm install
 npm run check        # formatting, lint and tests
 npm test             # tests only
+npm run test:coverage  # tests with an lcov coverage report in coverage/ (used by SonarQube Cloud)
 npm run format       # Prettier
 npm run example      # regenerate example/nl and example/en
 npm run test:update  # update snapshots after a deliberate change
 ```
+
+[SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=wouterfennis_slopespace) analyses every pull request and every
+push to `main` ([.github/workflows/sonarqube.yml](.github/workflows/sonarqube.yml), settings in
+[sonar-project.properties](sonar-project.properties)), including the coverage from `npm run test:coverage`. The workflow
+needs the `SONAR_TOKEN` repository secret, and Automatic Analysis must be off for the project.
 
 `generate.js` is the entry point (read arguments, wire everything together, show errors); the rest is in `src/`.
 No module writes anything or reads arguments when loaded: everything is a function of the input dimensions.
