@@ -3,11 +3,9 @@
 **Drawers that fit under your roof.** Measure once, get the full build plan.
 
 [![CI](https://github.com/wouterfennis/slopespace/actions/workflows/ci.yml/badge.svg)](https://github.com/wouterfennis/slopespace/actions/workflows/ci.yml)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_slopespace&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=wouterfennis_slopespace)
 [![Security Issues](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_slopespace&metric=software_quality_security_issues)](https://sonarcloud.io/project/issues?id=wouterfennis_slopespace&impactSoftwareQualities=SECURITY&issueStatuses=OPEN%2CCONFIRMED)
 [![Reliability Issues](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_slopespace&metric=software_quality_reliability_issues)](https://sonarcloud.io/project/issues?id=wouterfennis_slopespace&impactSoftwareQualities=RELIABILITY&issueStatuses=OPEN%2CCONFIRMED)
 [![Maintainability Issues](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_slopespace&metric=software_quality_maintainability_issues)](https://sonarcloud.io/project/issues?id=wouterfennis_slopespace&impactSoftwareQualities=MAINTAINABILITY&issueStatuses=OPEN%2CCONFIRMED)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_slopespace&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=wouterfennis_slopespace)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_slopespace&metric=coverage)](https://sonarcloud.io/summary/new_code?id=wouterfennis_slopespace)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
