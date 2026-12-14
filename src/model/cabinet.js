@@ -20,7 +20,7 @@ function buildCabinet(settings, geometry, t) {
   const { installation, flatDepth, slideLengthLower, slideLengthUpper, slideClearance, battens } = settings;
   const { slope, space, backPanelInnerAt, highestDrawerSideAt, hasTop, cabinetHeight } = geometry;
 
-  if (hasTop && backPanelInnerAt(cabinetHeight) < 0)
+  if (hasTop && backPanelInnerAt(cabinetHeight) < 0) {
     throw new Error(
       t('model.error.flatTooShallow', {
         flatDepth,
@@ -28,6 +28,7 @@ function buildCabinet(settings, geometry, t) {
         minimum: minFlatDepth(installation),
       }),
     );
+  }
 
   const width = installation.width - 2 * SIDE_CLEARANCE;
   const innerWidth = width - 2 * THICKNESS;
@@ -36,7 +37,9 @@ function buildCabinet(settings, geometry, t) {
   // There is no divider: the lower compartment ends and the upper one starts at drawerBoundary.
   const drawerBoundary = THICKNESS + lowerCompartment;
   const upperCompartment = cabinetHeight - (hasTop ? THICKNESS : 0) - drawerBoundary;
-  if (upperCompartment <= 0) throw new Error(t('model.error.noUpperCompartment'));
+  if (upperCompartment <= 0) {
+    throw new Error(t('model.error.noUpperCompartment'));
+  }
 
   // Longest slide (mm) for which the back of a drawer with its bottom at drawerBottom is still SLIDE_HEIGHT high.
   const maxSlideLength = (drawerBottom) =>
@@ -49,11 +52,12 @@ function buildCabinet(settings, geometry, t) {
     const configField = position === 'lower' ? 'slides.lengthLower' : 'slides.lengthUpper';
     const drawerName = position === 'lower' ? t('model.drawerLower') : t('model.drawerUpper');
     // The box needs room for its drawer front and back panel.
-    if (depth <= 2 * THICKNESS)
+    if (depth <= 2 * THICKNESS) {
       throw new Error(t('model.error.slideTooShort', { configField, length: depth, minLength: 2 * THICKNESS }));
+    }
     // Sides and drawer front run down to the underside of the box; the bottom sits in a groove.
     const height = compartment - DRAWER_HEIGHT_LOSS;
-    if (height < SLIDE_HEIGHT)
+    if (height < SLIDE_HEIGHT) {
       throw new Error(
         t('model.error.compartmentLow', {
           drawer: drawerName,
@@ -62,9 +66,10 @@ function buildCabinet(settings, geometry, t) {
           minHeight: SLIDE_HEIGHT,
         }),
       );
+    }
     // The roof leaves this much room at the back of the drawer.
     const roomAtBack = highestDrawerSideAt(depth) - bottom;
-    if (floorToStep(roomAtBack) < SLIDE_HEIGHT)
+    if (floorToStep(roomAtBack) < SLIDE_HEIGHT) {
       throw new Error(
         t('model.error.slideTooLong', {
           configField,
@@ -74,14 +79,16 @@ function buildCabinet(settings, geometry, t) {
           backHeight: roomAtBack.toFixed(1),
         }),
       );
+    }
     // The back panel is never higher than the box itself (a low compartment under a high roof gives a rectangular side).
     const backHeight = Math.min(floorToStep(roomAtBack), height);
     // The top edge of the side runs level from the front up to slopeStart, then follows the roof down to the back.
     const slopeStart = depth - (height - backHeight) * slope;
-    if (slopeStart < 0)
+    if (slopeStart < 0) {
       throw new Error(
         t('model.error.invalidShape', { drawer: drawerName, overshoot: (-slopeStart).toFixed(1), configField }),
       );
+    }
     let battenPositions = [];
     if (battens) {
       const count = depth > BATTEN_TWO_FROM_DEPTH ? 2 : 1;

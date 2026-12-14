@@ -48,7 +48,9 @@ function randomDimensions(random) {
     clearance: between(1, 40),
   };
   config.drawers.battens = random() < 0.5;
-  if (random() < 0.15) config.sheet = { length: between(600, 3000), width: between(300, 1500), kerf: between(1, 10) };
+  if (random() < 0.15) {
+    config.sheet = { length: between(600, 3000), width: between(300, 1500), kerf: between(1, 10) };
+  }
   return config;
 }
 
@@ -71,12 +73,14 @@ function checkResult({ settings, model, nesting }, label) {
     0,
   );
   assert.strictEqual(placed, pieces, `${label}: not every piece is on a sheet`);
-  for (const entry of nesting.allSheets)
-    for (const piece of entry.layout.placed)
+  for (const entry of nesting.allSheets) {
+    for (const piece of entry.layout.placed) {
       assert.ok(
         piece.x + piece.placedWidth <= settings.sheetLength && piece.y + piece.placedHeight <= settings.sheetWidth,
         `${label}: piece ${piece.number} outside the sheet`,
       );
+    }
+  }
 }
 
 test(`${CASES} random dimension sets: a clean error or a consistent result`, () => {
@@ -101,12 +105,13 @@ test(`${CASES} random dimension sets: a clean error or a consistent result`, () 
       continue;
     }
     checkResult(result, label);
-    if (accepted++ % DRAW_EVERY === 0)
+    if (accepted++ % DRAW_EVERY === 0) {
       for (const page of result.pages) {
         const svg = new Svg(PAGE_WIDTH, PAGE_HEIGHT, t.formatNumber);
         page.draw(svg);
         assert.doesNotMatch(svg.toString(), /NaN|undefined|Infinity/, `${label}: page "${page.title}"`);
       }
+    }
   }
   // The sweep is only meaningful when a good share of the cases gets through.
   assert.ok(accepted >= CASES / 10, `only ${accepted} of ${CASES} cases accepted`);

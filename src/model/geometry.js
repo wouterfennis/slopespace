@@ -68,8 +68,11 @@ function topFits(installation, flatDepth) {
 
 // Smallest whole flatDepth (mm) for which a top panel fits; 0 itself is always allowed (no flat ceiling, no top).
 function minFlatDepth(installation) {
-  for (let flatDepth = 1; flatDepth < installation.depth; flatDepth++)
-    if (topFits(installation, flatDepth)) return flatDepth;
+  for (let flatDepth = 1; flatDepth < installation.depth; flatDepth++) {
+    if (topFits(installation, flatDepth)) {
+      return flatDepth;
+    }
+  }
   return installation.depth;
 }
 

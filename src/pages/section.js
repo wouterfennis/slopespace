@@ -139,7 +139,9 @@ module.exports = function drawSection({ settings, model, addPage, t }) {
     [THICKNESS, cabinet.drawerBoundary, ceilingUnderside].forEach((z) =>
       svg.line(toY(backPanelOuterAt(z)) + 4, toZ(z), rightX, toZ(z), { stroke: '#bbb', strokeWidth: 0.6, dash: '3,3' }),
     );
-    if (hasTop) svg.dimension(rightX, toZ(cabinet.height), rightX, toZ(ceilingUnderside), -26, String(THICKNESS));
+    if (hasTop) {
+      svg.dimension(rightX, toZ(cabinet.height), rightX, toZ(ceilingUnderside), -26, String(THICKNESS));
+    }
     svg.dimension(
       rightX,
       toZ(ceilingUnderside),
@@ -176,7 +178,7 @@ module.exports = function drawSection({ settings, model, addPage, t }) {
     );
     svg.dimension(toY(-FRONT_THICKNESS), floorZ, toY(space.depthAtFloor), floorZ, 76, String(installation.depth));
     const ceilingZ = toZ(space.ceiling);
-    if (hasTop)
+    if (hasTop) {
       svg.dimension(
         toY(-FRONT_THICKNESS),
         ceilingZ,
@@ -185,6 +187,7 @@ module.exports = function drawSection({ settings, model, addPage, t }) {
         -22,
         t('section.dim.flatCeiling', { flatDepth }),
       );
+    }
     svg.dimension(
       toY(0),
       ceilingZ,

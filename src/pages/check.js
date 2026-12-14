@@ -183,18 +183,21 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
     const tableWidth = columns.reduce((sum, column) => sum + column.width, 0);
     [[...columns.map((column) => column.title)], ...rows].forEach((row, rowIndex) => {
       const y = tableY + rowIndex * ROW_HEIGHT;
-      if (rowIndex === 0) svg.rect(tableX, y, tableWidth, ROW_HEIGHT, { fill: '#eee', strokeWidth: 0.6 });
+      if (rowIndex === 0) {
+        svg.rect(tableX, y, tableWidth, ROW_HEIGHT, { fill: '#eee', strokeWidth: 0.6 });
+      }
       svg.line(tableX, y + ROW_HEIGHT, tableX + tableWidth, y + ROW_HEIGHT, { strokeWidth: 0.6, stroke: '#999' });
       let x = tableX;
       columns.forEach((column, columnIndex) => {
         const cell = row[columnIndex];
-        if (cell !== undefined)
+        if (cell !== undefined) {
           svg.text(column.number && rowIndex > 0 ? x + column.width - 8 : x + 6, y + 15, String(cell), {
             anchor: column.number && rowIndex > 0 ? 'end' : 'start',
             size: 12.5,
             weight: rowIndex === 0 ? 'bold' : 'normal',
             halo: false,
           });
+        }
         x += column.width;
       });
     });

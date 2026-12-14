@@ -60,7 +60,9 @@ class Svg {
     const deltaX = x2 - x1,
       deltaY = y2 - y1,
       length = Math.hypot(deltaX, deltaY);
-    if (length < 0.5) return;
+    if (length < 0.5) {
+      return;
+    }
     const unitX = deltaX / length,
       unitY = deltaY / length,
       normalX = -unitY,
@@ -98,8 +100,12 @@ class Svg {
       this.line(endX + unitX * 14, endY + unitY * 14, endX, endY, lineStyle);
     }
     let angle = (Math.atan2(deltaY, deltaX) * 180) / Math.PI;
-    if (angle > 90) angle -= 180;
-    if (angle < -90) angle += 180;
+    if (angle > 90) {
+      angle -= 180;
+    }
+    if (angle < -90) {
+      angle += 180;
+    }
     this.raw(
       `<text transform="translate(${((startX + endX) / 2).toFixed(1)},${((startY + endY) / 2).toFixed(1)}) rotate(${angle.toFixed(1)})" font-size="${options.size || 12}" text-anchor="middle" dy="-3" fill="${DIMENSION_COLOR}" stroke="#fff" stroke-width="3.5" paint-order="stroke">${escapeXml(label)}</text>`,
     );
@@ -136,8 +142,11 @@ function dimensionChain(svg, positions, offset, axis, options = {}) {
     const from = positions[i],
       to = positions[i + 1];
     const label = svg.formatNumber(to - from);
-    if (axis.toX) svg.dimension(axis.toX(from), axis.y, axis.toX(to), axis.y, offset, label, options);
-    else svg.dimension(axis.x, axis.toY(from), axis.x, axis.toY(to), offset, label, options);
+    if (axis.toX) {
+      svg.dimension(axis.toX(from), axis.y, axis.toX(to), axis.y, offset, label, options);
+    } else {
+      svg.dimension(axis.x, axis.toY(from), axis.x, axis.toY(to), offset, label, options);
+    }
   }
 }
 
@@ -235,12 +244,24 @@ function inFront(a, b) {
   };
   const boxA = box(a),
     boxB = box(b);
-  if (boxA.x[0] >= boxB.x[1]) return 1;
-  if (boxB.x[0] >= boxA.x[1]) return -1;
-  if (boxA.y[1] <= boxB.y[0]) return 1;
-  if (boxB.y[1] <= boxA.y[0]) return -1;
-  if (boxA.z[0] >= boxB.z[1]) return 1;
-  if (boxB.z[0] >= boxA.z[1]) return -1;
+  if (boxA.x[0] >= boxB.x[1]) {
+    return 1;
+  }
+  if (boxB.x[0] >= boxA.x[1]) {
+    return -1;
+  }
+  if (boxA.y[1] <= boxB.y[0]) {
+    return 1;
+  }
+  if (boxB.y[1] <= boxA.y[0]) {
+    return -1;
+  }
+  if (boxA.z[0] >= boxB.z[1]) {
+    return 1;
+  }
+  if (boxB.z[0] >= boxA.z[1]) {
+    return -1;
+  }
   return 0;
 }
 
@@ -279,15 +300,16 @@ function explodedView(svg, project, items, withCallouts = true) {
   });
   prepared.forEach((item) => {
     const offset = item.offset || [0, 0, 0];
-    if (offset[0] || offset[1] || offset[2])
+    if (offset[0] || offset[1] || offset[2]) {
       svg.line(
         ...project(item.centre[0] - offset[0], item.centre[1] - offset[1], item.centre[2] - offset[2]),
         ...project(...item.centre),
         { stroke: '#888', dash: '5,4', strokeWidth: 0.8 },
       );
+    }
   });
   backToFront(prepared).forEach((item) => prism(svg, project, item.x0, item.x1, item.outline, item.color));
-  if (withCallouts)
+  if (withCallouts) {
     prepared.forEach((item) => {
       const depths = item.outline.map((point) => point[0]),
         heights = item.outline.map((point) => point[1]);
@@ -296,12 +318,16 @@ function explodedView(svg, project, items, withCallouts = true) {
         minZ = Math.min(...heights),
         maxZ = Math.max(...heights);
       let point;
-      if (maxZ - minZ <= 60 && item.x1 - item.x0 > 100)
+      if (maxZ - minZ <= 60 && item.x1 - item.x0 > 100) {
         point = project((item.x0 + item.x1) / 2, (minY + maxY) / 2, maxZ);
-      else if (item.x1 - item.x0 <= 20) point = project(item.x1, (minY + maxY) / 2, (minZ + maxZ) / 2);
-      else point = project((item.x0 + item.x1) / 2, minY, (minZ + maxZ) / 2);
+      } else if (item.x1 - item.x0 <= 20) {
+        point = project(item.x1, (minY + maxY) / 2, (minZ + maxZ) / 2);
+      } else {
+        point = project((item.x0 + item.x1) / 2, minY, (minZ + maxZ) / 2);
+      }
       callout(svg, point, item.number);
     });
+  }
 }
 
 // ids: keys of the parts that appear in the legend

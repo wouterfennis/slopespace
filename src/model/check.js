@@ -40,7 +40,9 @@ function checkMeasurements(settings, model) {
   // of the flat ceiling instead of the regular points closer than half a step to it; only where the cabinet is.
   const step = Math.max(CHECK_STEP, Math.ceil(installation.depth / CHECK_MAX_STATIONS / CHECK_STEP) * CHECK_STEP);
   let depths = [];
-  for (let depth = 0; depth < cabinetFloorDepth; depth += step) depths.push(depth);
+  for (let depth = 0; depth < cabinetFloorDepth; depth += step) {
+    depths.push(depth);
+  }
   const { flatDepth } = settings;
   if (flatDepth >= step / 2 && flatDepth < cabinetFloorDepth) {
     depths = depths.filter((depth) => depth === 0 || Math.abs(depth - flatDepth) >= step / 2);

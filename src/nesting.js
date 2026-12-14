@@ -54,8 +54,8 @@ function makeItems(parts, thickness, kerf, t) {
           shapes: paired.shapes,
           area: 2 * area(part.outline),
         });
-      } else
-        for (let i = 0; i < part.quantity; i++)
+      } else {
+        for (let i = 0; i < part.quantity; i++) {
           items.push({
             number: part.number,
             name: part.name,
@@ -64,6 +64,8 @@ function makeItems(parts, thickness, kerf, t) {
             fixedGrain: part.grain !== 'free',
             area: part.length * part.width,
           });
+        }
+      }
     });
   return items;
 }
@@ -75,7 +77,9 @@ const fitsRotated = (item, { length, width }) => item.height <= length && item.w
 // Throws an error for the user when a piece can never be placed: too big, or only fits across the grain.
 function checkItemsFit(items, sheet, t) {
   for (const item of items) {
-    if (fitsAsIs(item, sheet) || (!item.fixedGrain && fitsRotated(item, sheet))) continue;
+    if (fitsAsIs(item, sheet) || (!item.fixedGrain && fitsRotated(item, sheet))) {
+      continue;
+    }
     const params = {
       number: item.number,
       name: item.name,
@@ -104,7 +108,9 @@ const ORDERS = [
 function fitIn(free, item, rotated, kerf) {
   const neededWidth = (rotated ? item.height : item.width) + kerf,
     neededHeight = (rotated ? item.width : item.height) + kerf;
-  if (neededWidth > free.width || neededHeight > free.height) return null;
+  if (neededWidth > free.width || neededHeight > free.height) {
+    return null;
+  }
   const ROTATION_PENALTY = 40; // prefer the unrotated position when both are about as good
   const score = Math.min(free.width - neededWidth, free.height - neededHeight) + (rotated ? ROTATION_PENALTY : 0);
   return { rotated, neededWidth, neededHeight, score };
@@ -117,7 +123,9 @@ function bestPosition(freeRectangles, item, kerf) {
   freeRectangles.forEach((free, index) => {
     for (const rotated of orientations) {
       const fit = fitIn(free, item, rotated, kerf);
-      if (fit && (!best || fit.score < best.score)) best = { index, ...fit };
+      if (fit && (!best || fit.score < best.score)) {
+        best = { index, ...fit };
+      }
     }
   });
   return best;
@@ -127,7 +135,9 @@ function bestPosition(freeRectangles, item, kerf) {
 // Returns false when it does not fit.
 function place(sheet, item, { length, width, kerf }) {
   const best = bestPosition(sheet.freeRectangles, item, kerf);
-  if (!best) return false;
+  if (!best) {
+    return false;
+  }
   const free = sheet.freeRectangles.splice(best.index, 1)[0];
   const depth = free.depth || 0;
   const placedWidth = best.neededWidth - kerf,
@@ -144,16 +154,26 @@ function place(sheet, item, { length, width, kerf }) {
     // first across the full width of the free rectangle, then next to the piece
     right = { x: free.x + best.neededWidth, y: free.y, width: restWidth, height: best.neededHeight, depth: depth + 1 };
     below = { x: free.x, y: free.y + best.neededHeight, width: free.width, height: restHeight, depth: depth + 1 };
-    if (restHeight > 0) cut('y', free.y + placedHeight, free.x, endX, depth);
-    if (restWidth > 0) cut('x', free.x + placedWidth, free.y, free.y + placedHeight, depth + 1);
+    if (restHeight > 0) {
+      cut('y', free.y + placedHeight, free.x, endX, depth);
+    }
+    if (restWidth > 0) {
+      cut('x', free.x + placedWidth, free.y, free.y + placedHeight, depth + 1);
+    }
   } else {
     right = { x: free.x + best.neededWidth, y: free.y, width: restWidth, height: free.height, depth: depth + 1 };
     below = { x: free.x, y: free.y + best.neededHeight, width: best.neededWidth, height: restHeight, depth: depth + 1 };
-    if (restWidth > 0) cut('x', free.x + placedWidth, free.y, endY, depth);
-    if (restHeight > 0) cut('y', free.y + placedHeight, free.x, free.x + placedWidth, depth + 1);
+    if (restWidth > 0) {
+      cut('x', free.x + placedWidth, free.y, endY, depth);
+    }
+    if (restHeight > 0) {
+      cut('y', free.y + placedHeight, free.x, free.x + placedWidth, depth + 1);
+    }
   }
   [right, below].forEach((rest) => {
-    if (rest.width > 0 && rest.height > 0) sheet.freeRectangles.push(rest);
+    if (rest.width > 0 && rest.height > 0) {
+      sheet.freeRectangles.push(rest);
+    }
   });
   return true;
 }
@@ -162,7 +182,11 @@ function packWith(items, options, sortBy) {
   const { length, width, kerf } = options;
   const sheets = [];
   [...items].sort(sortBy).forEach((item) => {
-    for (const sheet of sheets) if (place(sheet, item, options)) return;
+    for (const sheet of sheets) {
+      if (place(sheet, item, options)) {
+        return;
+      }
+    }
     const sheet = {
       freeRectangles: [{ x: 0, y: 0, width: length + kerf, height: width + kerf, depth: 0 }],
       placed: [],
@@ -170,8 +194,9 @@ function packWith(items, options, sortBy) {
     };
     sheets.push(sheet);
     // checkItemsFit has already refused pieces that do not fit on an empty sheet.
-    if (!place(sheet, item, options))
+    if (!place(sheet, item, options)) {
       throw new Error('Internal error: piece does not fit on an empty sheet: ' + item.name);
+    }
   });
   return sheets;
 }
@@ -186,8 +211,9 @@ function pack(items, options) {
       !bestResult ||
       sheets.length < bestResult.sheets.length ||
       (sheets.length === bestResult.sheets.length && lastSheetArea < bestResult.lastSheetArea)
-    )
+    ) {
       bestResult = { sheets, lastSheetArea, order: name };
+    }
   }
   bestResult.sheets.forEach((sheet) => (sheet.order = bestResult.order));
   return bestResult.sheets;

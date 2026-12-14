@@ -65,11 +65,17 @@ function parseArgs(argv) {
     lang;
   for (let i = 0; i < argv.length; i++) {
     const argument = argv[i];
-    if (argument === '--verbose') verbose = true;
-    else if (argument === '--pdf') pdf = true;
-    else if (argument === '--lang') lang = argv[++i];
-    else if (argument.startsWith('--lang=')) lang = argument.slice('--lang='.length);
-    else if (!argument.startsWith('--')) args.push(argument);
+    if (argument === '--verbose') {
+      verbose = true;
+    } else if (argument === '--pdf') {
+      pdf = true;
+    } else if (argument === '--lang') {
+      lang = argv[++i];
+    } else if (argument.startsWith('--lang=')) {
+      lang = argument.slice('--lang='.length);
+    } else if (!argument.startsWith('--')) {
+      args.push(argument);
+    }
   }
   return { args, lang, pdf, verbose };
 }
@@ -94,12 +100,16 @@ async function main(argv) {
   } catch (error) {
     // Errors about the dimensions are meant for the user: no stack trace.
     console.error(t ? t('cli.error', { message: error.message }) : 'Error: ' + error.message);
-    if (process.env.DEBUG) console.error(error.stack);
+    if (process.env.DEBUG) {
+      console.error(error.stack);
+    }
     process.exit(1);
   }
 }
 
 // main handles its own errors and exits with status 1.
-if (require.main === module) void main(process.argv.slice(2));
+if (require.main === module) {
+  void main(process.argv.slice(2));
+}
 
 module.exports = { generate };

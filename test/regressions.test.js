@@ -181,9 +181,12 @@ test('sections that are null, missing or not an object give a clear error', () =
 });
 
 test('project.date must exist in the calendar', () => {
-  for (const date of ['2026-13-45', '2026-02-30', '2026-00-10', '26-01-01'])
+  for (const date of ['2026-13-45', '2026-02-30', '2026-00-10', '26-01-01']) {
     assert.throws(() => validate(dimensions(['project.date', date]), t), /existing date/, date);
-  for (const date of ['2024-02-29', '2026-12-31']) validate(dimensions(['project.date', date]), t);
+  }
+  for (const date of ['2024-02-29', '2026-12-31']) {
+    validate(dimensions(['project.date', date]), t);
+  }
 });
 
 test('the old Dutch keys are no longer read', () => {
@@ -205,11 +208,12 @@ test('a lower compartment that fills the cabinet: no room for the upper compartm
 });
 
 test('a slide shorter than the drawer front and back panel together gives a clear error', () => {
-  for (const keyPath of ['slides.lengthLower', 'slides.lengthUpper'])
+  for (const keyPath of ['slides.lengthLower', 'slides.lengthUpper']) {
     assert.throws(
       () => buildAll(dimensions([keyPath, 2 * constants.THICKNESS])),
       new RegExp(`"${keyPath.replace('.', '\\.')}" \\(${2 * constants.THICKNESS} mm\\) is too short`),
     );
+  }
 });
 
 test('the exploded cabinet shows the side walls the right way up (deep at the bottom)', () => {

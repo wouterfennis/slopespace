@@ -105,7 +105,7 @@ test('sheet layout: everything placed, within the sheet, without overlap', () =>
         `sheet ${index + 1}: outside the sheet`,
       );
     });
-    for (let i = 0; i < boxes.length; i++)
+    for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i],
           b = boxes[j];
@@ -116,6 +116,7 @@ test('sheet layout: everything placed, within the sheet, without overlap', () =>
           b.y < a.y + a.placedHeight;
         assert.ok(!overlap, `sheet ${index + 1}: ${a.number} and ${b.number} overlap`);
       }
+    }
   });
 });
 
@@ -197,7 +198,9 @@ test('sawCuts: every cut stays on the sheet and crosses no piece', () => {
         assert.ok(!crosses, `sheet ${index + 1}: cut ${order + 1} cuts part ${placed.number}`);
       });
     });
-    for (let i = 1; i < cuts.length; i++) assert.ok(cuts[i].depth >= cuts[i - 1].depth, 'order');
+    for (let i = 1; i < cuts.length; i++) {
+      assert.ok(cuts[i].depth >= cuts[i - 1].depth, 'order');
+    }
   });
 });
 
