@@ -16,7 +16,7 @@ const nodeGlobals = {
 };
 
 module.exports = [
-  { ignores: ['node_modules/', '/out/', 'example/'] },
+  { ignores: ['node_modules/', '/out/', 'example/', 'coverage/'] },
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: nodeGlobals },

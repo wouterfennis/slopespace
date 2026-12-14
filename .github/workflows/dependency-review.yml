@@ -1,0 +1,21 @@
+name: Dependency review
+
+# Blocks a pull request that adds or updates a dependency with a known high or critical vulnerability.
+# Known vulnerabilities in the dependencies already on main are caught by `npm audit` in ci.yml.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Dependency review
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high

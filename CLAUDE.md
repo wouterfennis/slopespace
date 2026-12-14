@@ -12,9 +12,10 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 (default `en`; CSV files are always English; see [plan 07](plans/07-english-and-bilingual.md) for what is left). Old commit messages stay Dutch.
 
 ## Commands
-- `npm run check` – Prettier check, ESLint and tests. Must be green before every commit (also runs in CI on the latest Node LTS).
+- `npm run check` – Prettier check, ESLint and tests. Must be green before every commit (also runs in CI on the latest Node LTS, after `npm audit --audit-level=high`).
 - `npm run format` – apply Prettier.
 - `npm test` / `npm run test:update` – run tests / deliberately update snapshots.
+- `npm run test:coverage` – tests with an lcov report in `coverage/`; SonarQube Cloud (`.github/workflows/sonarqube.yml`, `sonar-project.properties`) uses it.
 - `npm run example` – regenerate `example/nl` and `example/en` with the default dimensions.
 - `npm run logo` – rebuild `docs/branding/*.svg` (README logo) from the mark in `site/logo.js`; a test fails when they are stale.
 - `node generate.js [dimensions.json] [output dir] [--lang nl|en] [--pdf] [--verbose]` – run the generator. `out/` is gitignored.

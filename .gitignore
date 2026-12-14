@@ -1,5 +1,6 @@
 node_modules/
 /out/
+/coverage/
 
 # Claude Code
 .claude/settings.local.json
