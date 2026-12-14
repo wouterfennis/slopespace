@@ -27,6 +27,7 @@ module.exports = [
       'one-var': ['error', 'never'],
       'prefer-template': 'error',
       'prefer-const': 'error',
+      'no-nested-ternary': 'error',
     },
   },
 ];
