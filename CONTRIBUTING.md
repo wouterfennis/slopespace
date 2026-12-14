@@ -25,6 +25,10 @@ npm run example    # generates example/nl and example/en with the default dimens
 - **Dimensions from `dimensions.json` do not belong hardcoded in texts or drawings.** Derive them from the model (see `src/model/`); fixed design choices are in `src/constants.js`.
 - **Small and focused:** one topic per pull request.
 
+## Security
+
+Do not report a vulnerability in a public issue; see [SECURITY.md](SECURITY.md).
+
 ## Design and safety changes
 
 The drawings have not been physically tested (see the README). For changes to construction, slides or load capacity: explain what the choice is based on, preferably with a source or your own measurement.
