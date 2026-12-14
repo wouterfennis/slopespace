@@ -15,4 +15,5 @@ jobs:
           node-version: lts/* # always the latest LTS release
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high # fail on known high or critical vulnerabilities in dependencies
       - run: npm run check
