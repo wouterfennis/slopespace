@@ -1,6 +1,6 @@
 'use strict';
 // Sheet with the check measurements for the installation space: where to measure before sawing and what to find.
-const { dimension, DIMENSION_COLOR } = require('../svg');
+const { DIMENSION_COLOR } = require('../svg');
 const { COLORS } = require('../page');
 const { SIDE_CLEARANCE } = require('../constants');
 const { checkMeasurements } = require('../model/check');
@@ -80,8 +80,7 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
       svg.circle(x, y, 5, { stroke: DIMENSION_COLOR, strokeWidth: 1.5, fill: '#fff' });
       svg.text(x + 9, y - 7, widthPoint(point), { ...markerText, anchor: 'start' });
     });
-    dimension(
-      svg,
+    svg.dimension(
       toX(0),
       toY(0),
       toX(installation.depth),
@@ -121,8 +120,7 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
     check.widths
       .filter((point) => point.depth === 0)
       .forEach((point) =>
-        dimension(
-          svg,
+        svg.dimension(
           toFrontX(0),
           toFrontY(point.height),
           toFrontX(installation.width),
@@ -131,8 +129,7 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
           widthPoint(point),
         ),
       );
-    dimension(
-      svg,
+    svg.dimension(
       toFrontX(installation.width),
       toFrontY(installation.height),
       toFrontX(installation.width),

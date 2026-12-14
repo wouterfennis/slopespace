@@ -1,5 +1,4 @@
 'use strict';
-const { dimension } = require('../svg');
 const {
   THICKNESS,
   FRONT_THICKNESS,
@@ -67,18 +66,9 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
         );
       });
     });
-    dimension(svg, toX(0), toZ(lowerFrontPanel.height), toX(0), toZ(0), 30, String(lowerFrontPanel.height));
-    dimension(
-      svg,
-      toX(0),
-      toZ(cabinet.height),
-      toX(0),
-      toZ(upperFrontPanel.bottom),
-      30,
-      String(upperFrontPanel.height),
-    );
-    dimension(
-      svg,
+    svg.dimension(toX(0), toZ(lowerFrontPanel.height), toX(0), toZ(0), 30, String(lowerFrontPanel.height));
+    svg.dimension(toX(0), toZ(cabinet.height), toX(0), toZ(upperFrontPanel.bottom), 30, String(upperFrontPanel.height));
+    svg.dimension(
       toX(0),
       toZ(cabinet.height),
       toX(0),
@@ -86,8 +76,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       62,
       t('views.dim.cabinetHeight', { cabinetHeight: cabinet.height }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toX(space.left),
       toZ(space.ceiling),
       toX(space.left),
@@ -95,8 +84,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       94,
       t('views.dim.roomHeight', { roomHeight: installation.height }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toX(0),
       toZ(0),
       toX(cabinet.width),
@@ -104,8 +92,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       28,
       t('views.dim.cabinetWidth', { cabinetWidth: cabinet.width }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toX(space.left),
       toZ(space.floor),
       toX(space.right),
@@ -113,8 +100,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       56,
       t('views.dim.roomWidth', { roomWidth: installation.width }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toX(0),
       toZ(cabinet.height),
       toX(handleCentres[0]),
@@ -122,8 +108,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       -26,
       formatNumber(cabinet.width / 4),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toX(handleCentres[0]),
       toZ(cabinet.height),
       toX(handleCentres[1]),
@@ -131,8 +116,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       -26,
       formatNumber(cabinet.width / 2),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toX(handleCentres[1]),
       toZ(cabinet.height),
       toX(cabinet.width),
@@ -140,8 +124,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       -26,
       formatNumber(cabinet.width / 4),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toX(cabinet.width),
       toZ(lowerFrontPanel.height / 2),
       toX(cabinet.width),
@@ -149,8 +132,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       -22,
       formatNumber(lowerFrontPanel.height / 2),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toX(cabinet.width),
       toZ(upperFrontPanel.bottom + upperFrontPanel.height / 2),
       toX(cabinet.width),
@@ -231,9 +213,8 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       { size: 14, halo: false },
     );
     const dimensionsY = toY(roomDepth);
-    dimension(svg, toX(0), dimensionsY, toX(cabinet.width), dimensionsY, 22, String(cabinet.width));
-    dimension(
-      svg,
+    svg.dimension(toX(0), dimensionsY, toX(cabinet.width), dimensionsY, 22, String(cabinet.width));
+    svg.dimension(
       toX(THICKNESS),
       dimensionsY,
       toX(cabinet.width - THICKNESS),
@@ -241,8 +222,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       46,
       t('views.dim.innerWidth', { innerWidth: cabinet.innerWidth }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toX(boxLeft),
       dimensionsY,
       toX(boxLeft + cabinet.boxWidth),
@@ -250,10 +230,9 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       70,
       t('views.dim.boxWidth', { boxWidth: cabinet.boxWidth, clearance: formatNumber(cabinet.slideClearance) }),
     );
-    dimension(svg, toX(space.left), dimensionsY, toX(space.right), dimensionsY, 94, String(installation.width));
+    svg.dimension(toX(space.left), dimensionsY, toX(space.right), dimensionsY, 94, String(installation.width));
     const dimensionsX = toX(space.right);
-    dimension(
-      svg,
+    svg.dimension(
       dimensionsX,
       toY(0),
       dimensionsX,
@@ -261,8 +240,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       -22,
       t('views.dim.boxDepth', { boxDepth: drawer.depth }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       dimensionsX,
       toY(0),
       dimensionsX,
@@ -270,8 +248,7 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       -50,
       t('views.dim.sideDepth', { sideDepth: formatNumber(sideDepth) }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       dimensionsX,
       toY(-FRONT_THICKNESS),
       dimensionsX,

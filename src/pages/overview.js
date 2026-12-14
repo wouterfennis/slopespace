@@ -1,5 +1,5 @@
 'use strict';
-const { dimension, fitIsometric, rectangleYZ, prism, explodedView } = require('../svg');
+const { fitIsometric, rectangleYZ, prism, explodedView } = require('../svg');
 const { THICKNESS, THICKNESS_9, FRONT_THICKNESS, HANDLE_SPACING, HANDLE_LENGTH, GAP } = require('../constants');
 const { COLORS } = require('../page');
 
@@ -98,43 +98,37 @@ module.exports = function drawOverview({ settings, model, addPage, t }) {
       });
     });
     const { lowerFrontPanel, upperFrontPanel } = cabinet;
-    dimension(
-      svg,
+    svg.dimension(
       ...project(0, -FRONT_THICKNESS, 0),
       ...project(cabinet.width, -FRONT_THICKNESS, 0),
       36,
       t('overview.dim.cabinetWidth', { cabinetWidth: cabinet.width }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       ...project(cabinet.width, -FRONT_THICKNESS, 0),
       ...project(cabinet.width, space.depthAtFloor, 0),
       36,
       t('overview.dim.roomDepth', { roomDepth: installation.depth }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       ...project(0, -FRONT_THICKNESS, lowerFrontPanel.height),
       ...project(0, -FRONT_THICKNESS, 0),
       40,
       String(lowerFrontPanel.height),
     );
-    dimension(
-      svg,
+    svg.dimension(
       ...project(0, -FRONT_THICKNESS, cabinet.height),
       ...project(0, -FRONT_THICKNESS, upperFrontPanel.bottom),
       40,
       String(upperFrontPanel.height),
     );
-    dimension(
-      svg,
+    svg.dimension(
       ...project(0, -FRONT_THICKNESS, cabinet.height),
       ...project(0, -FRONT_THICKNESS, 0),
       85,
       String(cabinet.height),
     );
-    dimension(
-      svg,
+    svg.dimension(
       ...project(space.left, -FRONT_THICKNESS, space.ceiling),
       ...project(space.left, -FRONT_THICKNESS, space.floor),
       130,

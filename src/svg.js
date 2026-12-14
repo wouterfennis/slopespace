@@ -55,6 +55,55 @@ class Svg {
         `>${escapeXml(text)}</text>`,
     );
   }
+  // Dimension line between two points, `offset` px beside them, with a label. options: arrow (size), size (font).
+  dimension(x1, y1, x2, y2, offset, label, options = {}) {
+    const deltaX = x2 - x1,
+      deltaY = y2 - y1,
+      length = Math.hypot(deltaX, deltaY);
+    if (length < 0.5) return;
+    const unitX = deltaX / length,
+      unitY = deltaY / length,
+      normalX = -unitY,
+      normalY = unitX,
+      side = Math.sign(offset) || 1;
+    const startX = x1 + normalX * offset,
+      startY = y1 + normalY * offset,
+      endX = x2 + normalX * offset,
+      endY = y2 + normalY * offset;
+    const lineStyle = { stroke: DIMENSION_COLOR, strokeWidth: 0.8 };
+    this.line(
+      x1 + normalX * side * 3,
+      y1 + normalY * side * 3,
+      startX + normalX * side * 5,
+      startY + normalY * side * 5,
+      lineStyle,
+    );
+    this.line(
+      x2 + normalX * side * 3,
+      y2 + normalY * side * 3,
+      endX + normalX * side * 5,
+      endY + normalY * side * 5,
+      lineStyle,
+    );
+    this.line(startX, startY, endX, endY, lineStyle);
+    const arrowSize = options.arrow || 6;
+    if (length > arrowSize * 3) {
+      arrow(this, startX, startY, unitX, unitY, arrowSize);
+      arrow(this, endX, endY, -unitX, -unitY, arrowSize);
+    } else {
+      // too short for arrows inside: arrows outside, pointing inwards
+      arrow(this, startX, startY, -unitX, -unitY, arrowSize);
+      arrow(this, endX, endY, unitX, unitY, arrowSize);
+      this.line(startX - unitX * 14, startY - unitY * 14, startX, startY, lineStyle);
+      this.line(endX + unitX * 14, endY + unitY * 14, endX, endY, lineStyle);
+    }
+    let angle = (Math.atan2(deltaY, deltaX) * 180) / Math.PI;
+    if (angle > 90) angle -= 180;
+    if (angle < -90) angle += 180;
+    this.raw(
+      `<text transform="translate(${((startX + endX) / 2).toFixed(1)},${((startY + endY) / 2).toFixed(1)}) rotate(${angle.toFixed(1)})" font-size="${options.size || 12}" text-anchor="middle" dy="-3" fill="${DIMENSION_COLOR}" stroke="#fff" stroke-width="3.5" paint-order="stroke">${escapeXml(label)}</text>`,
+    );
+  }
   toString() {
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.width} ${this.height}" font-family="Arial, Helvetica, sans-serif">` +
@@ -80,64 +129,15 @@ function arrow(svg, tipX, tipY, directionX, directionY, size) {
   );
 }
 
-// Dimension line between two points, `offset` px beside them, with a label. options: arrow (size), size (font).
-function dimension(svg, x1, y1, x2, y2, offset, label, options = {}) {
-  const deltaX = x2 - x1,
-    deltaY = y2 - y1,
-    length = Math.hypot(deltaX, deltaY);
-  if (length < 0.5) return;
-  const unitX = deltaX / length,
-    unitY = deltaY / length,
-    normalX = -unitY,
-    normalY = unitX,
-    side = Math.sign(offset) || 1;
-  const startX = x1 + normalX * offset,
-    startY = y1 + normalY * offset,
-    endX = x2 + normalX * offset,
-    endY = y2 + normalY * offset;
-  const lineStyle = { stroke: DIMENSION_COLOR, strokeWidth: 0.8 };
-  svg.line(
-    x1 + normalX * side * 3,
-    y1 + normalY * side * 3,
-    startX + normalX * side * 5,
-    startY + normalY * side * 5,
-    lineStyle,
-  );
-  svg.line(
-    x2 + normalX * side * 3,
-    y2 + normalY * side * 3,
-    endX + normalX * side * 5,
-    endY + normalY * side * 5,
-    lineStyle,
-  );
-  svg.line(startX, startY, endX, endY, lineStyle);
-  const arrowSize = options.arrow || 6;
-  if (length > arrowSize * 3) {
-    arrow(svg, startX, startY, unitX, unitY, arrowSize);
-    arrow(svg, endX, endY, -unitX, -unitY, arrowSize);
-  } else {
-    // too short for arrows inside: arrows outside, pointing inwards
-    arrow(svg, startX, startY, -unitX, -unitY, arrowSize);
-    arrow(svg, endX, endY, unitX, unitY, arrowSize);
-    svg.line(startX - unitX * 14, startY - unitY * 14, startX, startY, lineStyle);
-    svg.line(endX + unitX * 14, endY + unitY * 14, endX, endY, lineStyle);
-  }
-  let angle = (Math.atan2(deltaY, deltaX) * 180) / Math.PI;
-  if (angle > 90) angle -= 180;
-  if (angle < -90) angle += 180;
-  svg.raw(
-    `<text transform="translate(${((startX + endX) / 2).toFixed(1)},${((startY + endY) / 2).toFixed(1)}) rotate(${angle.toFixed(1)})" font-size="${options.size || 12}" text-anchor="middle" dy="-3" fill="${DIMENSION_COLOR}" stroke="#fff" stroke-width="3.5" paint-order="stroke">${escapeXml(label)}</text>`,
-  );
-}
-
-// Chain of dimensions between consecutive positions. horizontal: positions are along x (toX), at y = fixed;
-// otherwise along y (toY), at x = fixed.
-function dimensionChain(svg, positions, offset, toX, toY, horizontal, fixed, options = {}) {
+// Chain of dimensions between consecutive positions. axis: { toX, y } for positions along x (drawn at y), or
+// { toY, x } for positions along y (drawn at x).
+function dimensionChain(svg, positions, offset, axis, options = {}) {
   for (let i = 0; i < positions.length - 1; i++) {
     const from = positions[i],
       to = positions[i + 1];
-    if (horizontal) dimension(svg, toX(from), fixed, toX(to), fixed, offset, svg.formatNumber(to - from), options);
-    else dimension(svg, fixed, toY(from), fixed, toY(to), offset, svg.formatNumber(to - from), options);
+    const label = svg.formatNumber(to - from);
+    if (axis.toX) svg.dimension(axis.toX(from), axis.y, axis.toX(to), axis.y, offset, label, options);
+    else svg.dimension(axis.x, axis.toY(from), axis.x, axis.toY(to), offset, label, options);
   }
 }
 
@@ -324,7 +324,6 @@ module.exports = {
   escapeXml,
   Svg,
   arrow,
-  dimension,
   dimensionChain,
   makeIsometric,
   fitIsometric,

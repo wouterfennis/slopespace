@@ -1,5 +1,5 @@
 'use strict';
-const { dimension, dimensionChain, callout } = require('../svg');
+const { dimensionChain, callout } = require('../svg');
 const { COLORS } = require('../page');
 const {
   THICKNESS,
@@ -405,8 +405,7 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
         svg.line(toX(hole.u), toY(hole.v) - 4, toX(hole.u), toY(hole.v) + 4, { strokeWidth: 1 });
       } else svg.circle(toX(hole.u), toY(hole.v), Math.max(2.4, hole.radius * scale), { fill: '#fff', strokeWidth: 1 });
     });
-    dimension(
-      svg,
+    svg.dimension(
       toX(0),
       toY(shown.width),
       toX(shown.length),
@@ -414,15 +413,14 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
       drawing.chainU ? 54 : 26,
       formatNumber(shown.length),
     );
-    if (drawing.chainU) dimensionChain(svg, drawing.chainU, 26, toX, toY, true, toY(shown.width), { size: 10 });
-    dimension(svg, toX(shown.length), toY(0), toX(shown.length), toY(shown.width), -28, formatNumber(shown.width));
+    if (drawing.chainU) dimensionChain(svg, drawing.chainU, 26, { toX, y: toY(shown.width) }, { size: 10 });
+    svg.dimension(toX(shown.length), toY(0), toX(shown.length), toY(shown.width), -28, formatNumber(shown.width));
     if (drawing.chainV) {
-      if (drawing.chainVLeft) dimensionChain(svg, drawing.chainV, 28, toX, toY, false, toX(0), { size: 10 });
-      else dimensionChain(svg, drawing.chainV, -62, toX, toY, false, toX(shown.length), { size: 10 });
+      if (drawing.chainVLeft) dimensionChain(svg, drawing.chainV, 28, { toY, x: toX(0) }, { size: 10 });
+      else dimensionChain(svg, drawing.chainV, -62, { toY, x: toX(shown.length) }, { size: 10 });
     }
     drawing.extraDimensions.forEach((extra) =>
-      dimension(
-        svg,
+      svg.dimension(
         toX(extra.from[0]),
         toY(extra.from[1]),
         toX(extra.to[0]),
