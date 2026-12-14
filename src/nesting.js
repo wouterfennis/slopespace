@@ -99,11 +99,10 @@ const ORDERS = [
   ['width', (a, b) => b.width - a.width || b.height - a.height],
 ];
 
-// Places one item on the sheet in the free rectangle that leaves the smallest leftover, and records the saw cuts.
-// Returns false when it does not fit.
-function place(sheet, item, { length, width, kerf }) {
+// The free rectangle (and rotation) that leaves the smallest leftover for the item, or null when it fits nowhere.
+function bestPosition(freeRectangles, item, kerf) {
   let best = null;
-  sheet.freeRectangles.forEach((free, index) => {
+  freeRectangles.forEach((free, index) => {
     for (const rotated of [false, true]) {
       if (rotated && item.fixedGrain) continue;
       const neededWidth = (rotated ? item.height : item.width) + kerf,
@@ -115,6 +114,13 @@ function place(sheet, item, { length, width, kerf }) {
       }
     }
   });
+  return best;
+}
+
+// Places one item on the sheet in the free rectangle that leaves the smallest leftover, and records the saw cuts.
+// Returns false when it does not fit.
+function place(sheet, item, { length, width, kerf }) {
+  const best = bestPosition(sheet.freeRectangles, item, kerf);
   if (!best) return false;
   const free = sheet.freeRectangles.splice(best.index, 1)[0];
   const depth = free.depth || 0;
