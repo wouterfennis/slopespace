@@ -15,7 +15,7 @@ const {
 
 const SLIDE_COLOR = '#c0392b';
 
-module.exports = function ({ settings, model, addPage, t }) {
+module.exports = function drawSection({ settings, model, addPage, t }) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, cabinet, drawerSideProfile, hasTop } = model;

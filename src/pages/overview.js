@@ -7,7 +7,7 @@ const HANDLE_COLOR = '#8d949b';
 const HANDLE_BAR_DEPTH = 10; // drawn thickness of the handle bar and its posts
 const HANDLE_POST_LENGTH = 18; // drawn distance between the handle bar and the front panel
 
-module.exports = function ({ settings, model, addPage, t }) {
+module.exports = function drawOverview({ settings, model, addPage, t }) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, cabinet, sideWallProfile, hasTop } = model;

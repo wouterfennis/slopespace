@@ -11,7 +11,7 @@ const csv = (rows) =>
       row
         .map((cell) => {
           const text = String(cell);
-          return /[,"\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+          return /[,"\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
         })
         .join(','),
     )

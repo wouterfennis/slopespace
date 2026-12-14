@@ -7,7 +7,7 @@ const { hardwareParams } = require('../hardware');
 const EXPLODE_DISTANCE = 200; // how far the panels are moved out
 const BACK_PANEL_DISTANCE = 260;
 
-module.exports = function ({ model, addPage, t }) {
+module.exports = function drawExplodedCabinet({ model, addPage, t }) {
   const { formatNumber } = t;
   const hardware = hardwareParams(formatNumber);
   const {

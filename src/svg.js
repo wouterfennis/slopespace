@@ -3,18 +3,18 @@ const { createTranslator } = require('./i18n');
 
 // ================= svg helpers =================
 const escapeXml = (text) =>
-  String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const DIMENSION_COLOR = '#1a4fa0';
 
 // Drawing options (all optional): stroke, strokeWidth, fill, dash; for text also size, anchor, weight, rotation,
 // halo (white outline behind the text, default on).
 class Svg {
   static count = 0;
+  elements = [];
   constructor(width, height, formatNumber = createTranslator().formatNumber) {
     this.formatNumber = formatNumber;
     this.width = width;
     this.height = height;
-    this.elements = [];
     this.id = ++Svg.count;
   }
   raw(markup) {
@@ -164,7 +164,7 @@ function fitIsometric(points, left, top, width, height) {
 }
 // Colour (#rrggbb) made lighter (factor > 1) or darker (factor < 1).
 function shade(hex, factor) {
-  const value = parseInt(hex.slice(1), 16);
+  const value = Number.parseInt(hex.slice(1), 16);
   const red = (value >> 16) & 255,
     green = (value >> 8) & 255,
     blue = value & 255;

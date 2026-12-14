@@ -7,7 +7,7 @@ const { checkMeasurements } = require('../model/check');
 
 const ROW_HEIGHT = 21;
 
-module.exports = function ({ settings, model, addPage, t }) {
+module.exports = function drawCheckPage({ settings, model, addPage, t }) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { cabinet } = model;

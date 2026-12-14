@@ -14,7 +14,7 @@ const {
 const { COLORS } = require('../page');
 const { hardwareParams } = require('../hardware');
 
-module.exports = function ({ model, addPage, t }) {
+module.exports = function drawExplodedDrawers({ model, addPage, t }) {
   const { cabinet, drawerSideProfile, numberOf, part, hasBattens } = model;
   const hardware = hardwareParams(t.formatNumber);
 

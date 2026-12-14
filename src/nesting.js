@@ -169,7 +169,7 @@ function pack(items, options) {
   let bestResult = null;
   for (const [name, sortBy] of ORDERS) {
     const sheets = packWith(items, options, sortBy);
-    const lastSheetArea = sheets[sheets.length - 1].placed.reduce((sum, placed) => sum + placed.area, 0);
+    const lastSheetArea = sheets.at(-1).placed.reduce((sum, placed) => sum + placed.area, 0);
     if (
       !bestResult ||
       sheets.length < bestResult.sheets.length ||
@@ -184,10 +184,7 @@ function pack(items, options) {
 // Saw cuts of one sheet in an executable order (large cuts first, then per sub-piece).
 function sawCuts(sheet) {
   return [...sheet.cuts].sort(
-    (a, b) =>
-      a.depth - b.depth ||
-      (a.direction < b.direction ? -1 : a.direction > b.direction ? 1 : 0) ||
-      a.position - b.position,
+    (a, b) => a.depth - b.depth || a.direction.localeCompare(b.direction) || a.position - b.position,
   );
 }
 

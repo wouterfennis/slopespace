@@ -80,7 +80,7 @@ const FIXED = [
   ['site.fixed.contents', `${constants.ASSUMED_CONTENTS_KG.join(' / ')} kg`],
 ];
 
-const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (character) => `&#${character.codePointAt(0)};`);
 
 // ---------- language ----------
 
@@ -163,13 +163,12 @@ ${content}
 // Limits and hint values for the form, from the values shown; the defaults where those are unusable. The page is
 // static, so these follow the values as they were when the page was made.
 function limitsFor(values) {
-  const usable = JSON.parse(JSON.stringify(DEFAULTS));
+  const usable = structuredClone(DEFAULTS);
   for (const [, fields] of FIELDS)
     for (const [keyPath] of fields) {
       const value = getAtPath(values, keyPath);
       const allowsZero = keyPath === 'ceiling.flatDepth';
-      if (typeof value === 'number' && isFinite(value) && (value > 0 || (allowsZero && value === 0)))
-        setAtPath(usable, keyPath, value);
+      if (Number.isFinite(value) && (value > 0 || (allowsZero && value === 0))) setAtPath(usable, keyPath, value);
     }
   if (usable.ceiling.flatDepth >= usable.installation.depth) usable.ceiling.flatDepth = 0;
   const [compartmentMin, compartmentMax] = compartmentRange(usable);
@@ -188,15 +187,16 @@ function formPage(t, nonce, values, errorMessage) {
   const limits = limitsFor(values);
   const ranges = { 'layout.lowerCompartmentHeight': [limits.compartmentMin, limits.compartmentMax] };
   const groups = FIELDS.map(([groupKey, fields]) => {
-    const rows = fields
-      .map(
-        ([keyPath, labelKey, hintKey]) => `
+    const rows = fields.map(([keyPath, labelKey, hintKey]) => {
+      const min = ranges[keyPath]?.[0] ?? (keyPath === 'ceiling.flatDepth' ? 0 : 1);
+      const max = ranges[keyPath] ? ` max="${ranges[keyPath][1]}"` : '';
+      const hint = hintKey ? `<small>${escapeHtml(t(hintKey, limits))}</small>` : '';
+      return `
       <label class="row"><span>${escapeHtml(t(labelKey))} (mm)</span>
-        <input type="number" name="${keyPath}" value="${escapeHtml(getAtPath(values, keyPath) ?? '')}" min="${ranges[keyPath]?.[0] ?? (keyPath === 'ceiling.flatDepth' ? 0 : 1)}"${ranges[keyPath] ? ` max="${ranges[keyPath][1]}"` : ''} step="any" required inputmode="decimal">
-        ${hintKey ? `<small>${escapeHtml(t(hintKey, limits))}</small>` : ''}</label>`,
-      )
-      .join('');
-    return `<fieldset><h2>${escapeHtml(t(groupKey))}</h2>${rows}</fieldset>`;
+        <input type="number" name="${keyPath}" value="${escapeHtml(getAtPath(values, keyPath) ?? '')}" min="${min}"${max} step="any" required inputmode="decimal">
+        ${hint}</label>`;
+    });
+    return `<fieldset><h2>${escapeHtml(t(groupKey))}</h2>${rows.join('')}</fieldset>`;
   }).join('');
   const drawers = `<fieldset><h2>${escapeHtml(t('site.group.drawers'))}</h2><label class="check"><input type="checkbox" name="drawers.battens"${battens ? ' checked' : ''}> <span>${escapeHtml(t('site.field.battens'))}</span></label><small>${escapeHtml(t('site.hint.battens', limits))}</small></fieldset>`;
   const fixedRows = FIXED.map(

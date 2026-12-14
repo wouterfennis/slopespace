@@ -15,7 +15,7 @@ const { COLORS } = require('../page');
 const SECTION_HEIGHT = 75; // height of the horizontal section (through the lower drawer)
 const HANDLE_DRAWN_HEIGHT = 12;
 
-module.exports = function ({ settings, model, addPage, t }) {
+module.exports = function drawViews({ settings, model, addPage, t }) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { backPanelHorizontalThickness, roofAngle, space, ceilingDepthAt, backPanelInnerAt, cabinet, hasTop } = model;

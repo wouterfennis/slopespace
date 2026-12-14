@@ -50,7 +50,7 @@ function buildArgs({ htmlFile, pdfFile, profileDir }) {
 
 // Stops the helper processes Chromium left behind after the main process was killed.
 function killGroup(child) {
-  if (!child || !child.pid || process.platform === 'win32') return;
+  if (!child?.pid || process.platform === 'win32') return;
   try {
     process.kill(-child.pid, 'SIGKILL');
   } catch {
@@ -75,7 +75,7 @@ async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), exec
         args,
         { timeout: TIMEOUT_MS, windowsHide: true, detached: process.platform !== 'win32' },
         (error) => {
-          if (error && error.killed) killGroup(child);
+          if (error?.killed) killGroup(child);
           error ? reject(error) : resolve();
         },
       );

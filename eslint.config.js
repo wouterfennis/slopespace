@@ -13,6 +13,7 @@ const nodeGlobals = {
   clearInterval: 'readonly',
   TextDecoder: 'readonly',
   fetch: 'readonly',
+  structuredClone: 'readonly',
 };
 
 module.exports = [

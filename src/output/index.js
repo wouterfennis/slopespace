@@ -18,7 +18,7 @@ const pageFileName = (pageNumber, title) =>
   title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/-+$/g, '') +
+    .replace(/-$/, '') +
   '.svg';
 
 // Draws all sheets and writes the SVGs, CSVs and the drawing book to outDir.

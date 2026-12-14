@@ -35,7 +35,7 @@ const HOLE = {
 };
 const PARTS_PER_PAGE = 3;
 
-module.exports = function ({ model, addPage, t }) {
+module.exports = function drawPartsPages({ model, addPage, t }) {
   const { formatNumber } = t;
   const hardware = hardwareParams(formatNumber);
   const {
@@ -191,21 +191,23 @@ module.exports = function ({ model, addPage, t }) {
       cornerScrewPositions(drawer.backHeight).forEach((height) =>
         hole(drawer.depth - THICKNESS / 2, drawer.height - height, HOLE.drawerSide),
       );
-      drawing.dashed.push({
-        u: 0,
-        v: drawer.height - BOTTOM_RISE,
-        width: drawer.depth,
-        height: THICKNESS_9,
-        color: GROOVE_COLOR,
-      });
-      drawing.dashed.push({
-        u: 0,
-        v: drawer.height - SLIDE_HEIGHT,
-        width: drawer.depth,
-        height: SLIDE_HEIGHT,
-        label: t('parts.label.slideOutside'),
-        color: SLIDE_COLOR,
-      });
+      drawing.dashed.push(
+        {
+          u: 0,
+          v: drawer.height - BOTTOM_RISE,
+          width: drawer.depth,
+          height: THICKNESS_9,
+          color: GROOVE_COLOR,
+        },
+        {
+          u: 0,
+          v: drawer.height - SLIDE_HEIGHT,
+          width: drawer.depth,
+          height: SLIDE_HEIGHT,
+          label: t('parts.label.slideOutside'),
+          color: SLIDE_COLOR,
+        },
+      );
       drawing.chainU = drawer.isSloped ? [0, drawer.slopeStart, drawer.depth] : null;
       drawing.extraDimensions = drawer.isSloped
         ? [

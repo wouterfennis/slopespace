@@ -13,7 +13,7 @@ const { drawerSideOutline } = require('./cabinet');
 
 // Parts that are out of sight or where the grain does not matter may be rotated on the sheet. All other parts have
 // their grain along the length of the sheet.
-const FREE_GRAIN_IDS = [
+const FREE_GRAIN_IDS = new Set([
   'backPanel',
   'drawerFrontLower',
   'drawerBackLower',
@@ -22,7 +22,7 @@ const FREE_GRAIN_IDS = [
   'drawerBottomLower',
   'drawerBottomUpper',
   'batten',
-];
+]);
 
 // Translation key of the name of every part (kept literal so the i18n test can find them).
 const NAME_KEYS = {
@@ -173,7 +173,7 @@ function buildParts({ geometry, cabinet, battens, t }) {
       : []),
   ];
   parts.forEach((part, index) => {
-    part.grain = FREE_GRAIN_IDS.includes(part.id) ? 'free' : 'length';
+    part.grain = FREE_GRAIN_IDS.has(part.id) ? 'free' : 'length';
     part.number = index + 1; // sequence number on drawings and lists
   });
   return { parts, sideWallOutline, backPanelLength };

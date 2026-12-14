@@ -99,6 +99,7 @@ async function main(argv) {
   }
 }
 
-if (require.main === module) main(process.argv.slice(2));
+// main handles its own errors and exits with status 1.
+if (require.main === module) void main(process.argv.slice(2));
 
 module.exports = { generate };

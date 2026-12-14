@@ -25,13 +25,13 @@ function loadConfig(file, t) {
 }
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isFiniteNumber = (value) => typeof value === 'number' && isFinite(value);
+const isFiniteNumber = (value) => Number.isFinite(value);
 
 // A date in the form YYYY-MM-DD that exists in the calendar.
 function isCalendarDate(text) {
   if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
   const date = new Date(text + 'T00:00:00Z');
-  return !isNaN(date) && date.toISOString().slice(0, 10) === text;
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
 }
 
 // Checks the form of the input. Checks that need the geometry (does it fit?) are in the model.
