@@ -85,7 +85,9 @@ async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), exec
   try {
     await new Promise((resolve, reject) => {
       // Own process group (not on Windows) so a timeout can stop Chromium's helper processes too.
+      // Declared before the call: the callback reads child and may run before execFile returns (as in the tests).
       let child;
+      // eslint-disable-next-line prefer-const
       child = execFile(
         chromium,
         args,

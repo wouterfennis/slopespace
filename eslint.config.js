@@ -26,6 +26,7 @@ module.exports = [
       curly: ['error', 'all'],
       'one-var': ['error', 'never'],
       'prefer-template': 'error',
+      'prefer-const': 'error',
     },
   },
 ];
