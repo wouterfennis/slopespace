@@ -99,7 +99,7 @@ async function main(argv) {
     }
   } catch (error) {
     // Errors about the dimensions are meant for the user: no stack trace.
-    console.error(t ? t('cli.error', { message: error.message }) : 'Error: ' + error.message);
+    console.error(t ? t('cli.error', { message: error.message }) : `Error: ${error.message}`);
     if (process.env.DEBUG) {
       console.error(error.stack);
     }

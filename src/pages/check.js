@@ -226,7 +226,7 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
       t('check.notes.straight'),
       t('check.notes.level'),
     ].forEach((line, index) =>
-      svg.text(notesX, notesY + index * 24, '• ' + line, { anchor: 'start', size: 13, halo: false }),
+      svg.text(notesX, notesY + index * 24, `• ${line}`, { anchor: 'start', size: 13, halo: false }),
     );
   });
 };

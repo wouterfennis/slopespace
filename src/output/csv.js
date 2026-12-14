@@ -5,18 +5,16 @@ const { sawCuts } = require('../nesting');
 
 // Rows -> CSV text (comma separated, BOM for Excel, quotes where needed).
 const csv = (rows) =>
-  '\uFEFF' +
-  rows
+  `\uFEFF${rows
     .map((row) =>
       row
         .map((cell) => {
           const text = String(cell);
-          return /[,"\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+          return /[,"\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
         })
         .join(','),
     )
-    .join('\r\n') +
-  '\r\n';
+    .join('\r\n')}\r\n`;
 
 const grainText = (part, t) => (part.grain === 'free' ? t('csv.grain.free') : t('csv.grain.length'));
 

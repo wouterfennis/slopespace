@@ -196,7 +196,7 @@ function packWith(items, options, sortBy) {
     sheets.push(sheet);
     // checkItemsFit has already refused pieces that do not fit on an empty sheet.
     if (!place(sheet, item, options)) {
-      throw new Error('Internal error: piece does not fit on an empty sheet: ' + item.name);
+      throw new Error(`Internal error: piece does not fit on an empty sheet: ${item.name}`);
     }
   });
   return sheets;

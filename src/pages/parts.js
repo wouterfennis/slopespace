@@ -279,7 +279,7 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
       ...(hasBattens
         ? [
             t('parts.drawerBottom.battens', {
-              battenPositions: drawer.battenPositions.join(' ' + t('common.and') + ' '),
+              battenPositions: drawer.battenPositions.join(` ${t('common.and')} `),
             }),
           ]
         : []),
@@ -476,7 +476,7 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
         drawing.notes
           .filter(Boolean)
           .forEach((line, index) =>
-            svg.text(textX, top + 100 + index * 20, '• ' + line, { anchor: 'start', size: 13, halo: false }),
+            svg.text(textX, top + 100 + index * 20, `• ${line}`, { anchor: 'start', size: 13, halo: false }),
           );
         top += 310;
       });

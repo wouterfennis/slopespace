@@ -28,7 +28,7 @@ function makeAssembly({ settings, model, weight, t }) {
     base: jointScrewsAt(THICKNESS / 2).length,
     top: jointScrewsAt(cabinet.height - THICKNESS / 2).length,
   };
-  const battenPositions = (drawer) => drawer.battenPositions.join(' ' + t('common.and') + ' ');
+  const battenPositions = (drawer) => drawer.battenPositions.join(` ${t('common.and')} `);
   const steps = [
     t(upperDrawer.isSloped ? 'assembly.step.cut' : 'assembly.step.cutNoDrawerPair', {
       sideWallNumber: numberOf('sideWall'),

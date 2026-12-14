@@ -171,8 +171,8 @@ test('sheet layout: only parts with free grain are rotated', () => {
 test('sheet layout: default dimensions use no more than 3 + 3 sheets', () => {
   // 9 mm: the one-piece back panel (1596 mm) takes a sheet of its own.
   const { sheets18, sheets9 } = layout();
-  assert.ok(sheets18.length <= 3, 'sheets 18 mm: ' + sheets18.length);
-  assert.ok(sheets9.length <= 3, 'sheets 9 mm: ' + sheets9.length);
+  assert.ok(sheets18.length <= 3, `sheets 18 mm: ${sheets18.length}`);
+  assert.ok(sheets9.length <= 3, `sheets 9 mm: ${sheets9.length}`);
 });
 
 test('sawCuts: every cut stays on the sheet and crosses no piece', () => {
@@ -243,7 +243,7 @@ test('the slide load capacity in the texts comes from the constants, not from th
   try {
     assert.strictEqual(run.status, 0, run.stderr);
     const book = require('node:fs').readFileSync(require('node:path').join(run.outDir, 'tekeningenboek.html'), 'utf8');
-    assert.ok(book.includes(t('book.weightHeading') + '</h1>'), 'weight page');
+    assert.ok(book.includes(`${t('book.weightHeading')}</h1>`), 'weight page');
     assert.ok(book.includes(`minimaal ${constants.SLIDE_MIN_LOAD_KG} kg per paar`), 'note uses the constant');
   } finally {
     run.cleanUp();

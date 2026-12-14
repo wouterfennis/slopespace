@@ -22,11 +22,9 @@ class Svg {
   }
   strokeAttributes(options) {
     const stroke = options.stroke === undefined ? '#111' : options.stroke;
-    return (
-      `stroke="${stroke}" stroke-width="${options.strokeWidth || 1}" fill="${options.fill || 'none'}"` +
-      (options.dash ? ` stroke-dasharray="${options.dash}"` : '') +
-      ' stroke-linejoin="round"'
-    );
+    return `stroke="${stroke}" stroke-width="${options.strokeWidth || 1}" fill="${options.fill || 'none'}"${
+      options.dash ? ` stroke-dasharray="${options.dash}"` : ''
+    } stroke-linejoin="round"`;
   }
   line(x1, y1, x2, y2, options = {}) {
     this.raw(
@@ -40,7 +38,7 @@ class Svg {
   }
   polygon(points, options = {}) {
     this.raw(
-      `<polygon points="${points.map((point) => point[0].toFixed(2) + ',' + point[1].toFixed(2)).join(' ')}" ${this.strokeAttributes(options)}/>`,
+      `<polygon points="${points.map((point) => `${point[0].toFixed(2)},${point[1].toFixed(2)}`).join(' ')}" ${this.strokeAttributes(options)}/>`,
     );
   }
   circle(x, y, radius, options = {}) {
@@ -50,9 +48,9 @@ class Svg {
   }
   text(x, y, text, options = {}) {
     this.raw(
-      `<text transform="translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${options.rotation || 0})" font-size="${options.size || 13}" text-anchor="${options.anchor || 'middle'}" fill="${options.fill || '#111'}" font-weight="${options.weight || 'normal'}"` +
-        (options.halo === false ? '' : ' stroke="#fff" stroke-width="3.5" paint-order="stroke"') +
-        `>${escapeXml(text)}</text>`,
+      `<text transform="translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${options.rotation || 0})" font-size="${options.size || 13}" text-anchor="${options.anchor || 'middle'}" fill="${options.fill || '#111'}" font-weight="${options.weight || 'normal'}"${
+        options.halo === false ? '' : ' stroke="#fff" stroke-width="3.5" paint-order="stroke"'
+      }>${escapeXml(text)}</text>`,
     );
   }
   // Dimension line between two points, `offset` px beside them, with a label. options: arrow (size), size (font).
@@ -114,9 +112,10 @@ class Svg {
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.width} ${this.height}" font-family="Arial, Helvetica, sans-serif">` +
       `<defs><pattern id="hatch${this.id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#444" stroke-width="1"/></pattern></defs>` +
-      `<rect width="${this.width}" height="${this.height}" fill="#fff"/>` +
-      this.elements.join('').split('url(#hatch)').join(`url(#hatch${this.id})`) +
-      '</svg>'
+      `<rect width="${this.width}" height="${this.height}" fill="#fff"/>${this.elements
+        .join('')
+        .split('url(#hatch)')
+        .join(`url(#hatch${this.id})`)}</svg>`
     );
   }
 }
@@ -178,9 +177,7 @@ function shade(hex, factor) {
   const green = (value >> 8) & 255;
   const blue = value & 255;
   const channel = (level) => Math.max(0, Math.min(255, Math.round(level * factor)));
-  return (
-    '#' + [channel(red), channel(green), channel(blue)].map((level) => level.toString(16).padStart(2, '0')).join('')
-  );
+  return `#${[channel(red), channel(green), channel(blue)].map((level) => level.toString(16).padStart(2, '0')).join('')}`;
 }
 // Rectangle in the (y, z) plane.
 const rectangleYZ = (y0, z0, y1, z1) => [

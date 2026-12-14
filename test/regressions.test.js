@@ -396,7 +396,7 @@ test('hardware sizes in the texts follow the constants, with a decimal comma in 
 test('a dimensions file with a byte order mark is read', () => {
   const { loadConfig } = require('../src/config');
   const file = path.join(require('node:os').tmpdir(), `slopespace-bom-${process.pid}.json`);
-  fs.writeFileSync(file, '﻿' + JSON.stringify(dimensions()));
+  fs.writeFileSync(file, `\uFEFF${JSON.stringify(dimensions())}`);
   try {
     assert.strictEqual(loadConfig(file, t).installation.width, dimensions().installation.width);
   } finally {

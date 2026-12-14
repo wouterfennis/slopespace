@@ -76,10 +76,10 @@ function buildParts({ geometry, cabinet, battens, t }) {
     });
   const drawerParts = (drawer, suffix) => [
     panel18({
-      id: 'drawerSide' + suffix,
+      id: `drawerSide${suffix}`,
       // Two sloped sides fit as a pair in one rectangle; a rectangular side does not need that.
       ...(drawer.isSloped && suffix === 'Upper' ? { pairEdge: [2, 3] } : {}),
-      name: t(NAME_KEYS['drawerSide' + suffix]),
+      name: t(NAME_KEYS[`drawerSide${suffix}`]),
       quantity: 2,
       length: drawer.depth,
       width: drawer.height,
@@ -87,16 +87,16 @@ function buildParts({ geometry, cabinet, battens, t }) {
       note: groove(drawer.isSloped ? 'part.drawerSide.note' : 'part.drawerSide.noteRectangle'),
     }),
     panel18({
-      id: 'drawerFront' + suffix,
-      name: t(NAME_KEYS['drawerFront' + suffix]),
+      id: `drawerFront${suffix}`,
+      name: t(NAME_KEYS[`drawerFront${suffix}`]),
       quantity: 1,
       length: cabinet.boxInnerWidth,
       width: drawer.height,
       note: groove('part.drawerFront.note'),
     }),
     panel18({
-      id: 'drawerBack' + suffix,
-      name: t(NAME_KEYS['drawerBack' + suffix]),
+      id: `drawerBack${suffix}`,
+      name: t(NAME_KEYS[`drawerBack${suffix}`]),
       quantity: 1,
       length: cabinet.boxInnerWidth,
       width: drawer.backHeight,
@@ -105,16 +105,16 @@ function buildParts({ geometry, cabinet, battens, t }) {
   ];
   const drawerBottom = (drawer, suffix) =>
     panel9({
-      id: 'drawerBottom' + suffix,
-      name: t(NAME_KEYS['drawerBottom' + suffix]),
+      id: `drawerBottom${suffix}`,
+      name: t(NAME_KEYS[`drawerBottom${suffix}`]),
       quantity: 1,
       length: bottomLength,
       width: drawer.depth - bottomEnds,
       note: t('part.drawerBottom.note'),
     });
   const frontPanel = (frontPanelDimensions, suffix) => ({
-    id: 'frontPanel' + suffix,
-    name: t(NAME_KEYS['frontPanel' + suffix]),
+    id: `frontPanel${suffix}`,
+    name: t(NAME_KEYS[`frontPanel${suffix}`]),
     quantity: 1,
     length: cabinet.width,
     width: frontPanelDimensions.height,

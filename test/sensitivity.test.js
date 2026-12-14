@@ -21,7 +21,7 @@ for (const [keyPath, value] of variants) {
       if (run.status === 0) {
         for (const file of fs.readdirSync(run.outDir)) {
           const label = fs.readFileSync(path.join(run.outDir, file), 'utf8');
-          assert.ok(!/NaN|undefined|Infinity/.test(label), file + ' contains NaN/undefined/Infinity');
+          assert.ok(!/NaN|undefined|Infinity/.test(label), `${file} contains NaN/undefined/Infinity`);
         }
       } else {
         assert.strictEqual(run.status, 1);

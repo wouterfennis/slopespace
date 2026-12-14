@@ -11,6 +11,6 @@ if (run.status !== 0) {
 }
 for (const file of ['cut-list.csv', 'parts-list.csv', 'sheet-layout.csv', 'saw-cuts.csv']) {
   fs.copyFileSync(path.join(run.outDir, file), path.join(__dirname, '..', 'test', 'snapshot', file));
-  console.log('updated: test/snapshot/' + file);
+  console.log(`updated: test/snapshot/${file}`);
 }
 run.cleanUp();

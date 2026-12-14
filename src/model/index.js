@@ -18,7 +18,7 @@ function buildModel(settings, t) {
   const part = (id) => {
     const found = parts.find((candidate) => candidate.id === id);
     if (!found) {
-      throw new Error('Unknown part: ' + id);
+      throw new Error(`Unknown part: ${id}`);
     } // programming error, not a user error
     return found;
   };
