@@ -1,5 +1,5 @@
 'use strict';
-const fs = require('fs');
+const fs = require('node:fs');
 const { getAtPath } = require('./util');
 
 const REQUIRED_SECTIONS = ['installation', 'ceiling', 'layout', 'slides', 'sheet'];
@@ -25,23 +25,28 @@ function loadConfig(file, t) {
 }
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isFiniteNumber = (value) => typeof value === 'number' && isFinite(value);
+const isFiniteNumber = (value) => Number.isFinite(value);
 
 // A date in the form YYYY-MM-DD that exists in the calendar.
 function isCalendarDate(text) {
   if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
   const date = new Date(text + 'T00:00:00Z');
-  return !isNaN(date) && date.toISOString().slice(0, 10) === text;
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
 }
 
-// Checks the form of the input. Checks that need the geometry (does it fit?) are in the model.
-function validate(config, t) {
+// The input is an object with the required sections, and the optional sections (when present) are objects too.
+function validateSections(config, t) {
   if (!isObject(config)) throw new Error(t('config.error.notObject'));
   for (const section of REQUIRED_SECTIONS)
     if (!isObject(config[section])) throw new Error(t('config.error.section', { section }));
   for (const section of OPTIONAL_SECTIONS)
     if (config[section] !== undefined && !isObject(config[section]))
       throw new Error(t('config.error.section', { section }));
+}
+
+// Checks the form of the input. Checks that need the geometry (does it fit?) are in the model.
+function validate(config, t) {
+  validateSections(config, t);
   for (const keyPath of POSITIVE_FIELDS) {
     const value = getAtPath(config, keyPath);
     if (!isFiniteNumber(value) || value <= 0) throw new Error(t('config.error.missing', { keyPath }));

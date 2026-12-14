@@ -1,5 +1,4 @@
 'use strict';
-const { dimension } = require('../svg');
 const { COLORS } = require('../page');
 const {
   THICKNESS,
@@ -15,7 +14,7 @@ const {
 
 const SLIDE_COLOR = '#c0392b';
 
-module.exports = function ({ settings, model, addPage, t }) {
+module.exports = function drawSection({ settings, model, addPage, t }) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, cabinet, drawerSideProfile, hasTop } = model;
@@ -140,9 +139,8 @@ module.exports = function ({ settings, model, addPage, t }) {
     [THICKNESS, cabinet.drawerBoundary, ceilingUnderside].forEach((z) =>
       svg.line(toY(backPanelOuterAt(z)) + 4, toZ(z), rightX, toZ(z), { stroke: '#bbb', strokeWidth: 0.6, dash: '3,3' }),
     );
-    if (hasTop) dimension(svg, rightX, toZ(cabinet.height), rightX, toZ(ceilingUnderside), -26, String(THICKNESS));
-    dimension(
-      svg,
+    if (hasTop) svg.dimension(rightX, toZ(cabinet.height), rightX, toZ(ceilingUnderside), -26, String(THICKNESS));
+    svg.dimension(
       rightX,
       toZ(ceilingUnderside),
       rightX,
@@ -150,18 +148,17 @@ module.exports = function ({ settings, model, addPage, t }) {
       -26,
       String(cabinet.upperCompartment),
     );
-    dimension(svg, rightX, toZ(cabinet.drawerBoundary), rightX, toZ(THICKNESS), -26, String(cabinet.lowerCompartment));
-    dimension(svg, rightX, toZ(THICKNESS), rightX, toZ(0), -26, String(THICKNESS));
-    dimension(svg, rightX, toZ(cabinet.height), rightX, toZ(0), -58, String(cabinet.height));
+    svg.dimension(rightX, toZ(cabinet.drawerBoundary), rightX, toZ(THICKNESS), -26, String(cabinet.lowerCompartment));
+    svg.dimension(rightX, toZ(THICKNESS), rightX, toZ(0), -26, String(THICKNESS));
+    svg.dimension(rightX, toZ(cabinet.height), rightX, toZ(0), -58, String(cabinet.height));
     const leftX = toY(-FRONT_THICKNESS);
-    dimension(svg, leftX, toZ(cabinet.height), leftX, toZ(upperFrontPanel.bottom), 30, String(upperFrontPanel.height));
-    dimension(svg, leftX, toZ(lowerFrontPanel.height), leftX, toZ(0), 30, String(lowerFrontPanel.height));
-    dimension(svg, leftX, toZ(upperFrontPanel.bottom), leftX, toZ(lowerFrontPanel.height), 30, String(GAP), {
+    svg.dimension(leftX, toZ(cabinet.height), leftX, toZ(upperFrontPanel.bottom), 30, String(upperFrontPanel.height));
+    svg.dimension(leftX, toZ(lowerFrontPanel.height), leftX, toZ(0), 30, String(lowerFrontPanel.height));
+    svg.dimension(leftX, toZ(upperFrontPanel.bottom), leftX, toZ(lowerFrontPanel.height), 30, String(GAP), {
       arrow: 4,
     });
     const floorZ = toZ(space.floor);
-    dimension(
-      svg,
+    svg.dimension(
       toY(0),
       floorZ,
       toY(lowerDrawer.depth),
@@ -169,8 +166,7 @@ module.exports = function ({ settings, model, addPage, t }) {
       24,
       t('section.dim.lowerSlide', { lowerSlideLength: lowerDrawer.depth }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toY(0),
       floorZ,
       toY(backPanelInnerAt(0)),
@@ -178,11 +174,10 @@ module.exports = function ({ settings, model, addPage, t }) {
       50,
       t('section.dim.sideBottom', { sideDepthLower: Math.round(backPanelInnerAt(0)) }),
     );
-    dimension(svg, toY(-FRONT_THICKNESS), floorZ, toY(space.depthAtFloor), floorZ, 76, String(installation.depth));
+    svg.dimension(toY(-FRONT_THICKNESS), floorZ, toY(space.depthAtFloor), floorZ, 76, String(installation.depth));
     const ceilingZ = toZ(space.ceiling);
     if (hasTop)
-      dimension(
-        svg,
+      svg.dimension(
         toY(-FRONT_THICKNESS),
         ceilingZ,
         toY(space.depthAtCeiling),
@@ -190,8 +185,7 @@ module.exports = function ({ settings, model, addPage, t }) {
         -22,
         t('section.dim.flatCeiling', { flatDepth }),
       );
-    dimension(
-      svg,
+    svg.dimension(
       toY(0),
       ceilingZ,
       toY(backPanelInnerAt(cabinet.height)),
@@ -266,12 +260,11 @@ module.exports = function ({ settings, model, addPage, t }) {
       halo: false,
     });
     const chainY = toDetailY(DETAIL_LENGTH);
-    dimension(svg, toDetailX(wallInside), chainY, toDetailX(0), chainY, 22, String(SIDE_CLEARANCE), { arrow: 4 });
-    dimension(svg, toDetailX(0), chainY, toDetailX(THICKNESS), chainY, 22, String(THICKNESS));
-    dimension(svg, toDetailX(THICKNESS), chainY, toDetailX(drawerSideInside), chainY, 22, String(slideClearance));
-    dimension(svg, toDetailX(drawerSideInside), chainY, toDetailX(drawerSideOutside), chainY, 22, String(THICKNESS));
-    dimension(
-      svg,
+    svg.dimension(toDetailX(wallInside), chainY, toDetailX(0), chainY, 22, String(SIDE_CLEARANCE), { arrow: 4 });
+    svg.dimension(toDetailX(0), chainY, toDetailX(THICKNESS), chainY, 22, String(THICKNESS));
+    svg.dimension(toDetailX(THICKNESS), chainY, toDetailX(drawerSideInside), chainY, 22, String(slideClearance));
+    svg.dimension(toDetailX(drawerSideInside), chainY, toDetailX(drawerSideOutside), chainY, 22, String(THICKNESS));
+    svg.dimension(
       toDetailX(0),
       chainY,
       toDetailX(drawerSideInside),
@@ -279,8 +272,7 @@ module.exports = function ({ settings, model, addPage, t }) {
       52,
       t('section.dim.cabinetToBox', { frontToBox: drawerSideInside }),
     );
-    dimension(
-      svg,
+    svg.dimension(
       toDetailX(DETAIL_WIDTH),
       toDetailY(-FRONT_THICKNESS),
       toDetailX(DETAIL_WIDTH),

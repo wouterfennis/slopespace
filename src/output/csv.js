@@ -1,6 +1,6 @@
 'use strict';
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { sawCuts } = require('../nesting');
 
 // Rows -> CSV text (comma separated, BOM for Excel, quotes where needed).
@@ -11,7 +11,7 @@ const csv = (rows) =>
       row
         .map((cell) => {
           const text = String(cell);
-          return /[,"\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+          return /[,"\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
         })
         .join(','),
     )

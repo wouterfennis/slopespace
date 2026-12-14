@@ -1,11 +1,11 @@
 'use strict';
 // Small web server around the generator: form with dimensions -> drawing book and files.
 // The language (English or Dutch) is chosen with a dropdown. No dependencies, only Node.js.
-const http = require('http');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const crypto = require('crypto');
+const http = require('node:http');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
 const { generate } = require('../generate');
 const constants = require('../src/constants');
 const { minFlatDepth, compartmentRange } = require('../src/limits');
@@ -80,7 +80,23 @@ const FIXED = [
   ['site.fixed.contents', `${constants.ASSUMED_CONTENTS_KG.join(' / ')} kg`],
 ];
 
-const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (character) => `&#${character.codePointAt(0)};`);
+
+// The element of `list` that equals `value`, or undefined. Callers use the returned element, so a value from the
+// request is only compared, never used itself (in a path, header or page).
+function pick(list, value) {
+  const index = list.indexOf(value);
+  return index === -1 ? undefined : list[index];
+}
+
+// A decoded URL path segment, or undefined when it is not valid percent-encoding.
+function decodeName(encoded) {
+  try {
+    return decodeURIComponent(encoded);
+  } catch {
+    return undefined;
+  }
+}
 
 // ---------- language ----------
 
@@ -97,17 +113,18 @@ function parseCookies(header = '') {
 function fromAcceptLanguage(header = '') {
   for (const entry of header.split(',')) {
     const code = entry.split(';')[0].trim().toLowerCase().split('-')[0];
-    if (LOCALES.includes(code)) return code;
+    const locale = pick(LOCALES, code);
+    if (locale) return locale;
   }
   return null;
 }
 
 // Order of choice: ?lang= (also remembered in a cookie), cookie, browser language, default.
 function chooseLocale(req, url) {
-  const asked = url.searchParams.get('lang');
-  if (LOCALES.includes(asked)) return { locale: asked, setCookie: true };
-  const cookie = parseCookies(req.headers.cookie).lang;
-  if (LOCALES.includes(cookie)) return { locale: cookie, setCookie: false };
+  const asked = pick(LOCALES, url.searchParams.get('lang'));
+  if (asked) return { locale: asked, setCookie: true };
+  const cookie = pick(LOCALES, parseCookies(req.headers.cookie).lang);
+  if (cookie) return { locale: cookie, setCookie: false };
   return { locale: fromAcceptLanguage(req.headers['accept-language']) || DEFAULT_LOCALE, setCookie: false };
 }
 
@@ -163,13 +180,12 @@ ${content}
 // Limits and hint values for the form, from the values shown; the defaults where those are unusable. The page is
 // static, so these follow the values as they were when the page was made.
 function limitsFor(values) {
-  const usable = JSON.parse(JSON.stringify(DEFAULTS));
+  const usable = structuredClone(DEFAULTS);
   for (const [, fields] of FIELDS)
     for (const [keyPath] of fields) {
       const value = getAtPath(values, keyPath);
       const allowsZero = keyPath === 'ceiling.flatDepth';
-      if (typeof value === 'number' && isFinite(value) && (value > 0 || (allowsZero && value === 0)))
-        setAtPath(usable, keyPath, value);
+      if (Number.isFinite(value) && (value > 0 || (allowsZero && value === 0))) setAtPath(usable, keyPath, value);
     }
   if (usable.ceiling.flatDepth >= usable.installation.depth) usable.ceiling.flatDepth = 0;
   const [compartmentMin, compartmentMax] = compartmentRange(usable);
@@ -188,15 +204,16 @@ function formPage(t, nonce, values, errorMessage) {
   const limits = limitsFor(values);
   const ranges = { 'layout.lowerCompartmentHeight': [limits.compartmentMin, limits.compartmentMax] };
   const groups = FIELDS.map(([groupKey, fields]) => {
-    const rows = fields
-      .map(
-        ([keyPath, labelKey, hintKey]) => `
+    const rows = fields.map(([keyPath, labelKey, hintKey]) => {
+      const min = ranges[keyPath]?.[0] ?? (keyPath === 'ceiling.flatDepth' ? 0 : 1);
+      const max = ranges[keyPath] ? ` max="${ranges[keyPath][1]}"` : '';
+      const hint = hintKey ? `<small>${escapeHtml(t(hintKey, limits))}</small>` : '';
+      return `
       <label class="row"><span>${escapeHtml(t(labelKey))} (mm)</span>
-        <input type="number" name="${keyPath}" value="${escapeHtml(getAtPath(values, keyPath) ?? '')}" min="${ranges[keyPath]?.[0] ?? (keyPath === 'ceiling.flatDepth' ? 0 : 1)}"${ranges[keyPath] ? ` max="${ranges[keyPath][1]}"` : ''} step="any" required inputmode="decimal">
-        ${hintKey ? `<small>${escapeHtml(t(hintKey, limits))}</small>` : ''}</label>`,
-      )
-      .join('');
-    return `<fieldset><h2>${escapeHtml(t(groupKey))}</h2>${rows}</fieldset>`;
+        <input type="number" name="${keyPath}" value="${escapeHtml(getAtPath(values, keyPath) ?? '')}" min="${min}"${max} step="any" required inputmode="decimal">
+        ${hint}</label>`;
+    });
+    return `<fieldset><h2>${escapeHtml(t(groupKey))}</h2>${rows.join('')}</fieldset>`;
   }).join('');
   const drawers = `<fieldset><h2>${escapeHtml(t('site.group.drawers'))}</h2><label class="check"><input type="checkbox" name="drawers.battens"${battens ? ' checked' : ''}> <span>${escapeHtml(t('site.field.battens'))}</span></label><small>${escapeHtml(t('site.hint.battens', limits))}</small></fieldset>`;
   const fixedRows = FIXED.map(
@@ -262,6 +279,8 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.csv': 'text/csv; charset=utf-8',
 };
+const RESULT_PATH = /^\/b\/([0-9a-f]{24})\/(?:([a-z]{2})\/(.*))?$/;
+const langCookie = (locale) => `lang=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
 const FILE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";
 
 function send(res, status, type, body, headers = {}) {
@@ -275,7 +294,7 @@ function sendPage(res, status, build, locale, setCookie) {
   const headers = {
     'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; form-action 'self'; base-uri 'none'`,
   };
-  if (setCookie) headers['Set-Cookie'] = `lang=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  if (setCookie) headers['Set-Cookie'] = langCookie(locale);
   send(res, status, 'text/html; charset=utf-8', build(createTranslator(locale), nonce), headers);
 }
 
@@ -347,83 +366,97 @@ function createServer({
     return pdfFile;
   }
 
+  // Folder name of an existing result. It comes from the listing of the work folder, so a value from the request
+  // never becomes part of a path.
+  function findResult(requestedId) {
+    const id = pick(fs.readdirSync(workDir), requestedId);
+    return id && fs.existsSync(path.join(workDir, id, 'dimensions.json')) ? id : undefined;
+  }
+
+  async function createResult(req, res, html, locale, setCookie) {
+    const input = new URLSearchParams(await readBody(req));
+    const config = { project: { date: new Date().toISOString().slice(0, 10) } };
+    for (const [, fields] of FIELDS)
+      for (const [keyPath] of fields) setAtPath(config, keyPath, Number(input.get(keyPath)));
+    config.drawers = { battens: input.get('drawers.battens') === 'on' };
+    const id = crypto.randomBytes(12).toString('hex');
+    const dir = path.join(workDir, id);
+    try {
+      fs.mkdirSync(dir);
+      fs.writeFileSync(path.join(dir, 'dimensions.json'), JSON.stringify(config));
+      ensureGenerated(id, locale);
+      const headers = { Location: `/b/${id}/` };
+      if (setCookie) headers['Set-Cookie'] = langCookie(locale);
+      return send(res, 303, 'text/plain', '', headers);
+    } catch (error) {
+      fs.rmSync(dir, { recursive: true, force: true });
+      // Dimension errors from the generator are meant for the user (already in the chosen language).
+      return html(422, (t, nonce) => formPage(t, nonce, config, error.message));
+    }
+  }
+
+  async function servePdf(res, id, fileLocale, locale) {
+    let pdfFile, failed;
+    try {
+      pdfFile = await ensurePdf(id, fileLocale);
+    } catch {
+      failed = true;
+    }
+    if (!pdfFile)
+      return send(
+        res,
+        503,
+        'text/plain; charset=utf-8',
+        createTranslator(locale)(failed ? 'site.result.pdfFailed' : 'site.result.pdfBusy'),
+        { 'Retry-After': '60' },
+      );
+    return send(res, 200, TYPES['.pdf'], fs.readFileSync(pdfFile), {
+      'Content-Security-Policy': FILE_CSP,
+      'Content-Disposition': `attachment; filename="${path.basename(pdfFile)}"`,
+    });
+  }
+
+  function serveFile(res, html, id, fileLocale, requestedName) {
+    const outDir = ensureGenerated(id, fileLocale);
+    // The name comes from the listing of the output folder, not from the request.
+    const name = pick(fs.readdirSync(outDir), requestedName);
+    if (!name) return html(404, notFoundPage);
+    const ext = path.extname(name);
+    return send(res, 200, TYPES[ext] || 'application/octet-stream', fs.readFileSync(path.join(outDir, name)), {
+      'Content-Security-Policy': FILE_CSP,
+      ...(ext === '.csv' ? { 'Content-Disposition': `attachment; filename="${name}"` } : {}),
+    });
+  }
+
+  // /b/<id>/ is the result page, /b/<id>/<language>/<file> one generated file.
+  async function serveResult(res, html, locale, [, requestedId, requestedLocale, encodedName]) {
+    const id = findResult(requestedId);
+    if (!id) return html(404, expiredPage);
+    if (requestedLocale === undefined) {
+      const files = fs.readdirSync(ensureGenerated(id, locale)).sort();
+      const bookName = createTranslator(locale)('book.file');
+      return html(200, (t, nonce) => resultPage(t, nonce, id, files, bookName, Boolean(chromium)));
+    }
+    const fileLocale = pick(LOCALES, requestedLocale);
+    const name = decodeName(encodedName);
+    if (!fileLocale || name === undefined) return html(404, notFoundPage);
+    if (chromium && name === pdfFileName(createTranslator(fileLocale))) return servePdf(res, id, fileLocale, locale);
+    return serveFile(res, html, id, fileLocale, name);
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, 'http://x');
     const { locale, setCookie } = chooseLocale(req, url);
     const html = (status, build) => sendPage(res, status, build, locale, setCookie);
 
-    if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, 'text/plain', 'ok');
-    if (req.method === 'GET' && url.pathname === '/') return html(200, (t, nonce) => formPage(t, nonce, DEFAULTS));
-
-    if (req.method === 'POST' && url.pathname === '/generate') {
-      const input = new URLSearchParams(await readBody(req));
-      const config = { project: { date: new Date().toISOString().slice(0, 10) } };
-      for (const [, fields] of FIELDS)
-        for (const [keyPath] of fields) setAtPath(config, keyPath, Number(input.get(keyPath)));
-      config.drawers = { battens: input.get('drawers.battens') === 'on' };
-      const id = crypto.randomBytes(12).toString('hex');
-      const dir = path.join(workDir, id);
-      try {
-        fs.mkdirSync(dir);
-        fs.writeFileSync(path.join(dir, 'dimensions.json'), JSON.stringify(config));
-        ensureGenerated(id, locale);
-        const headers = { Location: `/b/${id}/` };
-        if (setCookie) headers['Set-Cookie'] = `lang=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
-        return send(res, 303, 'text/plain', '', headers);
-      } catch (error) {
-        fs.rmSync(dir, { recursive: true, force: true });
-        // Dimension errors from the generator are meant for the user (already in the chosen language).
-        return html(422, (t, nonce) => formPage(t, nonce, config, error.message));
-      }
+    if (req.method === 'POST' && url.pathname === '/generate') return createResult(req, res, html, locale, setCookie);
+    if (req.method === 'GET') {
+      if (url.pathname === '/health') return send(res, 200, 'text/plain', 'ok');
+      if (url.pathname === '/') return html(200, (t, nonce) => formPage(t, nonce, DEFAULTS));
+      const match = RESULT_PATH.exec(url.pathname);
+      if (match) return serveResult(res, html, locale, match);
     }
-
-    const match = /^\/b\/([0-9a-f]{24})\/(?:([a-z]{2})\/(.*))?$/.exec(url.pathname);
-    if (req.method === 'GET' && match) {
-      const [, id, fileLocale, fileName] = match;
-      if (!fs.existsSync(path.join(workDir, id, 'dimensions.json')))
-        return html(404, (t, nonce) => expiredPage(t, nonce));
-      if (fileLocale === undefined) {
-        const outDir = ensureGenerated(id, locale);
-        const files = fs.readdirSync(outDir).sort();
-        const bookName = createTranslator(locale)('book.file');
-        return html(200, (t, nonce) => resultPage(t, nonce, id, files, bookName, Boolean(chromium)));
-      }
-      if (!LOCALES.includes(fileLocale)) return html(404, (t, nonce) => notFoundPage(t, nonce));
-      let name;
-      try {
-        name = decodeURIComponent(fileName);
-      } catch {
-        return html(404, (t, nonce) => notFoundPage(t, nonce));
-      }
-      if (chromium && name === pdfFileName(createTranslator(fileLocale))) {
-        let pdfFile, failed;
-        try {
-          pdfFile = await ensurePdf(id, fileLocale);
-        } catch {
-          failed = true;
-        }
-        if (!pdfFile)
-          return send(
-            res,
-            503,
-            'text/plain; charset=utf-8',
-            createTranslator(locale)(failed ? 'site.result.pdfFailed' : 'site.result.pdfBusy'),
-            { 'Retry-After': '60' },
-          );
-        return send(res, 200, TYPES['.pdf'], fs.readFileSync(pdfFile), {
-          'Content-Security-Policy': FILE_CSP,
-          'Content-Disposition': `attachment; filename="${name}"`,
-        });
-      }
-      const outDir = ensureGenerated(id, fileLocale);
-      if (!fs.readdirSync(outDir).includes(name)) return html(404, (t, nonce) => notFoundPage(t, nonce));
-      const ext = path.extname(name);
-      return send(res, 200, TYPES[ext] || 'application/octet-stream', fs.readFileSync(path.join(outDir, name)), {
-        'Content-Security-Policy': FILE_CSP,
-        ...(ext === '.csv' ? { 'Content-Disposition': `attachment; filename="${name}"` } : {}),
-      });
-    }
-    html(404, (t, nonce) => notFoundPage(t, nonce));
+    html(404, notFoundPage);
   }
 
   const server = http.createServer((req, res) => {

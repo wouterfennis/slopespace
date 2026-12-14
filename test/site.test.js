@@ -165,7 +165,7 @@ test('health check and oversized request', async () => {
 function fakePdf(calls) {
   return async ({ pdfFile }) => {
     calls.push(pdfFile);
-    require('fs').writeFileSync(pdfFile, '%PDF-fake');
+    require('node:fs').writeFileSync(pdfFile, '%PDF-fake');
   };
 }
 
@@ -235,7 +235,7 @@ test('PDF: rate limit says busy, not failed', async () => {
       assert.match(await res.text(), /Too many PDFs/);
     },
     {
-      renderPdf: async ({ pdfFile }) => require('fs').writeFileSync(pdfFile, '%PDF-fake'),
+      renderPdf: async ({ pdfFile }) => require('node:fs').writeFileSync(pdfFile, '%PDF-fake'),
       chromium: '/fake/chromium',
     },
   );

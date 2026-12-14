@@ -99,22 +99,34 @@ const ORDERS = [
   ['width', (a, b) => b.width - a.width || b.height - a.height],
 ];
 
+// How the item fits in the free rectangle in one orientation, with a score (the smallest leftover, lower is better),
+// or null when it does not fit.
+function fitIn(free, item, rotated, kerf) {
+  const neededWidth = (rotated ? item.height : item.width) + kerf,
+    neededHeight = (rotated ? item.width : item.height) + kerf;
+  if (neededWidth > free.width || neededHeight > free.height) return null;
+  const ROTATION_PENALTY = 40; // prefer the unrotated position when both are about as good
+  const score = Math.min(free.width - neededWidth, free.height - neededHeight) + (rotated ? ROTATION_PENALTY : 0);
+  return { rotated, neededWidth, neededHeight, score };
+}
+
+// The free rectangle (and rotation) that leaves the smallest leftover for the item, or null when it fits nowhere.
+function bestPosition(freeRectangles, item, kerf) {
+  const orientations = item.fixedGrain ? [false] : [false, true];
+  let best = null;
+  freeRectangles.forEach((free, index) => {
+    for (const rotated of orientations) {
+      const fit = fitIn(free, item, rotated, kerf);
+      if (fit && (!best || fit.score < best.score)) best = { index, ...fit };
+    }
+  });
+  return best;
+}
+
 // Places one item on the sheet in the free rectangle that leaves the smallest leftover, and records the saw cuts.
 // Returns false when it does not fit.
 function place(sheet, item, { length, width, kerf }) {
-  let best = null;
-  sheet.freeRectangles.forEach((free, index) => {
-    for (const rotated of [false, true]) {
-      if (rotated && item.fixedGrain) continue;
-      const neededWidth = (rotated ? item.height : item.width) + kerf,
-        neededHeight = (rotated ? item.width : item.height) + kerf;
-      if (neededWidth <= free.width && neededHeight <= free.height) {
-        const ROTATION_PENALTY = 40; // prefer the unrotated position when both are about as good
-        const score = Math.min(free.width - neededWidth, free.height - neededHeight) + (rotated ? ROTATION_PENALTY : 0);
-        if (!best || score < best.score) best = { index, rotated, neededWidth, neededHeight, score };
-      }
-    }
-  });
+  const best = bestPosition(sheet.freeRectangles, item, kerf);
   if (!best) return false;
   const free = sheet.freeRectangles.splice(best.index, 1)[0];
   const depth = free.depth || 0;
@@ -169,7 +181,7 @@ function pack(items, options) {
   let bestResult = null;
   for (const [name, sortBy] of ORDERS) {
     const sheets = packWith(items, options, sortBy);
-    const lastSheetArea = sheets[sheets.length - 1].placed.reduce((sum, placed) => sum + placed.area, 0);
+    const lastSheetArea = sheets.at(-1).placed.reduce((sum, placed) => sum + placed.area, 0);
     if (
       !bestResult ||
       sheets.length < bestResult.sheets.length ||
@@ -184,10 +196,7 @@ function pack(items, options) {
 // Saw cuts of one sheet in an executable order (large cuts first, then per sub-piece).
 function sawCuts(sheet) {
   return [...sheet.cuts].sort(
-    (a, b) =>
-      a.depth - b.depth ||
-      (a.direction < b.direction ? -1 : a.direction > b.direction ? 1 : 0) ||
-      a.position - b.position,
+    (a, b) => a.depth - b.depth || a.direction.localeCompare(b.direction) || a.position - b.position,
   );
 }
 

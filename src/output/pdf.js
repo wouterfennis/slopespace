@@ -1,11 +1,11 @@
 'use strict';
 // PDF of the drawing book: headless Chromium prints our own generated HTML (A3 landscape comes from its @page rule).
 // Only local files are passed to the browser, never user-supplied URLs.
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { execFile: nodeExecFile } = require('child_process');
-const { pathToFileURL } = require('url');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFile: nodeExecFile } = require('node:child_process');
+const { pathToFileURL } = require('node:url');
 
 const TIMEOUT_MS = 60 * 1000;
 const COMMAND_NAMES = ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable', 'chrome'];
@@ -50,7 +50,7 @@ function buildArgs({ htmlFile, pdfFile, profileDir }) {
 
 // Stops the helper processes Chromium left behind after the main process was killed.
 function killGroup(child) {
-  if (!child || !child.pid || process.platform === 'win32') return;
+  if (!child?.pid || process.platform === 'win32') return;
   try {
     process.kill(-child.pid, 'SIGKILL');
   } catch {
@@ -75,7 +75,7 @@ async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), exec
         args,
         { timeout: TIMEOUT_MS, windowsHide: true, detached: process.platform !== 'win32' },
         (error) => {
-          if (error && error.killed) killGroup(child);
+          if (error?.killed) killGroup(child);
           error ? reject(error) : resolve();
         },
       );

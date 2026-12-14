@@ -1,5 +1,4 @@
 'use strict';
-const { dimension } = require('./svg');
 const { makeItems, checkItemsFit, pack } = require('./nesting');
 const { CSV_FILES } = require('./output/files');
 const { THICKNESS, THICKNESS_9 } = require('./constants');
@@ -107,8 +106,8 @@ module.exports = function makeSheetLayout({ settings, model, addPage, t }) {
         });
     });
     const sheetRight = originX + sheetLength * scale;
-    dimension(svg, originX, sheetBottom, sheetRight, sheetBottom, 24, String(sheetLength));
-    dimension(svg, sheetRight, originY, sheetRight, sheetBottom, -24, String(sheetWidth));
+    svg.dimension(originX, sheetBottom, sheetRight, sheetBottom, 24, String(sheetLength));
+    svg.dimension(sheetRight, originY, sheetRight, sheetBottom, -24, String(sheetWidth));
     const note = (offset, text) =>
       svg.text(originX, sheetBottom + offset, text, { anchor: 'start', size: 13, halo: false });
     note(70, t('sheetLayout.note.numbers', { file: CSV_FILES.sheetLayout }));

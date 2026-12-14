@@ -2,8 +2,8 @@
 // Translation catalogues: same keys and parameters in every language, every used key exists, no key is unused.
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { createTranslator, LOCALES, catalogs } = require('../src/i18n');
 const { dimensions, generate, files } = require('./helpers');
 

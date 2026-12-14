@@ -15,8 +15,7 @@ const spread = (first, span, count) => Array.from({ length: count }, (_, i) => f
 
 // Cabinet joint: screws from the side wall into a panel of the given depth, positions measured from the front.
 function jointScrewPositions(panelDepth) {
-  const [, count, margin] =
-    JOINT_SCREW_ROWS.find(([fromDepth]) => panelDepth > fromDepth) ?? JOINT_SCREW_ROWS[JOINT_SCREW_ROWS.length - 1];
+  const [, count, margin] = JOINT_SCREW_ROWS.find(([fromDepth]) => panelDepth > fromDepth) ?? JOINT_SCREW_ROWS.at(-1);
   return spread(margin, panelDepth - 2 * margin, count);
 }
 

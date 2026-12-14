@@ -1,7 +1,7 @@
 'use strict';
 // Updates the snapshots with the current output for the default dimensions.
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { dimensions, generate } = require('../test/helpers');
 
 const run = generate(dimensions());

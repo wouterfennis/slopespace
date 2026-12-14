@@ -1,7 +1,7 @@
 'use strict';
 // Usage: node generate.js [dimensions.json] [outdir] [--lang nl|en] [--pdf] [--verbose]
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { loadConfig, makeSettings } = require('./src/config');
 const { buildModel } = require('./src/model');
 const { makeRegister } = require('./src/page');
@@ -99,6 +99,7 @@ async function main(argv) {
   }
 }
 
-if (require.main === module) main(process.argv.slice(2));
+// main handles its own errors and exits with status 1.
+if (require.main === module) void main(process.argv.slice(2));
 
 module.exports = { generate };

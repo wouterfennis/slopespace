@@ -1,8 +1,8 @@
 'use strict';
 // Regenerates example/nl and example/en with the default dimensions. The directories are emptied first, so sheets
 // that no longer exist (other page count or sheet count) do not stay behind.
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { generate } = require('../generate');
 
 const ROOT = path.join(__dirname, '..');

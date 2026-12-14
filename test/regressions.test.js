@@ -2,8 +2,8 @@
 // Regression tests for bugs found in the review of 2026-12-11. Each test fails on the code before the fix.
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const constants = require('../src/constants');
 const { validate, makeSettings } = require('../src/config');
 const { buildModel } = require('../src/model');
@@ -391,7 +391,7 @@ test('hardware sizes in the texts follow the constants, with a decimal comma in 
 
 test('a dimensions file with a byte order mark is read', () => {
   const { loadConfig } = require('../src/config');
-  const file = path.join(require('os').tmpdir(), `slopespace-bom-${process.pid}.json`);
+  const file = path.join(require('node:os').tmpdir(), `slopespace-bom-${process.pid}.json`);
   fs.writeFileSync(file, '﻿' + JSON.stringify(dimensions()));
   try {
     assert.strictEqual(loadConfig(file, t).installation.width, dimensions().installation.width);

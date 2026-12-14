@@ -2,8 +2,8 @@
 // Every variation of the dimensions must succeed without NaN, or give a clean "Error:" message. This would have caught the bug where cornerScrewPositions() divided by zero.
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { dimensions, generate } = require('./helpers');
 
 const range = (from, to, step) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);

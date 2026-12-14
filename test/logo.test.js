@@ -2,8 +2,8 @@
 // The logo: the committed files in docs/branding are what scripts/build-logo.js produces from site/logo.js.
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { buildLogo, DIR } = require('../scripts/build-logo');
 const { inlineMark } = require('../site/logo');
 
