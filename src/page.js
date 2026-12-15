@@ -1,5 +1,7 @@
 'use strict';
 const { THICKNESS, THICKNESS_9 } = require('./constants');
+const { printMark } = require('./logo');
+const { escapeXml } = require('./svg');
 // ================= page frame =================
 const PAGE_WIDTH = 1485;
 const PAGE_HEIGHT = 1050;
@@ -9,7 +11,7 @@ function makeRegister() {
   const addPage = (title, scale, draw) => pages.push({ title, scale, draw });
   return { pages, addPage };
 }
-// Border and title block of a drawing sheet.
+// Border and title block of a drawing sheet, with the logo in a square cell to the left of the block.
 function frame(svg, title, scale, pageNumber, total, date, t) {
   svg.rect(12, 12, PAGE_WIDTH - 24, PAGE_HEIGHT - 24, { strokeWidth: 1.5 });
   const blockWidth = 440;
@@ -17,6 +19,18 @@ function frame(svg, title, scale, pageNumber, total, date, t) {
   const blockX = PAGE_WIDTH - 12 - blockWidth;
   const blockY = PAGE_HEIGHT - 12 - blockHeight;
   svg.rect(blockX, blockY, blockWidth, blockHeight, { strokeWidth: 1.2, fill: '#fff' });
+  const logoX = blockX - blockHeight;
+  const logoMargin = 6;
+  svg.rect(logoX, blockY, blockHeight, blockHeight, { strokeWidth: 1.2, fill: '#fff' });
+  svg.raw(
+    printMark({
+      x: logoX + logoMargin,
+      y: blockY + logoMargin,
+      size: blockHeight - 2 * logoMargin,
+      maskId: `logo-handles-${svg.id}`,
+      label: escapeXml(t('site.title')),
+    }),
+  );
   svg.line(blockX, blockY + 24, blockX + blockWidth, blockY + 24, { strokeWidth: 0.8 });
   svg.text(blockX + 8, blockY + 17, t('frame.title', { title }), {
     anchor: 'start',

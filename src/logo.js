@@ -1,6 +1,6 @@
 'use strict';
 // The Slopespace mark: the profile of a sloped roof (wood) over two stepped drawers on the floor (ink). The single
-// definition for the website header and the README files in docs/branding (scripts/build-logo.js).
+// definition for the website header, the drawing book (title block and text pages) and the README files in docs/branding (scripts/build-logo.js).
 // Geometry on a 48 x 48 grid; the handles are cut out of the drawers, so the background shows through.
 
 // The same colours as the website palette (site/server.js): ink is the text colour, wood the accent.
@@ -29,4 +29,14 @@ function inlineMark(label) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="40" height="40" ${SVG_ATTRS} role="img" aria-label="${label}">${geometry(paint, 'slopespace-handles')}\n</svg>`;
 }
 
-module.exports = { COLORS, geometry, SVG_ATTRS, inlineMark };
+// Mark in the fixed light colours, for paper: the title block of the drawing sheets and the text pages of the book.
+// Nested in a drawing (x, y) or standalone (class). maskId must be unique within the document (the book inlines
+// every sheet in one HTML file).
+function printMark({ size, maskId, label, x, y, className }) {
+  const paint = (role, property) => `${property}="${COLORS.light[role]}"`;
+  const position = x === undefined ? '' : ` x="${x}" y="${y}"`;
+  const classAttribute = className ? ` class="${className}"` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg"${position}${classAttribute} viewBox="0 0 48 48" width="${size}" height="${size}" ${SVG_ATTRS} role="img" aria-label="${label}">${geometry(paint, maskId)}\n</svg>`;
+}
+
+module.exports = { COLORS, geometry, SVG_ATTRS, inlineMark, printMark };

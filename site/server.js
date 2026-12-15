@@ -13,7 +13,7 @@ const { getAtPath, setAtPath } = require('../src/util');
 const { createTranslator, LOCALES, DEFAULT_LOCALE } = require('../src/i18n');
 const { renderPdf: defaultRenderPdf, findChromium } = require('../src/output/pdf');
 const { pdfFileName, bookFile } = require('../src/output/files');
-const { inlineMark } = require('./logo');
+const { inlineMark } = require('../src/logo');
 
 const MAX_BODY = 10 * 1024;
 const RETENTION_MS = 60 * 60 * 1000;
