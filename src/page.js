@@ -11,11 +11,11 @@ function makeRegister() {
   const addPage = (title, scale, draw) => pages.push({ title, scale, draw });
   return { pages, addPage };
 }
-// Border and title block of a drawing sheet, with the logo in a square cell to the left of the block.
+// Border and title block of a drawing sheet (with a short disclaimer: the sheets travel without the website), with the logo in a square cell to the left of the block.
 function frame(svg, title, scale, pageNumber, total, date, t) {
   svg.rect(12, 12, PAGE_WIDTH - 24, PAGE_HEIGHT - 24, { strokeWidth: 1.5 });
   const blockWidth = 440;
-  const blockHeight = 66;
+  const blockHeight = 84;
   const blockX = PAGE_WIDTH - 12 - blockWidth;
   const blockY = PAGE_HEIGHT - 12 - blockHeight;
   svg.rect(blockX, blockY, blockWidth, blockHeight, { strokeWidth: 1.2, fill: '#fff' });
@@ -54,6 +54,7 @@ function frame(svg, title, scale, pageNumber, total, date, t) {
     weight: 'bold',
     halo: false,
   });
+  svg.text(blockX + 8, blockY + 76, t('frame.disclaimer'), { anchor: 'start', size: 10, fill: '#444', halo: false });
 }
 const COLORS = { plywood: '#e6cf9f', plywoodDark: '#d9bd86', front: '#c9a46a', back: '#d8c9a8' };
 

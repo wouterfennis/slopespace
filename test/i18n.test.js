@@ -139,3 +139,20 @@ test('an unknown language gives a clean error', () => {
     run.cleanUp();
   }
 });
+
+test('the book and every drawing sheet carry the disclaimer, in the chosen language', () => {
+  for (const locale of LOCALES) {
+    const t = createTranslator(locale);
+    const run = generate(dimensions(), ['--lang', locale]);
+    try {
+      assert.strictEqual(run.status, 0, run.stderr);
+      const book = files(run.outDir, '.html')[0];
+      assert.ok(fs.readFileSync(path.join(run.outDir, book), 'utf8').includes(t('site.disclaimer')), locale);
+      for (const sheet of files(run.outDir, '.svg')) {
+        assert.ok(fs.readFileSync(path.join(run.outDir, sheet), 'utf8').includes(t('frame.disclaimer')), sheet);
+      }
+    } finally {
+      run.cleanUp();
+    }
+  }
+});

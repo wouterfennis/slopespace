@@ -176,6 +176,7 @@ module.exports = {
   'explodedDrawers.front': 'Voorpaneel: lijm, plus van binnenuit {screws} schroeven {frontPanelScrew}.',
   'explodedDrawers.titleLower': 'Explosietekening onderste lade',
   'explodedDrawers.titleUpper': 'Explosietekening bovenste lade',
+  'frame.disclaimer': 'Niet fysiek getest · bouw eerst een proeflade · gebruik op eigen risico',
   'frame.page': 'Blad {pageNumber}/{total}',
   'frame.scale': 'Schaal {scale} · {date}',
   'frame.subtitle': 'Alle maten in mm · {thickness} mm en {thinThickness} mm multiplex · schroefverbindingen',

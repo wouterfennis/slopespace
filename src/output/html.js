@@ -66,9 +66,10 @@ function makeHtml({ settings, model, partsList, assembly, weightTable, nesting, 
 <style>@page{size:A3 landscape;margin:0}body{margin:0;background:#ddd;font-family:Arial,Helvetica,sans-serif;color:#111}
 .page{width:420mm;height:297mm;background:#fff;margin:10px auto;box-sizing:border-box;page-break-after:always;overflow:hidden;position:relative}
 .page>svg{width:100%;height:100%}.page .logo{position:absolute;top:10mm;right:12mm;width:16mm;height:16mm}.txt{padding:16mm}h1{margin:0 0 6mm}h2{margin:8mm 0 3mm;font-size:18px}table{border-collapse:collapse;font-size:13px;width:100%}
-th,td{border:1px solid #999;padding:3px 7px;text-align:left}th{background:#eee}ol{font-size:14px;line-height:1.5;padding-left:20px}p,li{font-size:14px}
+p.disclaimer{margin:0 0 4mm;font-style:italic;color:#444}th,td{border:1px solid #999;padding:3px 7px;text-align:left}th{background:#eee}ol{font-size:14px;line-height:1.5;padding-left:20px}p,li{font-size:14px}
 @media print{body{background:#fff}.page{margin:0}}</style></head><body>
 <div class="page txt">${pageLogo(t, 1)}<h1>${escapeXml(t('book.cutAndPartsHeading'))}</h1>
+<p class="disclaimer">${escapeXml(t('site.disclaimer'))}</p>
 <h2>${escapeXml(t('book.cutList'))}</h2>${table(
     [
       t('csv.col.no'),
