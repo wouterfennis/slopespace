@@ -34,6 +34,13 @@ Goal: drawings to cut and assemble from.
   at the front top, where the upper slides hang. The assembly steps ask for a temporary batten across the front top until
   the back panel is on. A narrow fixed rail at the front top would be the fallback if the slides bind.
 
+- TypeScript without a build step (2026-12-18, plan 09): Node runs the `.ts` files itself (type stripping), and
+  `tsc` only checks types (`noEmit`, part of `npm run check`). So there is no `dist/` to keep in step, and
+  `node generate.ts`, the site, the tests and the Docker image run the source as it is. The price: only syntax
+  that can be erased is allowed (`erasableSyntaxOnly`): no `enum`, `namespace` or constructor parameter
+  properties; use `as const` objects and union types instead. Type-only imports use `import type`, and imports
+  name the `.ts` file. `eslint.config.js` stays JavaScript.
+
 ## Open points / risks
 
 - Slides of 650 mm are not available everywhere (often max 600). The upper slide can be 350 mm at most.

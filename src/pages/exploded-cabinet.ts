@@ -1,0 +1,109 @@
+import { fitIsometric, explodedView, legend } from '../svg.ts';
+import type { ExplodedItem } from '../svg.ts';
+import { COLORS } from '../page.ts';
+import { THICKNESS, SCREW_PITCH } from '../constants.ts';
+import { hardwareParams } from '../hardware.ts';
+import type { PageContext, PartId, Point, Polygon } from '../types.ts';
+
+const EXPLODE_DISTANCE = 200; // how far the panels are moved out
+const BACK_PANEL_DISTANCE = 260;
+
+export default function drawExplodedCabinet({ model, addPage, t }: PageContext) {
+  const { formatNumber } = t;
+  const hardware = hardwareParams(formatNumber);
+  const { bevelAngle, slope, backPanelOuterAt, backPanelInnerAt, hasTop } = model.geometry;
+  const { cabinet, sideWallProfile, jointHeights, jointScrewsAt, numberOf, part } = model;
+
+  addPage(t('explodedCabinet.title'), t('scale.isometric3'), (svg) => {
+    const project = fitIsometric(
+      [
+        [-EXPLODE_DISTANCE, 0, -EXPLODE_DISTANCE],
+        [cabinet.width + EXPLODE_DISTANCE, Math.max(900, backPanelOuterAt(0) + 120), cabinet.height + EXPLODE_DISTANCE],
+      ],
+      60,
+      150,
+      880,
+      800,
+    );
+    // Direction perpendicular to the back panel (outwards), in (y, z).
+    const backPanelNormal: Point = [1 / Math.hypot(1, slope), slope / Math.hypot(1, slope)];
+    const shelf = (bottom: number, top: number): Polygon => [
+      [0, bottom],
+      [backPanelInnerAt(bottom), bottom],
+      [backPanelInnerAt(top), top],
+      [0, top],
+    ];
+    const backPanelOutline: Polygon = [
+      [backPanelInnerAt(0), 0],
+      [backPanelOuterAt(0), 0],
+      [backPanelOuterAt(cabinet.height), cabinet.height],
+      [backPanelInnerAt(cabinet.height), cabinet.height],
+    ];
+    const betweenSides: [number, number] = [THICKNESS, cabinet.width - THICKNESS];
+    explodedView(svg, project, [
+      {
+        number: numberOf('sideWall'),
+        x: [0, THICKNESS],
+        outline: sideWallProfile,
+        offset: [-EXPLODE_DISTANCE, 0, 0],
+        color: COLORS.plywood,
+      },
+      {
+        number: numberOf('sideWall'),
+        x: [cabinet.width - THICKNESS, cabinet.width],
+        outline: sideWallProfile,
+        offset: [EXPLODE_DISTANCE, 0, 0],
+        color: COLORS.plywood,
+      },
+      {
+        number: numberOf('base'),
+        x: betweenSides,
+        outline: shelf(0, THICKNESS),
+        offset: [0, 0, -EXPLODE_DISTANCE],
+        color: COLORS.plywoodDark,
+      },
+      ...(hasTop
+        ? [
+            {
+              number: numberOf('top'),
+              x: betweenSides,
+              outline: shelf(cabinet.height - THICKNESS, cabinet.height),
+              offset: [0, 0, EXPLODE_DISTANCE],
+              color: COLORS.plywoodDark,
+            } satisfies ExplodedItem,
+          ]
+        : []),
+      {
+        number: numberOf('backPanel'),
+        x: [0, cabinet.width],
+        outline: backPanelOutline,
+        offset: [0, BACK_PANEL_DISTANCE * backPanelNormal[0], BACK_PANEL_DISTANCE * backPanelNormal[1]],
+        color: COLORS.back,
+      },
+    ]);
+    svg.text(
+      60,
+      110,
+      t(hasTop ? 'explodedCabinet.assembly' : 'explodedCabinet.assemblyNoTop', {
+        innerHeight: cabinet.height - 2 * THICKNESS,
+      }),
+      { anchor: 'start', size: 14, halo: false },
+    );
+    const legendIds: PartId[] = ['sideWall', ...(hasTop ? (['top'] as const) : []), 'base', 'backPanel'];
+    legend(svg, 960, 180, legendIds, part, t);
+    // Screws per corner: base and (if any) top, e.g. "5 and 2".
+    const screwCounts = jointHeights.map((height) => jointScrewsAt(height).length);
+    const screwCountsText =
+      screwCounts.length === 1
+        ? String(screwCounts[0])
+        : `${screwCounts.slice(0, -1).join(', ')} ${t('common.and')} ${screwCounts.at(-1)}`;
+    [
+      t('explodedCabinet.joints1', hardware),
+      t(hasTop ? 'explodedCabinet.joints2' : 'explodedCabinet.joints2NoTop'),
+      t('explodedCabinet.joints3', { screwCounts: screwCountsText }),
+      t(hasTop ? 'explodedCabinet.bevel1' : 'explodedCabinet.bevel1NoTop', { bevel: formatNumber(bevelAngle) }),
+      t('explodedCabinet.bevel2'),
+      t('explodedCabinet.backPanel', { ...hardware, screwPitch: SCREW_PITCH }),
+    ].forEach((line, index) => svg.text(960, 360 + index * 22, line, { anchor: 'start', size: 13, halo: false }));
+  });
+}

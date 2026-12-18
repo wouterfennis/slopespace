@@ -14,6 +14,7 @@ Plans 01-06 are historical: they describe the code as it was then, so they use t
 | [06-sheet-layout](06-sheet-layout.md) | Nesting part 8, grain check | Low | 05 (named parts) |
 | [07-english-and-bilingual](07-english-and-bilingual.md) | Repo in English, Dutch/English switch for site, drawings and book (CSV stays English) | Medium | 06 |
 | [08-pdf](08-pdf.md) | Real PDF output (CLI and site) | Low | 07 |
+| [09-typescript](09-typescript.md) | TypeScript without a build step (Node type stripping), type check in CI, clearer model structure | Low | - |
 
 ## Order
 1. 01 and 02 in parallel (they touch different lines; 02 does touch the `model.js` notes, 01 `crow`/`mkDrawer`).
