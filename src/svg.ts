@@ -387,7 +387,7 @@ function explodedView(svg: Svg, project: Projection, items: ExplodedItem[], with
       } else {
         point = project((item.x0 + item.x1) / 2, minY, (minZ + maxZ) / 2);
       }
-      callout(svg, point, item.number);
+      callout(svg, point, item.number!); // items drawn with callouts all have a part number
     });
   }
 }

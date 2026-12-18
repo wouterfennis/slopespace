@@ -25,8 +25,8 @@ export default function drawViews({ settings, model, addPage, t }: PageContext) 
     const scale = Math.min(0.45, 780 / (space.right - space.left), 700 / (installation.height + installation.depth));
     const originX = 150;
     const originY = 80;
-    const toX = (x) => originX + (x - space.left) * scale;
-    const toZ = (z) => originY + (space.ceiling - z) * scale;
+    const toX = (x: number) => originX + (x - space.left) * scale;
+    const toZ = (z: number) => originY + (space.ceiling - z) * scale;
     svg.text(originX, originY - 38, t('views.front.heading'), {
       anchor: 'start',
       size: 15,
@@ -158,7 +158,7 @@ export default function drawViews({ settings, model, addPage, t }: PageContext) 
 
     // Horizontal section through the lower drawer.
     const sectionTop = originY + (space.ceiling - space.floor) * scale + 135;
-    const toY = (y) => sectionTop + (y + FRONT_THICKNESS) * scale;
+    const toY = (y: number) => sectionTop + (y + FRONT_THICKNESS) * scale;
     svg.text(originX, sectionTop - 34, t('views.section.heading', { sectionHeight: SECTION_HEIGHT }), {
       anchor: 'start',
       size: 15,

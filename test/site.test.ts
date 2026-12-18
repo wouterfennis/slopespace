@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { createServer, fromAcceptLanguage } from '../site/server.ts';
 import { dimensions } from './helpers.ts';
+import type { Change } from './helpers.ts';
 import fs from 'node:fs';
 import * as constants from '../src/constants.ts';
 import { minFlatDepth, compartmentRange } from '../src/limits.ts';
@@ -14,7 +15,7 @@ interface Client {
 }
 
 // Form body for the default dimensions, with optional changes: formBody(['slides.lengthUpper', 500]).
-function formBody(...changes) {
+function formBody(...changes: Change[]) {
   const config = dimensions(...changes);
   const fields = {
     'installation.width': config.installation.width,
@@ -29,7 +30,7 @@ function formBody(...changes) {
     'sheet.width': config.sheet.width,
     'sheet.kerf': config.sheet.kerf,
   };
-  return new URLSearchParams(fields).toString();
+  return new URLSearchParams(Object.entries(fields).map(([key, value]) => [key, String(value)])).toString();
 }
 
 async function withServer(fn: (client: Client) => Promise<void>, options?: Parameters<typeof createServer>[0]) {
@@ -80,9 +81,9 @@ test('form: English by default, dropdown with both languages, nonce-based CSP', 
     assert.match(html, /<header><a class="brand" href="\/"><svg [^>]*aria-label="Slopespace"/);
     assert.match(html, /<option value="en" selected>English<\/option>/);
     assert.match(html, /<option value="nl">Nederlands<\/option>/);
-    const csp = res.headers.get('content-security-policy');
+    const csp = res.headers.get('content-security-policy')!;
     assert.match(csp, /script-src 'nonce-[\w+/=]+'/);
-    assert.doesNotMatch(csp.match(/script-src[^;]*/)[0], /unsafe/);
+    assert.doesNotMatch(csp.match(/script-src[^;]*/)![0], /unsafe/);
   });
 });
 
@@ -92,7 +93,7 @@ test('language: browser language, ?lang= (remembered in a cookie), cookie, unkno
 
     const asked = await get('/?lang=nl');
     assert.match(await asked.text(), /Slopespace/);
-    assert.match(asked.headers.get('set-cookie'), /^lang=nl;/);
+    assert.match(asked.headers.get('set-cookie')!, /^lang=nl;/);
 
     // the cookie wins over the browser language
     const cookie = await get('/', { Cookie: 'lang=nl', 'Accept-Language': 'en' });
@@ -108,7 +109,7 @@ test('generate: result page and files per language, CSV always English', async (
   await withServer(async ({ get, post }) => {
     const created = await post('/generate', formBody());
     assert.strictEqual(created.status, 303);
-    const location = created.headers.get('location');
+    const location = created.headers.get('location')!;
     assert.match(location, /^\/b\/[0-9a-f]{24}\/$/);
 
     const en = await (await get(location, { Cookie: 'lang=en' })).text();
@@ -128,7 +129,7 @@ test('generate: result page and files per language, CSV always English', async (
     assert.strictEqual(svgNl.headers.get('content-type'), 'image/svg+xml');
 
     const csv = await get(`${location}nl/cut-list.csv`);
-    assert.match(csv.headers.get('content-disposition'), /attachment/);
+    assert.match(csv.headers.get('content-disposition')!, /attachment/);
     const bytes = new Uint8Array(await csv.arrayBuffer());
     assert.deepStrictEqual([...bytes.slice(0, 3)], [0xef, 0xbb, 0xbf], 'UTF-8 BOM for Excel');
     assert.match(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes), /^\uFEFFNo,Part,Quantity,/);
@@ -151,7 +152,7 @@ test('not found: unknown result, unknown language, file outside the output', asy
   await withServer(async ({ get, post }) => {
     assert.strictEqual((await get('/b/000000000000000000000000/')).status, 404);
     assert.strictEqual((await get('/nope')).status, 404);
-    const location = (await post('/generate', formBody())).headers.get('location');
+    const location = (await post('/generate', formBody())).headers.get('location')!;
     assert.strictEqual((await get(`${location}xx/cut-list.csv`)).status, 404);
     assert.strictEqual((await get(`${location}en/..%2Fdimensions.json`)).status, 404);
     assert.strictEqual((await get(`${location}en/does-not-exist.svg`)).status, 404);
@@ -172,23 +173,23 @@ test('health check and oversized request', async () => {
 });
 
 // A fake renderer: writes a small file instead of starting a browser.
-function fakePdf(calls) {
-  return async ({ pdfFile }) => {
+function fakePdf(calls: string[]) {
+  return async ({ pdfFile }: { pdfFile: string }) => {
     calls.push(pdfFile);
     fs.writeFileSync(pdfFile, '%PDF-fake');
   };
 }
 
 test('PDF: download per language, rendered once and cached', async () => {
-  const calls = [];
+  const calls: string[] = [];
   await withServer(
     async ({ get, post }) => {
-      const location = (await post('/generate', formBody())).headers.get('location');
+      const location = (await post('/generate', formBody())).headers.get('location')!;
       assert.match(await (await get(location, { Cookie: 'lang=en' })).text(), /Download PDF/);
       const first = await get(`${location}en/drawing-book.pdf`);
       assert.strictEqual(first.status, 200);
       assert.strictEqual(first.headers.get('content-type'), 'application/pdf');
-      assert.match(first.headers.get('content-disposition'), /attachment; filename="drawing-book\.pdf"/);
+      assert.match(first.headers.get('content-disposition')!, /attachment; filename="drawing-book\.pdf"/);
       assert.strictEqual(await first.text(), '%PDF-fake');
       await get(`${location}en/drawing-book.pdf`);
       assert.strictEqual(calls.length, 1, 'second request comes from the cache');
@@ -202,7 +203,7 @@ test('PDF: download per language, rendered once and cached', async () => {
 test('PDF: no link or route without Chromium; failure gives 503', async () => {
   await withServer(
     async ({ get, post }) => {
-      const location = (await post('/generate', formBody())).headers.get('location');
+      const location = (await post('/generate', formBody())).headers.get('location')!;
       assert.doesNotMatch(await (await get(location)).text(), /Download PDF/);
       assert.strictEqual((await get(`${location}en/drawing-book.pdf`)).status, 404);
     },
@@ -210,7 +211,7 @@ test('PDF: no link or route without Chromium; failure gives 503', async () => {
   );
   await withServer(
     async ({ get, post }) => {
-      const location = (await post('/generate', formBody())).headers.get('location');
+      const location = (await post('/generate', formBody())).headers.get('location')!;
       const res = await get(`${location}en/drawing-book.pdf`);
       assert.strictEqual(res.status, 503);
       assert.strictEqual(res.headers.get('retry-after'), '60');
@@ -227,7 +228,7 @@ test('PDF: no link or route without Chromium; failure gives 503', async () => {
 
 test('PDF: malformed percent-encoding in a file name gives 404, not 500', async () => {
   await withServer(async ({ get, post }) => {
-    const location = (await post('/generate', formBody())).headers.get('location');
+    const location = (await post('/generate', formBody())).headers.get('location')!;
     assert.strictEqual((await get(`${location}en/%E0%A4%A`)).status, 404);
   });
 });
@@ -236,10 +237,10 @@ test('PDF: rate limit says busy, not failed', async () => {
   await withServer(
     async ({ get, post }) => {
       for (let i = 0; i < 6; i++) {
-        const location = (await post('/generate', formBody())).headers.get('location');
+        const location = (await post('/generate', formBody())).headers.get('location')!;
         assert.strictEqual((await get(`${location}en/drawing-book.pdf`)).status, 200);
       }
-      const location = (await post('/generate', formBody())).headers.get('location');
+      const location = (await post('/generate', formBody())).headers.get('location')!;
       const res = await get(`${location}en/drawing-book.pdf`);
       assert.strictEqual(res.status, 503);
       assert.match(await res.text(), /Too many PDFs/);

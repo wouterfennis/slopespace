@@ -3,7 +3,7 @@ import { DIMENSION_COLOR } from '../svg.ts';
 import { COLORS } from '../page.ts';
 import { SIDE_CLEARANCE } from '../constants.ts';
 import { checkMeasurements } from '../model/check.ts';
-import type { PageContext } from '../types.ts';
+import type { HeightCheck, PageContext, WidthCheck } from '../types.ts';
 
 const ROW_HEIGHT = 21;
 
@@ -12,12 +12,13 @@ export default function drawCheckPage({ settings, model, addPage, t }: PageConte
   const { installation, flatDepth } = settings;
   const { cabinet } = model;
   const check = checkMeasurements(settings, model);
-  const heightPoint = (point) => t('check.point.height', { number: point.number });
-  const widthPoint = (point) => t('check.point.width', { number: point.number });
+  const heightPoint = (point: HeightCheck) => t('check.point.height', { number: point.number });
+  const widthPoint = (point: WidthCheck) => t('check.point.width', { number: point.number });
   const depthPoint = t('check.point.depth');
 
   addPage(t('check.title'), t('scale.schematic'), (svg) => {
-    const heading = (x, y, text) => svg.text(x, y, text, { anchor: 'start', size: 15, weight: 'bold', halo: false });
+    const heading = (x: number, y: number, text: string) =>
+      svg.text(x, y, text, { anchor: 'start', size: 15, weight: 'bold', halo: false });
     const marker = { stroke: DIMENSION_COLOR, strokeWidth: 1.2 };
     const markerText = { size: 12, fill: DIMENSION_COLOR, weight: 'bold' };
 
@@ -25,8 +26,8 @@ export default function drawCheckPage({ settings, model, addPage, t }: PageConte
     const sideX = 70;
     const sideY = 150;
     const sideScale = Math.min(680 / installation.depth, 370 / installation.height);
-    const toX = (depth) => sideX + depth * sideScale;
-    const toY = (height) => sideY + (installation.height - height) * sideScale;
+    const toX = (depth: number) => sideX + depth * sideScale;
+    const toY = (height: number) => sideY + (installation.height - height) * sideScale;
     heading(sideX - 10, 60, t('check.side.heading'));
     svg.polygon(
       [
@@ -93,8 +94,8 @@ export default function drawCheckPage({ settings, model, addPage, t }: PageConte
     const frontX = 860;
     const frontY = 150;
     const frontScale = Math.min(540 / installation.width, 260 / installation.height);
-    const toFrontX = (x) => frontX + x * frontScale;
-    const toFrontY = (height) => frontY + (installation.height - height) * frontScale;
+    const toFrontX = (x: number) => frontX + x * frontScale;
+    const toFrontY = (height: number) => frontY + (installation.height - height) * frontScale;
     heading(frontX - 10, 60, t('check.front.heading'));
     svg.rect(
       toFrontX(0),

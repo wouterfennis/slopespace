@@ -181,7 +181,7 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   JavaScript. Found while writing the types, for 9.4: `Part.grain`/`number` and `SheetEntry.percent` are added after
   the object is created, and `SheetLayout.order` after packing, so the types mark `percent` and `order` optional for
   now. Making `loadConfig`/`validate` go from `unknown` to `Dimensions` is part of 9.4 (`config.ts`).
-- **9.4 in progress.** Layer 1 done: `constants`, `util`, `hardware`, `limits`, `config` are `.ts`. `loadConfig` parses
+- **9.4 done.** Layer 1: `constants`, `util`, `hardware`, `limits`, `config` are `.ts`. `loadConfig` parses
   to `unknown` and `validate` is an assertion function (`asserts config is Dimensions`), the one place where input
   becomes trusted. The i18n test now also scans `.ts` files for used keys. `limits.ts` has a third
   `@ts-expect-error` for the translator's `locale`, which goes with layer 2 (i18n).
@@ -212,3 +212,6 @@ Do this after 9.4, so `tsc` lists every place that has to change.
 - Layer 8 done: `test/*.ts`; `npm test` runs `test/*.test.ts`. Tests that pass an invalid key or part id on purpose
   mark it with `@ts-expect-error`, so they still check that the runtime refuses it; fake `Svg` and `execFile`
   objects are typed as fakes. Only `eslint.config.js` is still JavaScript.
+  Last step: `strict: true`, `allowJs` removed. No `any` in the code. Nine non-null assertions (`!`) in the source,
+  each with the reason it holds (e.g. `ORDERS` is not empty, a part with `pairEdge` has an outline); the tests use
+  `!` for response headers and lookups they are about to check. Output is byte-identical.

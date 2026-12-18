@@ -2,7 +2,7 @@ import { fitIsometric, rectangleYZ, prism, explodedView } from '../svg.ts';
 import type { ExplodedItem } from '../svg.ts';
 import { THICKNESS, THICKNESS_9, FRONT_THICKNESS, HANDLE_SPACING, HANDLE_LENGTH, GAP } from '../constants.ts';
 import { COLORS } from '../page.ts';
-import type { PageContext } from '../types.ts';
+import type { FrontPanel, PageContext } from '../types.ts';
 
 const HANDLE_COLOR = '#8d949b';
 const HANDLE_BAR_DEPTH = 10; // drawn thickness of the handle bar and its posts
@@ -33,7 +33,8 @@ export default function drawOverview({ settings, model, addPage, t }: PageContex
       [-FRONT_THICKNESS, space.ceiling],
     ].map((point) => project(space.right, point[0], point[1]));
     svg.polygon(ceilingProfile, { dash: '8,5', stroke: '#888', strokeWidth: 1 });
-    const frontPanel = (panel) => rectangleYZ(-FRONT_THICKNESS, panel.bottom, 0, panel.bottom + panel.height);
+    const frontPanel = (panel: FrontPanel) =>
+      rectangleYZ(-FRONT_THICKNESS, panel.bottom, 0, panel.bottom + panel.height);
     explodedView(
       svg,
       project,

@@ -307,7 +307,7 @@ const expiredPage: BuildPage = (t, nonce) =>
 
 // ---------- http ----------
 
-const TYPES = {
+const TYPES: Record<string, string> = {
   '.pdf': 'application/pdf',
   '.html': 'text/html; charset=utf-8',
   '.svg': 'image/svg+xml',
@@ -411,7 +411,7 @@ function createServer({
     try {
       await job;
     } catch (error) {
-      console.error(error.message);
+      console.error((error as Error).message);
       throw error;
     }
     return pdfFile;
@@ -453,7 +453,7 @@ function createServer({
     } catch (error) {
       fs.rmSync(dir, { recursive: true, force: true });
       // Dimension errors from the generator are meant for the user (already in the chosen language).
-      return html(422, (t, nonce) => formPage(t, nonce, config, error.message));
+      return html(422, (t, nonce) => formPage(t, nonce, config, (error as Error).message));
     }
   }
 
@@ -521,8 +521,9 @@ function createServer({
     return serveFile(res, html, id, fileLocale, name);
   }
 
+  // req.url (non-null below) is set for every request an http.Server receives.
   async function handle(req: IncomingMessage, res: ServerResponse) {
-    const url = new URL(req.url, 'http://x');
+    const url = new URL(req.url!, 'http://x');
     const { locale, setCookie } = chooseLocale(req, url);
     const html: SendHtml = (status, build) => sendPage(res, status, build, locale, setCookie);
 
@@ -547,7 +548,7 @@ function createServer({
   const server = http.createServer((req, res) => {
     handle(req, res).catch((error: HttpError) => {
       if (!res.headersSent) {
-        const t = createTranslator(chooseLocale(req, new URL(req.url, 'http://x')).locale);
+        const t = createTranslator(chooseLocale(req, new URL(req.url!, 'http://x')).locale);
         send(res, error.status || 500, 'text/plain; charset=utf-8', error.status ? error.message : t('site.error'));
       }
       if (!error.status) {

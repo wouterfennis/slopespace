@@ -151,7 +151,7 @@ export default function drawPartsPages({ model, addPage, t }: PageContext) {
   }
 
   function shelfDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
-    const jointHeight = { base: jointHeights[0], top: cabinet.height - THICKNESS / 2 }[id];
+    const jointHeight = { base: jointHeights[0], top: cabinet.height - THICKNESS / 2 }[id as 'base' | 'top'];
     const screws = jointScrewsAt(jointHeight);
     screws.forEach((v) => {
       hole(0, v, HOLE.shelf);
@@ -296,7 +296,8 @@ export default function drawPartsPages({ model, addPage, t }: PageContext) {
   function drawerBottomDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
     const drawer = id === 'drawerBottomLower' ? cabinet.lowerDrawer : cabinet.upperDrawer;
     // The bottom is held by the grooves on all four sides: the outer GROOVE_DEPTH of each edge sits in a groove.
-    const groove = (u, v, width, height) => drawing.dashed.push({ u, v, width, height, color: GROOVE_COLOR });
+    const groove = (u: number, v: number, width: number, height: number) =>
+      drawing.dashed.push({ u, v, width, height, color: GROOVE_COLOR });
     groove(0, 0, GROOVE_DEPTH, shown.width); // left
     groove(shown.length - GROOVE_DEPTH, 0, GROOVE_DEPTH, shown.width); // right
     groove(0, 0, shown.length, GROOVE_DEPTH); // front
@@ -329,7 +330,7 @@ export default function drawPartsPages({ model, addPage, t }: PageContext) {
 
   function backPanelDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
     // Screws about every SCREW_PITCH, centred in their share of the edge.
-    const screwsAlong = (length) => {
+    const screwsAlong = (length: number) => {
       const count = Math.round(length / SCREW_PITCH);
       return Array.from({ length: count }, (_, i) => ((i + 0.5) * length) / count);
     };
@@ -414,8 +415,8 @@ export default function drawPartsPages({ model, addPage, t }: PageContext) {
   function drawPart(svg: Svg, originX: number, originY: number, shown: Part, maxWidth: number, maxHeight: number) {
     const drawing = partDrawing(shown.id);
     const scale = Math.min(maxWidth / shown.length, maxHeight / shown.width, 1.0);
-    const toX = (u) => originX + u * scale;
-    const toY = (v) => originY + v * scale;
+    const toX = (u: number) => originX + u * scale;
+    const toY = (v: number) => originY + v * scale;
     if (drawing.outline) {
       svg.polygon(
         drawing.outline.map((point) => [toX(point[0]), toY(point[1])]),

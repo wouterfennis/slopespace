@@ -49,7 +49,8 @@ function makeItems(parts: Part[], thickness: number, kerf: number, t: Translator
     .filter((part) => part.thickness === thickness)
     .forEach((part) => {
       if (part.pairEdge) {
-        const paired = pair(part.outline, part.pairEdge[0], part.pairEdge[1], kerf);
+        // A part with pairEdge always has an outline (model/parts.ts).
+        const paired = pair(part.outline!, part.pairEdge[0], part.pairEdge[1], kerf);
         items.push({
           number: part.number,
           name: t('nesting.pair', { name: part.name }),
@@ -57,7 +58,7 @@ function makeItems(parts: Part[], thickness: number, kerf: number, t: Translator
           height: paired.height,
           fixedGrain: true,
           shapes: paired.shapes,
-          area: 2 * area(part.outline),
+          area: 2 * area(part.outline!),
         });
       } else {
         for (let i = 0; i < part.quantity; i++) {
@@ -122,9 +123,12 @@ function fitIn(free: FreeRectangle, item: Item, rotated: boolean, kerf: number) 
 }
 
 // The free rectangle (and rotation) that leaves the smallest leftover for the item, or null when it fits nowhere.
-function bestPosition(freeRectangles: FreeRectangle[], item: Item, kerf: number) {
+/** Where an item goes: the free rectangle (index), its rotation and the room it takes including the kerf. */
+type Position = NonNullable<ReturnType<typeof fitIn>> & { index: number };
+
+function bestPosition(freeRectangles: FreeRectangle[], item: Item, kerf: number): Position | null {
   const orientations = item.fixedGrain ? [false] : [false, true];
-  let best: (ReturnType<typeof fitIn> & { index: number }) | null = null;
+  let best: Position | null = null;
   freeRectangles.forEach((free, index) => {
     for (const rotated of orientations) {
       const fit = fitIn(free, item, rotated, kerf);
@@ -212,7 +216,8 @@ function pack(items: Item[], options: SheetSize): SheetLayout[] {
   let bestResult: { sheets: PackedSheet[]; lastSheetArea: number; order: string } | null = null;
   for (const [name, sortBy] of ORDERS) {
     const sheets = packWith(items, options, sortBy);
-    const lastSheetArea = sheets.at(-1).placed.reduce((sum, placed) => sum + placed.area, 0);
+    // There is always a sheet: both thicknesses have parts, so items is never empty.
+    const lastSheetArea = sheets.at(-1)!.placed.reduce((sum, placed) => sum + placed.area, 0);
     if (
       !bestResult ||
       sheets.length < bestResult.sheets.length ||
@@ -221,8 +226,8 @@ function pack(items: Item[], options: SheetSize): SheetLayout[] {
       bestResult = { sheets, lastSheetArea, order: name };
     }
   }
-  const { order } = bestResult;
-  return bestResult.sheets.map((sheet) => ({ ...sheet, order }));
+  const { sheets, order } = bestResult!; // ORDERS is not empty
+  return sheets.map((sheet) => ({ ...sheet, order }));
 }
 
 // Saw cuts of one sheet in an executable order (large cuts first, then per sub-piece).

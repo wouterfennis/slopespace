@@ -3,23 +3,28 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import type { Tree } from '../src/util.ts';
+import type { Dimensions } from '../src/types.ts';
+
+/** A change to the default dimensions: [dotted key path, new value]. */
+type Change = [keyPath: string, value: unknown];
 
 const ROOT = path.join(import.meta.dirname, '..');
-const DEFAULTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'dimensions.json'), 'utf8'));
+const DEFAULTS: Dimensions = JSON.parse(fs.readFileSync(path.join(ROOT, 'dimensions.json'), 'utf8'));
 
 // Copy of the default dimensions with changes: dimensions(['slides.lengthUpper', 320])
-function dimensions(...changes) {
-  const config = JSON.parse(JSON.stringify(DEFAULTS));
+function dimensions(...changes: Change[]): Dimensions {
+  const config: Dimensions = JSON.parse(JSON.stringify(DEFAULTS));
   for (const [keyPath, value] of changes) {
     const keys = keyPath.split('.');
-    const last = keys.pop();
-    keys.reduce((level, key) => level[key], config)[last] = value;
+    const last = keys.pop() as string;
+    keys.reduce((level: Tree, key) => level[key] as Tree, config as unknown as Tree)[last] = value;
   }
   return config;
 }
 
 // Runs the generator; returns { status, stdout, stderr, outDir, cleanUp }. outDir is the temporary output directory.
-function generate(config, extraArgs = [], env = {}) {
+function generate(config: unknown, extraArgs: string[] = [], env: Record<string, string> = {}) {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-'));
   const configFile = path.join(tempDir, 'dimensions.json');
   const outDir = path.join(tempDir, 'out');
@@ -37,6 +42,7 @@ function generate(config, extraArgs = [], env = {}) {
   };
 }
 
-const files = (dir, extension) => fs.readdirSync(dir).filter((file) => file.endsWith(extension));
+const files = (dir: string, extension: string) => fs.readdirSync(dir).filter((file) => file.endsWith(extension));
 
+export type { Change };
 export { ROOT, dimensions, generate, files };

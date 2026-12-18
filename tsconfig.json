@@ -1,19 +1,17 @@
 {
   // Type checking only: Node runs the .ts files itself (type stripping), so tsc writes nothing.
-  // See plans/09-typescript.md. allowJs and strict: false are temporary while files move from .js to .ts.
+  // See plans/09-typescript.md.
   "compilerOptions": {
     "target": "esnext",
     "module": "nodenext",
     "noEmit": true,
-    "strict": false,
-    "allowJs": true,
-    "checkJs": false,
+    "strict": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "types": ["node"],
     "skipLibCheck": true
   },
-  "include": ["generate.ts", "eslint.config.js", "src", "site", "scripts", "test"],
+  "include": ["generate.ts", "src", "site", "scripts", "test"],
   "exclude": ["node_modules", "out", "example", "coverage"]
 }

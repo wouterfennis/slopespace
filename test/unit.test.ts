@@ -8,6 +8,7 @@ import makeSheetLayout from '../src/sheet-layout.ts';
 import { area } from '../src/util.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.ts';
+import type { Change } from './helpers.ts';
 import type { Polygon } from '../src/types.ts';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,12 +18,12 @@ import { weights, weightTable } from '../src/output/weight.ts';
 
 const t = createTranslator('nl');
 
-const build = (...changes) => {
+const build = (...changes: Change[]) => {
   const settings = makeSettings(dimensions(...changes));
   const model = buildModel(settings, t);
   return { settings, model };
 };
-const layout = (...changes) => {
+const layout = (...changes: Change[]) => {
   const { settings, model } = build(...changes);
   const { addPage } = makeRegister();
   return { settings, model, ...makeSheetLayout({ settings, model, addPage, t }) };
@@ -165,7 +166,7 @@ test('sheet layout: only parts with free grain are rotated', () => {
       .filter((placed) => placed.rotated)
       .forEach((placed) =>
         assert.strictEqual(
-          model.parts.find((part) => part.number === placed.number).grain,
+          model.parts.find((part) => part.number === placed.number)!.grain,
           'free',
           `part ${placed.number}`,
         ),
@@ -233,9 +234,9 @@ test('weightTable: weight scales with density and the load left is the slide cap
 });
 
 test('the slide load capacity in the texts comes from the constants, not from the catalogues', () => {
-  for (const locale of ['nl', 'en']) {
+  for (const locale of ['nl', 'en'] as const) {
     const catalog = catalogs[locale];
-    for (const key of ['assembly.note.weight', 'book.drawerWeightsText']) {
+    for (const key of ['assembly.note.weight', 'book.drawerWeightsText'] as const) {
       assert.doesNotMatch(catalog[key], /\d+ kg (per|draag|load)/, `${locale} ${key}`);
       assert.match(catalog[key], /\{slideLoad\}/, `${locale} ${key}`);
     }

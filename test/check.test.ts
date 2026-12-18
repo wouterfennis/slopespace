@@ -7,10 +7,11 @@ import { checkMeasurements } from '../src/model/check.ts';
 import { createTranslator } from '../src/i18n/index.ts';
 import { FRONT_THICKNESS, CHECK_MAX_STATIONS } from '../src/constants.ts';
 import { dimensions } from './helpers.ts';
+import type { Dimensions } from '../src/types.ts';
 
 const t = createTranslator('en');
 
-function build(config) {
+function build(config: Dimensions) {
   const settings = makeSettings(config);
   const model = buildModel(settings, t);
   return { settings, model, check: checkMeasurements(settings, model) };
@@ -50,7 +51,8 @@ test('check measurements: the minimum under the slope is where the outside of th
   for (const point of check.heights.filter((candidate) => candidate.minimumRaw < model.cabinet.height)) {
     assert.ok(Math.abs(model.backPanelOuterAt(point.minimumRaw) - (point.depth - FRONT_THICKNESS)) < 1e-9);
   }
-  assert.ok(check.smallestMargin > 0 && check.smallestMargin < 5, `margin ${check.smallestMargin}`);
+  const margin = check.smallestMargin;
+  assert.ok(margin !== null && margin > 0 && margin < 5, `margin ${margin}`);
 });
 
 test('check measurements: the end of the flat ceiling replaces a measuring point close to it', () => {

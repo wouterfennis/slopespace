@@ -5,12 +5,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { dimensions, generate } from './helpers.ts';
 
-const range = (from, to, step) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
-const variants = [
-  ...range(250, 360, 5).map((v) => ['slides.lengthUpper', v]),
-  ...range(200, 340, 20).map((v) => ['layout.lowerCompartmentHeight', v]),
-  ...[0, 20, 40, 70, 100, 130, 160, 190, 220, 250, 280].map((v) => ['ceiling.flatDepth', v]),
-  ...range(1500, 1700, 50).map((v) => ['installation.width', v]),
+const range = (from: number, to: number, step: number) =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+type Variant = [keyPath: string, value: number];
+const variants: Variant[] = [
+  ...range(250, 360, 5).map((v): Variant => ['slides.lengthUpper', v]),
+  ...range(200, 340, 20).map((v): Variant => ['layout.lowerCompartmentHeight', v]),
+  ...[0, 20, 40, 70, 100, 130, 160, 190, 220, 250, 280].map((v): Variant => ['ceiling.flatDepth', v]),
+  ...range(1500, 1700, 50).map((v): Variant => ['installation.width', v]),
 ];
 
 for (const [keyPath, value] of variants) {

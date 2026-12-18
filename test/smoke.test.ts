@@ -118,9 +118,9 @@ test('drawer bottom sits in a groove on all four sides', () => {
       .readFileSync(path.join(run.outDir, 'cut-list.csv'), 'utf8')
       .split('\n')
       .map((line) => line.split(','));
-    const byName = (name) => rows.find((cells) => cells[1] === name);
-    const num = (v) => Number(v);
-    const innerWidth = (side) => num(byName(side)[3]);
+    const byName = (name: string) => rows.find((cells) => cells[1] === name)!;
+    const num = (v: string) => Number(v);
+    const innerWidth = (side: string) => num(byName(side)[3]);
     // Bottom: inner width + a tongue on both sides; depth = side length minus what is left of front and back panel.
     const front = byName('Drawer front panel lower');
     const bottom = byName('Drawer bottom lower');

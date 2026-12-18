@@ -5,12 +5,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createTranslator, LOCALES, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate, files } from './helpers.ts';
+import type { MessageKey } from '../src/types.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
-const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
 
 // All .js and .ts files with source code that may call t('...').
-function sourceFiles(dir = ROOT, out = []) {
+function sourceFiles(dir = ROOT, out: string[] = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (['node_modules', '.git', 'example', 'out', 'uitvoer', 'test', 'i18n'].includes(entry.name)) {
       continue;
@@ -54,7 +55,7 @@ test('all languages have exactly the same keys', () => {
 
 test('all languages use the same parameters per key, and no text is empty', () => {
   const [first, ...others] = LOCALES;
-  for (const key of Object.keys(catalogs[first])) {
+  for (const key of Object.keys(catalogs[first]) as MessageKey[]) {
     assert.ok(catalogs[first][key].trim() !== '', `${first}.${key} is empty`);
     for (const other of others) {
       assert.ok(catalogs[other][key].trim() !== '', `${other}.${key} is empty`);

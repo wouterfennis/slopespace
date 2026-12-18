@@ -10,6 +10,14 @@ import makeSheetLayout from '../src/sheet-layout.ts';
 import { Svg } from '../src/svg.ts';
 import { createTranslator } from '../src/i18n/index.ts';
 import { dimensions } from './helpers.ts';
+import type { Dimensions, Model, Nesting, Page, Settings } from '../src/types.ts';
+
+interface Result {
+  settings: Settings;
+  model: Model;
+  nesting: Nesting;
+  pages: Page[];
+}
 import drawOverview from '../src/pages/overview.ts';
 import drawCheckPage from '../src/pages/check.ts';
 import drawViews from '../src/pages/views.ts';
@@ -32,7 +40,7 @@ const pageModules = [
 ];
 
 // Small deterministic random generator (mulberry32).
-function randomGenerator(seed) {
+function randomGenerator(seed: number): () => number {
   let state = seed;
   return () => {
     state = (state + 0x6d2b79f5) | 0;
@@ -42,8 +50,8 @@ function randomGenerator(seed) {
   };
 }
 
-function randomDimensions(random) {
-  const between = (low, high) => Math.round(low + random() * (high - low));
+function randomDimensions(random: () => number): Dimensions {
+  const between = (low: number, high: number) => Math.round(low + random() * (high - low));
   const config = dimensions();
   const { height, depth } = (config.installation = {
     width: between(300, 3000),
@@ -59,14 +67,14 @@ function randomDimensions(random) {
     lengthUpper: wild ? between(1, 900) : between(100, depth * 0.5),
     clearance: between(1, 40),
   };
-  config.drawers.battens = random() < 0.5;
+  config.drawers!.battens = random() < 0.5; // the default dimensions have a drawers section
   if (random() < 0.15) {
     config.sheet = { length: between(600, 3000), width: between(300, 1500), kerf: between(1, 10) };
   }
   return config;
 }
 
-function checkResult({ settings, model, nesting }, label) {
+function checkResult({ settings, model, nesting }: Result, label: string) {
   for (const part of model.parts) {
     assert.ok(part.length > 0 && part.width > 0, `${label}: part ${part.id} ${part.length} × ${part.width}`);
     for (const [u, v] of part.outline || []) {
@@ -102,7 +110,7 @@ test(`${CASES} random dimension sets: a clean error or a consistent result`, () 
   for (let index = 0; index < CASES; index++) {
     const config = randomDimensions(random);
     const label = `case ${index} ${JSON.stringify(config.installation)} ${JSON.stringify(config.ceiling)} ${JSON.stringify(config.layout)} ${JSON.stringify(config.slides)} ${JSON.stringify(config.sheet)}`;
-    let result;
+    let result: Result;
     try {
       validate(config, t);
       const settings = makeSettings(config);
@@ -112,7 +120,8 @@ test(`${CASES} random dimension sets: a clean error or a consistent result`, () 
       pageModules.forEach((pageModule) => pageModule(context));
       const nesting = makeSheetLayout(context);
       result = { settings, model, nesting, pages: register.pages };
-    } catch (error) {
+    } catch (caught) {
+      const error = caught as Error;
       assert.match(error.message, /^dimensions\.json: /, `${label}: not a user error: ${error.stack}`);
       continue;
     }

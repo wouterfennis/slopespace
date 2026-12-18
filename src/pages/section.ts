@@ -10,8 +10,8 @@ import {
   SIDE_CLEARANCE,
   BATTEN_HEIGHT,
 } from '../constants.ts';
-import type { TextOptions } from '../svg.ts';
-import type { PageContext } from '../types.ts';
+import type { DrawOptions, TextOptions } from '../svg.ts';
+import type { PageContext, Point, Polygon } from '../types.ts';
 
 const SLIDE_COLOR = '#c0392b';
 
@@ -26,9 +26,9 @@ export default function drawSection({ settings, model, addPage, t }: PageContext
     const scale = Math.min(0.8, 680 / (space.depthAtFloor + FRONT_THICKNESS), 600 / (space.ceiling - space.floor));
     const originX = 60;
     const originY = 150;
-    const toY = (y) => originX + (y + FRONT_THICKNESS) * scale;
-    const toZ = (z) => originY + (space.ceiling - z) * scale;
-    const toPage = (points) => points.map((point) => [toY(point[0]), toZ(point[1])]);
+    const toY = (y: number) => originX + (y + FRONT_THICKNESS) * scale;
+    const toZ = (z: number) => originY + (space.ceiling - z) * scale;
+    const toPage = (points: Polygon) => points.map((point): Point => [toY(point[0]), toZ(point[1])]);
     const hatched = { fill: 'url(#hatch)', strokeWidth: 1 };
     svg.text(originX, 50, t('section.heading'), {
       anchor: 'start',
@@ -219,15 +219,15 @@ export default function drawSection({ settings, model, addPage, t }: PageContext
     const DETAIL_WALL = 2; // drawn wall thickness
     const DETAIL_LENGTH = 100; // drawn length of the side wall and drawer side
     const DETAIL_WIDTH = 120; // drawn width of the front panel and drawer front
-    const toDetailX = (x) => detailX + (x + SIDE_CLEARANCE + DETAIL_WALL) * detailScale;
-    const toDetailY = (y) => detailY + (y + 22) * detailScale;
+    const toDetailX = (x: number) => detailX + (x + SIDE_CLEARANCE + DETAIL_WALL) * detailScale;
+    const toDetailY = (y: number) => detailY + (y + 22) * detailScale;
     svg.text(detailX, detailY - 52, t('section.detail.heading'), {
       anchor: 'start',
       size: 15,
       weight: 'bold',
       halo: false,
     });
-    const detailRect = (x0, y0, x1, y1, options) =>
+    const detailRect = (x0: number, y0: number, x1: number, y1: number, options: DrawOptions) =>
       svg.rect(toDetailX(x0), toDetailY(y0), (x1 - x0) * detailScale, (y1 - y0) * detailScale, options);
     const wallInside = -SIDE_CLEARANCE;
     const drawerSideInside = THICKNESS + slideClearance;

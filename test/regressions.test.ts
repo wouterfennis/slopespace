@@ -10,6 +10,8 @@ import { makeRegister } from '../src/page.ts';
 import makeSheetLayout from '../src/sheet-layout.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.ts';
+import type { Change } from './helpers.ts';
+import type { Dimensions, PageContext, Polygon } from '../src/types.ts';
 import os from 'node:os';
 import { makePartsList } from '../src/output/parts-list.ts';
 import { prism, fitIsometric, explodedView } from '../src/svg.ts';
@@ -26,7 +28,7 @@ const fakeSvg = (methods: Partial<Svg>) => methods as Svg;
 const t = createTranslator('en');
 
 // Validates and builds the model and the sheet layout, like the generator does.
-function buildAll(config) {
+function buildAll(config: unknown) {
   validate(config, t);
   const settings = makeSettings(config);
   const model = buildModel(settings, t);
@@ -37,16 +39,17 @@ function buildAll(config) {
 }
 
 // Draws one page module into a recording svg and returns the recorded calls.
-function recordPage(pageModule, config) {
+function recordPage(pageModule: (context: PageContext) => void, config: Dimensions) {
   const settings = makeSettings(config);
   const model = buildModel(settings, t);
-  const calls = [];
-  const svg = new Proxy(
-    { formatNumber: t.formatNumber },
-    { get: (target, name) => target[name] ?? ((...args) => calls.push({ name, args })) },
-  );
-  const pages = [];
-  pageModule({ settings, model, addPage: (title, scale, draw) => pages.push(draw), t });
+  const calls: { name: string | symbol; args: unknown[] }[] = [];
+  // Every Svg method records its call; formatNumber is the real one.
+  const target: Record<string | symbol, unknown> = { formatNumber: t.formatNumber };
+  const svg = new Proxy(target, {
+    get: (target, name) => target[name] ?? ((...args: unknown[]) => calls.push({ name, args })),
+  }) as unknown as Svg;
+  const pages: ((svg: Svg) => void)[] = [];
+  pageModule({ settings, model, addPage: (title, scale, draw) => void pages.push(draw), t });
   pages.forEach((draw) => draw(svg));
   return { model, calls, texts: calls.filter((call) => call.name === 'text').map((call) => String(call.args[2])) };
 }
@@ -57,8 +60,8 @@ test('a low compartment under a high roof: the drawer back is never higher than 
   assert.ok(drawer.backHeight <= drawer.height, `back ${drawer.backHeight} > box ${drawer.height}`);
   assert.strictEqual(drawer.isSloped, false);
   const side = model.part('drawerSideLower');
-  assert.strictEqual(side.outline.length, 4, 'a rectangle');
-  side.outline.forEach(([depth, fromTop]) => {
+  assert.strictEqual(side.outline!.length, 4, 'a rectangle');
+  side.outline!.forEach(([depth, fromTop]) => {
     assert.ok(depth >= 0 && depth <= side.length, `depth ${depth}`);
     assert.ok(fromTop >= 0 && fromTop <= side.width, `height ${fromTop}`);
   });
@@ -122,11 +125,11 @@ test('the back panel is one piece over the full cabinet width, screwed along eve
   const partsList = makePartsList;
   const { settings, model, nesting } = buildAll(dimensions());
   const rows = partsList({ settings, model, nesting, t });
-  const screwsAlong = (length) => Math.round(length / constants.SCREW_PITCH);
+  const screwsAlong = (length: number) => Math.round(length / constants.SCREW_PITCH);
   const expected =
     model.jointHeights.length * screwsAlong(model.cabinet.width) + 2 * screwsAlong(model.backPanelLength);
   const row = rows.find((cells) => String(cells[0]).includes('(back panel)'));
-  assert.match(String(row[2]), new RegExp(`^${expected} needed`));
+  assert.match(String(row![2]), new RegExp(`^${expected} needed`));
 });
 
 test('there is no divider: the upper drawer and the gap between the fronts follow the boundary between the drawers', () => {
@@ -179,13 +182,14 @@ test('sheet counts use the singular for one sheet, in both languages', () => {
 });
 
 test('sections that are null, missing or not an object give a clear error', () => {
-  for (const [change, section] of [
+  const cases: [Change, string][] = [
     [['drawers', null], 'drawers'],
     [['project', null], 'project'],
     [['installation', null], 'installation'],
     [['slides', 5], 'slides'],
     [['sheet', [1, 2]], 'sheet'],
-  ]) {
+  ];
+  for (const [change, section] of cases) {
     assert.throws(() => validate(dimensions(change), t), new RegExp(`"${section}" is missing or is not an object`));
   }
   assert.throws(() => validate([], t), /must contain one JSON object/);
@@ -202,7 +206,7 @@ test('project.date must exist in the calendar', () => {
 });
 
 test('the old Dutch keys are no longer read', () => {
-  const config = dimensions();
+  const config = dimensions() as unknown as Record<string, unknown>;
   config.inbouwruimte = { breedte: 1600, hoogte: 700, diepte: 800 };
   delete config.installation;
   assert.throws(() => validate(config, t), /"installation" is missing or is not an object/);
@@ -252,8 +256,8 @@ test('prism draws the same visible faces whichever way the outline runs', () => 
     500,
     500,
   );
-  const faces = (outline) => {
-    const drawn = [];
+  const faces = (outline: Polygon) => {
+    const drawn: string[] = [];
     prism(
       fakeSvg({ polygon: (points) => void drawn.push(JSON.stringify(points)) }),
       project,
@@ -265,7 +269,7 @@ test('prism draws the same visible faces whichever way the outline runs', () => 
     return drawn.sort();
   };
   // A side wall: deep at the bottom, shallow at the top (like the cabinet side walls).
-  const counterClockwise = [
+  const counterClockwise: Polygon = [
     [0, 0],
     [80, 0],
     [20, 100],
@@ -275,7 +279,7 @@ test('prism draws the same visible faces whichever way the outline runs', () => 
   assert.ok(faces(counterClockwise).length > 1, 'edge faces are drawn, not only the end face');
   assert.deepStrictEqual(faces(clockwise).length, faces(counterClockwise).length);
   // The visible faces are the same quadrilaterals; only the order of their corners may differ.
-  const corners = (list) => list.map((face) => JSON.parse(face).map(String).sort().join(' ')).sort();
+  const corners = (list: string[]) => list.map((face) => JSON.parse(face).map(String).sort().join(' ')).sort();
   assert.deepStrictEqual(corners(faces(clockwise)), corners(faces(counterClockwise)));
 });
 
@@ -316,9 +320,9 @@ test('exploded views draw panels that are in front later: the front panel covers
     [sideWall, frontPanel],
     [frontPanel, sideWall],
   ]) {
-    const fills = [];
+    const fills: (string | undefined)[] = [];
     explodedView(
-      fakeSvg({ polygon: (points, options) => void fills.push(options.fill), line: () => {} }),
+      fakeSvg({ polygon: (points, options) => void fills.push(options?.fill), line: () => {} }),
       project,
       items,
       false,
@@ -342,7 +346,7 @@ test('texts follow the constants and the model instead of fixed numbers', () => 
       dimensions(['ceiling.flatDepth', flatDepth], ['layout.lowerCompartmentHeight', 200]),
     );
     const heightNote = views.texts.find((text) => text.startsWith('Installation space H'));
-    const buildUp = /\(([\d+.]+)\)$/.exec(heightNote)[1];
+    const buildUp = /\(([\d+.]+)\)$/.exec(heightNote!)![1];
     const sum = buildUp.split('+').reduce((total, part) => total + Number(part), 0);
     assert.strictEqual(sum, views.model.cabinet.height, `flatDepth ${flatDepth}: ${heightNote}`);
   }
@@ -361,12 +365,12 @@ test('texts follow the constants and the model instead of fixed numbers', () => 
   ]) {
     const views = recordPage(drawViews, config);
     const heightNote = views.texts.find((text) => text.startsWith('Installation space H'));
-    const subtraction = /H (\d+) − (\d+) mm = cabinet (\d+)/.exec(heightNote);
+    const subtraction = /H (\d+) − (\d+) mm = cabinet (\d+)/.exec(heightNote!);
     if (subtraction) {
       const [, room, clearance, cabinetHeight] = subtraction.map(Number);
       assert.strictEqual(room - clearance, cabinetHeight, heightNote);
     }
-    assert.ok(heightNote.includes(String(views.model.cabinet.height)), heightNote);
+    assert.ok(heightNote!.includes(String(views.model.cabinet.height)), heightNote);
   }
 
   const wide = dimensions(['installation.width', 2400], ['installation.height', 900], ['installation.depth', 1000]);

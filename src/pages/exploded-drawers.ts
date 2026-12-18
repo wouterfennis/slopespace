@@ -12,7 +12,8 @@ import {
 } from '../constants.ts';
 import { COLORS } from '../page.ts';
 import { hardwareParams } from '../hardware.ts';
-import type { PageContext } from '../types.ts';
+import type { ExplodedItem, Svg } from '../svg.ts';
+import type { Drawer, FrontPanel, PageContext, PartId } from '../types.ts';
 
 export default function drawExplodedDrawers({ model, addPage, t }: PageContext) {
   const { cabinet, drawerSideProfile, numberOf, part, hasBattens } = model;
@@ -20,7 +21,12 @@ export default function drawExplodedDrawers({ model, addPage, t }: PageContext) 
 
   // ================= PAGE 5/6: exploded drawer =================
   // partIds: { frontPanel, side, front, back, bottom } part keys of this drawer.
-  function drawerExplodedView(svg, drawer, frontPanel, partIds) {
+  function drawerExplodedView(
+    svg: Svg,
+    drawer: Drawer,
+    frontPanel: FrontPanel,
+    partIds: Record<'frontPanel' | 'side' | 'front' | 'back' | 'bottom', PartId>,
+  ) {
     const project = fitIsometric(
       [
         [-250, -470, -280],
@@ -35,8 +41,8 @@ export default function drawExplodedDrawers({ model, addPage, t }: PageContext) 
     const depth = drawer.depth;
     const sideProfile = drawerSideProfile(drawer);
     const frontPanelBottom = frontPanel.bottom - drawer.bottom; // relative to the underside of the box
-    const betweenSides = [THICKNESS, boxWidth - THICKNESS];
-    const items = [
+    const betweenSides: [number, number] = [THICKNESS, boxWidth - THICKNESS];
+    const items: ExplodedItem[] = [
       {
         number: numberOf(partIds.bottom),
         x: [THICKNESS - GROOVE_DEPTH, boxWidth - THICKNESS + GROOVE_DEPTH],
@@ -44,7 +50,7 @@ export default function drawExplodedDrawers({ model, addPage, t }: PageContext) 
         offset: [0, 0, -260],
         color: COLORS.plywoodDark,
       },
-      ...drawer.battenPositions.map((position) => ({
+      ...drawer.battenPositions.map((position): ExplodedItem => ({
         number: numberOf('batten'),
         x: betweenSides,
         outline: rectangleYZ(
@@ -104,7 +110,7 @@ export default function drawExplodedDrawers({ model, addPage, t }: PageContext) 
         partIds.front,
         partIds.back,
         partIds.bottom,
-        ...(hasBattens ? ['batten'] : []),
+        ...(hasBattens ? (['batten'] as const) : []),
       ],
       part,
       t,

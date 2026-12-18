@@ -31,7 +31,8 @@ function weightPage({
 }) {
   const { formatNumber } = t;
   const { thicknesses, slideLoad, rows } = weightTable;
-  const bookType = rows.find((row) => row.density === DENSITY);
+  // DENSITY is the density of the first plywood type, so it is always in the table.
+  const bookType = rows.find((row) => row.density === DENSITY)!;
   return `<div class="page txt"><h1>${escapeXml(t('book.weightHeading'))}</h1>
 <h2>${escapeXml(t('book.plywoodWeights'))}</h2>${table(
     [

@@ -13,14 +13,14 @@ type ExecFile = NonNullable<Parameters<typeof renderPdf>[0]['execFile']>;
 type FakeExecFile = (
   command: string,
   args: string[],
-  options: object,
+  options: { timeout?: number },
   callback: (error: Error | null) => void,
 ) => unknown;
 
 const t = createTranslator('en');
 
 test('findChromium: CHROMIUM_PATH wins, then PATH, then well-known Windows locations', () => {
-  const exists = (candidate) => candidate === '/opt/c' || candidate === path.join('/usr/bin', 'chromium');
+  const exists = (candidate: string) => candidate === '/opt/c' || candidate === path.join('/usr/bin', 'chromium');
   assert.strictEqual(
     findChromium({ env: { CHROMIUM_PATH: '/opt/c', PATH: '/usr/bin' }, platform: 'linux', exists }),
     '/opt/c',
@@ -46,7 +46,7 @@ test('buildArgs: fixed flags, file URL of our own HTML, no user input in flags',
   const args = buildArgs({ htmlFile: path.resolve('a b', 'book.html'), pdfFile: '/x/book.pdf', profileDir: '/tmp/p' });
   assert.ok(args.includes('--headless') && args.includes('--no-pdf-header-footer') && args.includes('--no-sandbox'));
   assert.ok(args.includes('--print-to-pdf=/x/book.pdf') && args.includes('--user-data-dir=/tmp/p'));
-  assert.match(args.at(-1), /^file:\/\/.*a%20b\/book\.html$/);
+  assert.match(args.at(-1)!, /^file:\/\/.*a%20b\/book\.html$/);
 });
 
 test('renderPdf: clear errors without Chromium, on failure, on timeout and when no file appears', async () => {
@@ -68,14 +68,14 @@ test('renderPdf: clear errors without Chromium, on failure, on timeout and when 
       run('x', (command, args, options, callback) => callback(null)),
       /did not write a file/,
     );
-    let seen;
+    let seen: { command: string; options: { timeout?: number } } | undefined;
     await run('x', (command, args, options, callback) => {
       seen = { command, options };
       fs.writeFileSync(pdfFile, '%PDF');
       callback(null);
     });
-    assert.strictEqual(seen.command, 'x');
-    assert.strictEqual(seen.options.timeout, 60000);
+    assert.strictEqual(seen?.command, 'x');
+    assert.strictEqual(seen?.options.timeout, 60000);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -84,7 +84,8 @@ test('renderPdf: clear errors without Chromium, on failure, on timeout and when 
 test('renderPdf: removes stale and partial files so they never pass for a result', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-pdf-'));
   const pdfFile = path.join(dir, 'b.pdf');
-  const run = (execFile) => renderPdf({ htmlFile: path.join(dir, 'b.html'), pdfFile, t, chromium: 'x', execFile });
+  const run = (execFile: FakeExecFile) =>
+    renderPdf({ htmlFile: path.join(dir, 'b.html'), pdfFile, t, chromium: 'x', execFile: execFile as ExecFile });
   try {
     fs.writeFileSync(pdfFile, 'stale');
     await assert.rejects(
@@ -124,9 +125,9 @@ test(
       const pages = pdf.match(/\/Type\s*\/Page[^s]/g) || [];
       const svgs = fs.readdirSync(run.outDir).filter((file) => file.endsWith('.svg')).length;
       assert.strictEqual(pages.length, svgs + 3);
-      for (const box of pdf.match(/\/MediaBox\s*\[[^\]]*\]/g)) {
+      for (const box of pdf.match(/\/MediaBox\s*\[[^\]]*\]/g)!) {
         const [width, height] = box
-          .match(/[\d.]+/g)
+          .match(/[\d.]+/g)!
           .map(Number)
           .slice(-2);
         assert.ok(Math.abs(width - 1190.55) < 3 && Math.abs(height - 841.89) < 3, box);
