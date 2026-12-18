@@ -1,0 +1,17 @@
+{
+  // Type checking only: Node runs the .ts files itself (type stripping), so tsc writes nothing.
+  // See plans/09-typescript.md.
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "noEmit": true,
+    "strict": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["generate.ts", "src", "site", "scripts", "test"],
+  "exclude": ["node_modules", "out", "example", "coverage"]
+}

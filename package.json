@@ -2,26 +2,31 @@
   "name": "slopespace",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Drawers that fit under your roof: working drawings generator for a drawer unit under a knee wall",
   "engines": {
     "node": ">=26"
   },
   "scripts": {
-    "generate": "node generate.js dimensions.json out",
-    "site": "node site/server.js",
-    "example": "node scripts/update-example.js",
-    "logo": "node scripts/build-logo.js",
-    "format": "prettier --write generate.js site src test scripts eslint.config.js",
-    "format:check": "prettier --check generate.js site src test scripts eslint.config.js",
+    "generate": "node generate.ts dimensions.json out",
+    "site": "node site/server.ts",
+    "example": "node scripts/update-example.ts",
+    "logo": "node scripts/build-logo.ts",
+    "format": "prettier --write generate.ts site src test scripts eslint.config.js tsconfig.json",
+    "format:check": "prettier --check generate.ts site src test scripts eslint.config.js tsconfig.json",
     "lint": "eslint .",
-    "test": "node --test \"test/*.test.js\"",
-    "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/*.test.js\"",
-    "test:update": "node scripts/update-snapshots.js",
-    "check": "npm run format:check && npm run lint && npm test"
+    "typecheck": "tsc -p .",
+    "test": "node --test \"test/*.test.ts\"",
+    "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/*.test.ts\"",
+    "test:update": "node scripts/update-snapshots.ts",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "eslint": "^9.39.5",
-    "prettier": "^3.9.10"
+    "prettier": "^3.9.10",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   },
   "license": "MIT",
   "repository": {

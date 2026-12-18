@@ -50,7 +50,7 @@ The other sheets (check measurements, views, sections, the sixteen parts with ho
 ```bash
 git clone https://github.com/wouterfennis/slopespace.git
 cd slopespace
-node generate.js
+node generate.ts
 ```
 
 Then open `out/drawing-book.html`. On Windows you can also double-click `generate.cmd`.
@@ -59,7 +59,7 @@ Before you saw, take sheet 2 (check measurements) to the installation space: it 
 heights to the roof and the widths, with the expected value from your `dimensions.json`, the minimum the cabinet
 needs there and an empty column for what you measure.
 
-Your own dimensions or another output directory: `node generate.js my-dimensions.json my-output`.
+Your own dimensions or another output directory: `node generate.ts my-dimensions.json my-output`.
 Choose the language of the output with `--lang en` or `--lang nl`.
 With `--verbose` the script also shows the calculated drawer dimensions and the utilisation per sheet.
 
@@ -71,7 +71,7 @@ Error: dimensions.json: "slides.lengthUpper" (360 mm) is too long for the upper 
 
 ## As a website (Docker)
 
-A small web server ([site/server.js](site/server.js)) puts the generator behind a form: enter dimensions, open the
+A small web server ([site/server.ts](site/server.ts)) puts the generator behind a form: enter dimensions, open the
 drawing book, download the individual SVGs and CSVs. A dropdown in the top right switches the whole site, and the
 drawings and book you get, between English and Dutch; the choice is remembered in a cookie, and the browser language
 is used the first time. On the result page you can switch language without entering the dimensions again. Results
@@ -93,8 +93,8 @@ The book can also be made as a real PDF (A3 landscape, all sheets, in the chosen
 rendering as printing the HTML book from a browser. Without a browser everything else keeps working.
 
 ```bash
-node generate.js dimensions.json out --pdf             # writes out/drawing-book.pdf next to the HTML
-CHROMIUM_PATH=/path/to/chromium node generate.js ... --pdf   # if the browser is not found automatically
+node generate.ts dimensions.json out --pdf             # writes out/drawing-book.pdf next to the HTML
+CHROMIUM_PATH=/path/to/chromium node generate.ts ... --pdf   # if the browser is not found automatically
 ```
 
 Chromium, Chrome and Edge are found on the `PATH` and in the usual install locations on Windows and macOS.
@@ -135,16 +135,16 @@ working; the script prints a warning and uses them as the English keys.
 > installation space (profile, wall and skirting) before you cut, and check the load capacity of the slides. Use at
 > your own risk; see the [license](LICENSE).
 
-Fixed assumptions in the code (see [src/constants.js](src/constants.js)):
+Fixed assumptions in the code (see [src/constants.ts](src/constants.ts)):
 
 - 2 mm clearance on each side and 2 mm in height; drawer fronts sit 9 mm in front of the cabinet.
-- Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints. The drawer bottom sits in a groove (9 wide × 8 deep, 8 mm from the lower edge; `GROOVE_DEPTH` / `GROOVE_OFFSET` in `src/constants.js`) in the two sides, the front panel and the back panel of the drawer, so those need a router or dado blade.
+- Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints. The drawer bottom sits in a groove (9 wide × 8 deep, 8 mm from the lower edge; `GROOVE_DEPTH` / `GROOVE_OFFSET` in `src/constants.ts`) in the two sides, the front panel and the back panel of the drawer, so those need a router or dado blade.
 - No divider between the drawers: the slides hang from the side walls. The side walls are held by the base, the top (if any) and the sloped back panel.
 - Sloped back panel, 3 mm below the ceiling, in one piece over the full width.
 - Wedge-shaped drawers: the sides follow the roof slope with 10 mm clearance; ball-bearing slides 45 mm high.
-- Overlay drawer fronts of 9 mm plywood (`FRONT_THICKNESS` in `src/constants.js`), glued and screwed (4×25 from the inside) onto the 18 mm front of the drawer box, with a 3 mm gap at the boundary between the drawers; two handle bars per drawer, 160 mm centre to centre.
+- Overlay drawer fronts of 9 mm plywood (`FRONT_THICKNESS` in `src/constants.ts`), glued and screwed (4×25 from the inside) onto the 18 mm front of the drawer box, with a 3 mm gap at the boundary between the drawers; two handle bars per drawer, 160 mm centre to centre.
 - Weights calculated with birch plywood of 680 kg/m³ and 10 to 20 kg of clothes per drawer. The page "Weight and load capacity"
-  compares birch, okoume, pine, poplar, spruce and falcata (`PLYWOOD_TYPES` in `src/constants.js`, guide values from manufacturer and
+  compares birch, okoume, pine, poplar, spruce and falcata (`PLYWOOD_TYPES` in `src/constants.ts`, guide values from manufacturer and
   shop data) and shows how much load is left per drawer with slides of 45 kg per pair (`SLIDE_MIN_LOAD_KG`).
 
 Derived from your dimensions (so not fixed): the bevel angle of base and top, the thickness of the sloped
@@ -161,14 +161,15 @@ Background, decisions and open points are in [notes.md](notes.md).
 ## Sheet layout and grain
 
 - The layout is guillotine: every cut runs through to the edge of the piece, so everything can be cut on a table saw. `saw-cuts.csv` gives the cuts per sheet in executable order (large cuts first).
-- Grain runs along the length of the sheet. Parts may only be rotated if they have free grain (`FREE_GRAIN_IDS` in `src/model/parts.js`: back panel, drawer bottoms, battens and the inner fronts and backs of the drawers). The Grain column in the cut list shows this.
+- Grain runs along the length of the sheet. Parts may only be rotated if they have free grain (`FREE_GRAIN_IDS` in `src/model/parts.ts`: back panel, drawer bottoms, battens and the inner fronts and backs of the drawers). The Grain column in the cut list shows this.
 - The layout tries four placement orders and picks the one with the fewest sheets.
 
 ## Development
 
 ```bash
 npm install
-npm run check        # formatting, lint and tests
+npm run check        # formatting, lint, type check and tests
+npm run typecheck    # type check only (tsc)
 npm test             # tests only
 npm run test:coverage  # tests with an lcov coverage report in coverage/ (used by SonarQube Cloud)
 npm run format       # Prettier
@@ -181,27 +182,27 @@ push to `main` ([.github/workflows/sonarqube.yml](.github/workflows/sonarqube.ym
 [sonar-project.properties](sonar-project.properties)), including the coverage from `npm run test:coverage`. The workflow
 needs the `SONAR_TOKEN` repository secret, and Automatic Analysis must be off for the project.
 
-`generate.js` is the entry point (read arguments, wire everything together, show errors); the rest is in `src/`.
+`generate.ts` is the entry point (read arguments, wire everything together, show errors); the rest is in `src/`.
 No module writes anything or reads arguments when loaded: everything is a function of the input dimensions.
 
 | File                  | Contents                                                                                                                                                                                                                                                                                            |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/config.js`       | `loadConfig` (read and validate `dimensions.json`) and `makeSettings` (the input in the form the code uses)                                                                                                                                                                                         |
-| `src/constants.js`    | Fixed design choices: sheet thickness, clearances, slide height, screw pitch, density, ...                                                                                                                                                                                                          |
-| `src/model/`          | `buildModel(settings, t)` (`index.js`): `geometry.js` (installation space, roof, back panel; shared with the form limits), `cabinet.js` (cabinet, drawers, front panels), `parts.js` (the list of parts), `screws.js` (screw positions), `check.js` (check measurements for the installation space) |
-| `src/limits.js`       | Limits of the form fields on the website, found by asking the model                                                                                                                                                                                                                                 |
-| `src/util.js`         | `area`, `getAtPath`, `setAtPath`                                                                                                                                                                                                                                                                    |
-| `src/i18n/`           | `createTranslator(locale)` and the Dutch/English text catalogues (`nl.js`, `en.js`)                                                                                                                                                                                                                 |
-| `src/svg.js`          | SVG drawing helpers: dimension lines, isometry, exploded views, legends                                                                                                                                                                                                                             |
-| `src/page.js`         | Page frame and the sheet register (`makeRegister`)                                                                                                                                                                                                                                                  |
+| `src/config.ts`       | `loadConfig` (read and validate `dimensions.json`) and `makeSettings` (the input in the form the code uses)                                                                                                                                                                                         |
+| `src/constants.ts`    | Fixed design choices: sheet thickness, clearances, slide height, screw pitch, density, ...                                                                                                                                                                                                          |
+| `src/model/`          | `buildModel(settings, t)` (`index.ts`): `geometry.ts` (installation space, roof, back panel; shared with the form limits), `cabinet.ts` (cabinet, drawers, front panels), `parts.ts` (the list of parts), `screws.ts` (screw positions), `check.ts` (check measurements for the installation space) |
+| `src/limits.ts`       | Limits of the form fields on the website, found by asking the model                                                                                                                                                                                                                                 |
+| `src/util.ts`         | `area`, `getAtPath`, `setAtPath`                                                                                                                                                                                                                                                                    |
+| `src/i18n/`           | `createTranslator(locale)` and the Dutch/English text catalogues (`nl.ts`, `en.ts`)                                                                                                                                                                                                                 |
+| `src/svg.ts`          | SVG drawing helpers: dimension lines, isometry, exploded views, legends                                                                                                                                                                                                                             |
+| `src/page.ts`         | Page frame and the sheet register (`makeRegister`)                                                                                                                                                                                                                                                  |
 | `src/pages/`          | One file per kind of sheet; each exports `function ({ settings, model, addPage, t })`                                                                                                                                                                                                               |
-| `src/nesting.js`      | Sheet layout without drawing: pieces, pairs, placement, saw cuts                                                                                                                                                                                                                                    |
-| `src/sheet-layout.js` | The sheets with the sheet layouts                                                                                                                                                                                                                                                                   |
-| `src/output/`         | `csv.js`, `weight.js`, `parts-list.js`, `assembly.js` (steps and points of attention), `html.js`, `index.js`                                                                                                                                                                                        |
+| `src/nesting.ts`      | Sheet layout without drawing: pieces, pairs, placement, saw cuts                                                                                                                                                                                                                                    |
+| `src/sheet-layout.ts` | The sheets with the sheet layouts                                                                                                                                                                                                                                                                   |
+| `src/output/`         | `csv.ts`, `weight.ts`, `parts-list.ts`, `assembly.ts` (steps and points of attention), `html.ts`, `index.ts`                                                                                                                                                                                        |
 | `test/`               | Unit, smoke, sensitivity, property (random dimensions), regression, i18n and snapshot tests (`node:test`)                                                                                                                                                                                           |
 
-Parts are looked up by key (`part('sideWall')`); the number on the drawings follows the order in `src/model/parts.js` (`numberOf('sideWall')`).
-The order of the sheets is the `pageModules` list in `generate.js`, followed by the sheet layouts.
+Parts are looked up by key (`part('sideWall')`); the number on the drawings follows the order in `src/model/parts.ts` (`numberOf('sideWall')`).
+The order of the sheets is the `pageModules` list in `generate.ts`, followed by the sheet layouts.
 
 ## Contributing
 

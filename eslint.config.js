@@ -1,12 +1,10 @@
-'use strict';
-const js = require('@eslint/js');
+import js from '@eslint/js';
+import { defineConfig } from 'eslint/config';
+import tseslint from 'typescript-eslint';
 
 const nodeGlobals = {
-  require: 'readonly',
-  module: 'writable',
   process: 'readonly',
   console: 'readonly',
-  __dirname: 'readonly',
   URL: 'readonly',
   URLSearchParams: 'readonly',
   setInterval: 'readonly',
@@ -16,11 +14,11 @@ const nodeGlobals = {
   structuredClone: 'readonly',
 };
 
-module.exports = [
+export default defineConfig([
   { ignores: ['node_modules/', '/out/', 'example/', 'coverage/'] },
   js.configs.recommended,
   {
-    languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: nodeGlobals },
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: nodeGlobals },
     rules: {
       'no-unused-vars': ['warn', { args: 'none' }],
       curly: ['error', 'all'],
@@ -30,4 +28,13 @@ module.exports = [
       'no-nested-ternary': 'error',
     },
   },
-];
+  {
+    // TypeScript files: the typescript-eslint parser and rules. Its no-unused-vars understands types.
+    files: ['**/*.ts'],
+    extends: [tseslint.configs.recommended],
+    rules: {
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['warn', { args: 'none' }],
+    },
+  },
+]);

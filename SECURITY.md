@@ -6,7 +6,7 @@ Only the latest commit on `main` is supported. There are no releases or backport
 
 ## What counts as a security issue
 
-The generator only reads your own `dimensions.json`, so most security issues will be in the website (`site/server.js`)
+The generator only reads your own `dimensions.json`, so most security issues will be in the website (`site/server.ts`)
 that people can run themselves or in Docker, for example:
 
 - a way to read or overwrite files outside a result directory;
