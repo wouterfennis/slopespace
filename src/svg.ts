@@ -46,11 +46,12 @@ const escapeXml = (text: unknown) =>
   String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const DIMENSION_COLOR = '#1a4fa0';
 
+// Numbers the hatch pattern of each drawing, so drawings in one HTML page do not share it.
+let drawingCount = 0;
+
 // Drawing options (all optional): stroke, strokeWidth, fill, dash; for text also size, anchor, weight, rotation,
 // halo (white outline behind the text, default on).
 class Svg {
-  // Numbers the hatch pattern of each drawing, so drawings in one HTML page do not share it.
-  static #count = 0;
   elements: string[] = [];
   formatNumber: Translator['formatNumber'];
   width: number;
@@ -60,7 +61,7 @@ class Svg {
     this.formatNumber = formatNumber;
     this.width = width;
     this.height = height;
-    this.id = ++Svg.#count;
+    this.id = ++drawingCount;
   }
   raw(markup: string) {
     this.elements.push(markup);
