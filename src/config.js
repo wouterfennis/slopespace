@@ -1,6 +1,5 @@
-'use strict';
-const fs = require('node:fs');
-const { getAtPath } = require('./util');
+import fs from 'node:fs';
+import { getAtPath } from './util.js';
 
 const REQUIRED_SECTIONS = ['installation', 'ceiling', 'layout', 'slides', 'sheet'];
 const OPTIONAL_SECTIONS = ['project', 'drawers'];
@@ -95,4 +94,4 @@ function makeSettings(config) {
   };
 }
 
-module.exports = { loadConfig, validate, makeSettings };
+export { loadConfig, validate, makeSettings };

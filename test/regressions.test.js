@@ -1,16 +1,23 @@
-'use strict';
 // Regression tests for bugs found in the review of 2026-12-11. Each test fails on the code before the fix.
-const test = require('node:test');
-const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
-const constants = require('../src/constants');
-const { validate, makeSettings } = require('../src/config');
-const { buildModel } = require('../src/model');
-const { makeRegister } = require('../src/page');
-const makeSheetLayout = require('../src/sheet-layout');
-const { createTranslator } = require('../src/i18n');
-const { dimensions, generate } = require('./helpers');
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import * as constants from '../src/constants.js';
+import { loadConfig, validate, makeSettings } from '../src/config.js';
+import { buildModel } from '../src/model/index.js';
+import { makeRegister } from '../src/page.js';
+import makeSheetLayout from '../src/sheet-layout.js';
+import { createTranslator, catalogs } from '../src/i18n/index.js';
+import { dimensions, generate } from './helpers.js';
+import os from 'node:os';
+import { makePartsList } from '../src/output/parts-list.js';
+import { prism, fitIsometric, explodedView } from '../src/svg.js';
+import { hardwareParams } from '../src/hardware.js';
+import drawSection from '../src/pages/section.js';
+import drawViews from '../src/pages/views.js';
+import drawExplodedCabinet from '../src/pages/exploded-cabinet.js';
+import drawExplodedDrawers from '../src/pages/exploded-drawers.js';
 
 const t = createTranslator('en');
 
@@ -108,7 +115,7 @@ test('the back panel is one piece over the full cabinet width, screwed along eve
     const placed = nesting.allSheets.flatMap((entry) => entry.layout.placed);
     assert.strictEqual(placed.filter((piece) => piece.number === backPanel.number).length, 1);
   }
-  const partsList = require('../src/output/parts-list').makePartsList;
+  const partsList = makePartsList;
   const { settings, model, nesting } = buildAll(dimensions());
   const rows = partsList({ settings, model, nesting, t });
   const screwsAlong = (length) => Math.round(length / constants.SCREW_PITCH);
@@ -217,7 +224,7 @@ test('a slide shorter than the drawer front and back panel together gives a clea
 });
 
 test('the exploded cabinet shows the side walls the right way up (deep at the bottom)', () => {
-  const { model, calls } = recordPage(require('../src/pages/exploded-cabinet'), dimensions());
+  const { model, calls } = recordPage(drawExplodedCabinet, dimensions());
   assert.deepStrictEqual(model.sideWallProfile[0], [0, model.cabinet.height]);
   const bottomDepth = model.backPanelInnerAt(0);
   // The side wall profile is the outline the exploded view extrudes; at height 0 it must be as deep as the base.
@@ -230,7 +237,6 @@ test('the exploded cabinet shows the side walls the right way up (deep at the bo
 });
 
 test('prism draws the same visible faces whichever way the outline runs', () => {
-  const { prism, fitIsometric } = require('../src/svg');
   const project = fitIsometric(
     [
       [0, 0, 0],
@@ -262,7 +268,6 @@ test('prism draws the same visible faces whichever way the outline runs', () => 
 });
 
 test('exploded views draw panels that are in front later: the front panel covers the side wall edge', () => {
-  const { explodedView, fitIsometric } = require('../src/svg');
   const project = fitIsometric(
     [
       [0, -10, 0],
@@ -310,13 +315,13 @@ test('exploded views draw panels that are in front later: the front panel covers
 });
 
 test('texts follow the constants and the model instead of fixed numbers', () => {
-  const section = recordPage(require('../src/pages/section'), dimensions());
+  const section = recordPage(drawSection, dimensions());
   assert.ok(section.texts.includes(`front panel ${constants.FRONT_THICKNESS}`), 'front panel thickness label');
   assert.ok(section.texts.includes(`drawer front ${constants.THICKNESS}`), 'drawer front thickness label');
 
   for (const flatDepth of [70, 0]) {
     const views = recordPage(
-      require('../src/pages/views'),
+      drawViews,
       dimensions(['ceiling.flatDepth', flatDepth], ['layout.lowerCompartmentHeight', 200]),
     );
     const heightNote = views.texts.find((text) => text.startsWith('Installation space H'));
@@ -337,7 +342,7 @@ test('texts follow the constants and the model instead of fixed numbers', () => 
       ['slides.lengthUpper', 250],
     ),
   ]) {
-    const views = recordPage(require('../src/pages/views'), config);
+    const views = recordPage(drawViews, config);
     const heightNote = views.texts.find((text) => text.startsWith('Installation space H'));
     const subtraction = /H (\d+) − (\d+) mm = cabinet (\d+)/.exec(heightNote);
     if (subtraction) {
@@ -350,7 +355,7 @@ test('texts follow the constants and the model instead of fixed numbers', () => 
   const wide = dimensions(['installation.width', 2400], ['installation.height', 900], ['installation.depth', 1000]);
   wide.ceiling.flatDepth = 150;
   wide.layout.lowerCompartmentHeight = 350;
-  const exploded = recordPage(require('../src/pages/exploded-cabinet'), wide);
+  const exploded = recordPage(drawExplodedCabinet, wide);
   const counts = exploded.model.jointHeights.map((height) => exploded.model.jointScrewsAt(height).length);
   assert.ok(
     exploded.texts.includes(`(${counts.slice(0, -1).join(', ')} and ${counts.at(-1)} per corner, pre-drilled).`),
@@ -360,7 +365,7 @@ test('texts follow the constants and the model instead of fixed numbers', () => 
 
 test('no fixed design numbers left in the catalogue texts that come from constants', () => {
   // Values that live in src/constants.js must reach the texts as parameters, never as literals.
-  const catalog = require('../src/i18n/en');
+  const catalog = catalogs.en;
   const offenders = Object.entries(catalog).filter(([, text]) =>
     /\b(18|9) mm (and|plywood|with|,)|\b160 mm|\b(8|2) (screws|holes|per batten)|\b3 mm (gap|below)|\b40 mm high|\b45 mm (wide|slides)/.test(
       text,
@@ -373,20 +378,19 @@ test('no screw, bolt or drill sizes left in the catalogue texts', () => {
   // Screw sizes (4.5×50), hole diameters (Ø3.5), bolt threads (M4) and slide ratings come from src/constants.js.
   const hardwareLiteral = /\d+(?:[.,]\d+)?×\d+|Ø\s?\d|\bM\d|≥ ?\d+ kg/;
   for (const locale of ['en', 'nl']) {
-    const catalog = require(`../src/i18n/${locale}`);
+    const catalog = catalogs[locale];
     const offenders = Object.entries(catalog).filter(([, text]) => hardwareLiteral.test(text));
     assert.deepStrictEqual(offenders, [], locale);
   }
 });
 
 test('hardware sizes in the texts follow the constants, with a decimal comma in Dutch', () => {
-  const { hardwareParams } = require('../src/hardware');
   const english = hardwareParams(createTranslator('en').formatNumber);
   const dutch = hardwareParams(createTranslator('nl').formatNumber);
   const { diameter, length } = constants.SCREWS.drawerCorner;
   assert.strictEqual(english.cornerScrew, `${diameter}×${length}`);
   assert.strictEqual(dutch.cornerScrew, `${String(diameter).replace('.', ',')}×${length}`);
-  const assembly = recordPage(require('../src/pages/exploded-drawers'), dimensions());
+  const assembly = recordPage(drawExplodedDrawers, dimensions());
   assert.ok(
     assembly.texts.some((text) => text.includes(`${diameter}×${length}`)),
     'corner screw size on the drawing',
@@ -394,8 +398,7 @@ test('hardware sizes in the texts follow the constants, with a decimal comma in 
 });
 
 test('a dimensions file with a byte order mark is read', () => {
-  const { loadConfig } = require('../src/config');
-  const file = path.join(require('node:os').tmpdir(), `slopespace-bom-${process.pid}.json`);
+  const file = path.join(os.tmpdir(), `slopespace-bom-${process.pid}.json`);
   fs.writeFileSync(file, `\uFEFF${JSON.stringify(dimensions())}`);
   try {
     assert.strictEqual(loadConfig(file, t).installation.width, dimensions().installation.width);

@@ -1,5 +1,4 @@
-'use strict';
-const {
+import {
   HANDLE_SPACING,
   HANDLES_PER_DRAWER,
   BOLTS_PER_HANDLE,
@@ -11,8 +10,8 @@ const {
   THICKNESS,
   FRONT_THICKNESS,
   DIMENSION_STEP,
-} = require('../constants');
-const { hardwareParams } = require('../hardware');
+} from '../constants.js';
+import { hardwareParams } from '../hardware.js';
 
 const DRAWERS = 2;
 
@@ -84,4 +83,4 @@ function makePartsList({ settings, model, nesting, t }) {
   ];
 }
 
-module.exports = { makePartsList };
+export { makePartsList };

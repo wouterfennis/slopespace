@@ -1,15 +1,14 @@
-'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
-const { Svg } = require('../svg');
-const { PAGE_WIDTH, PAGE_HEIGHT, frame } = require('../page');
-const { cutListRows, sheetLayoutRows, sawCutRows, writeCsv } = require('./csv');
-const { weights, weightTable } = require('./weight');
-const { makePartsList } = require('./parts-list');
-const { makeAssembly } = require('./assembly');
-const { makeHtml } = require('./html');
-const { CSV_FILES, bookFile } = require('./files');
-const { sheetCountParams } = require('./sheet-count');
+import fs from 'node:fs';
+import path from 'node:path';
+import { Svg } from '../svg.js';
+import { PAGE_WIDTH, PAGE_HEIGHT, frame } from '../page.js';
+import { cutListRows, sheetLayoutRows, sawCutRows, writeCsv } from './csv.js';
+import { weights, weightTable } from './weight.js';
+import { makePartsList } from './parts-list.js';
+import { makeAssembly } from './assembly.js';
+import { makeHtml } from './html.js';
+import { CSV_FILES, bookFile } from './files.js';
+import { sheetCountParams } from './sheet-count.js';
 
 // File name of a drawing sheet: "03-side-section-profile.svg".
 const pageFileName = (pageNumber, title) =>
@@ -79,4 +78,4 @@ function writeOutput({ settings, model, pages, nesting, outDir, verbose, quiet, 
   }
 }
 
-module.exports = { writeOutput };
+export { writeOutput };

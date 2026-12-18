@@ -1,28 +1,34 @@
-'use strict';
 // Usage: node generate.js [dimensions.json] [outdir] [--lang nl|en] [--pdf] [--verbose]
-const fs = require('node:fs');
-const path = require('node:path');
-const { loadConfig, makeSettings } = require('./src/config');
-const { buildModel } = require('./src/model');
-const { makeRegister } = require('./src/page');
-const sheetLayout = require('./src/sheet-layout');
-const { writeOutput } = require('./src/output');
-const { createTranslator } = require('./src/i18n');
-const { renderPdf } = require('./src/output/pdf');
-const { bookFile, pdfFileName } = require('./src/output/files');
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadConfig, makeSettings } from './src/config.js';
+import { buildModel } from './src/model/index.js';
+import { makeRegister } from './src/page.js';
+import sheetLayout from './src/sheet-layout.js';
+import { writeOutput } from './src/output/index.js';
+import { createTranslator } from './src/i18n/index.js';
+import { renderPdf } from './src/output/pdf.js';
+import { bookFile, pdfFileName } from './src/output/files.js';
+import drawOverview from './src/pages/overview.js';
+import drawCheckPage from './src/pages/check.js';
+import drawViews from './src/pages/views.js';
+import drawSection from './src/pages/section.js';
+import drawExplodedCabinet from './src/pages/exploded-cabinet.js';
+import drawExplodedDrawers from './src/pages/exploded-drawers.js';
+import drawPartsPages from './src/pages/parts.js';
 
 // Language of the generated output when --lang is not given.
 const DEFAULT_LOCALE = 'en';
 
 // The order of the sheets is the order in this list (followed by the sheet layouts).
 const pageModules = [
-  require('./src/pages/overview'),
-  require('./src/pages/check'),
-  require('./src/pages/views'),
-  require('./src/pages/section'),
-  require('./src/pages/exploded-cabinet'),
-  require('./src/pages/exploded-drawers'),
-  require('./src/pages/parts'),
+  drawOverview,
+  drawCheckPage,
+  drawViews,
+  drawSection,
+  drawExplodedCabinet,
+  drawExplodedDrawers,
+  drawPartsPages,
 ];
 
 // Generates all sheets and files. Throws an Error for unusable dimensions.
@@ -85,9 +91,9 @@ async function main(argv) {
   let t;
   try {
     t = createTranslator(lang || DEFAULT_LOCALE);
-    const outDir = args[1] || path.join(__dirname, 'out');
+    const outDir = args[1] || path.join(import.meta.dirname, 'out');
     generate({
-      configFile: args[0] || path.join(__dirname, 'dimensions.json'),
+      configFile: args[0] || path.join(import.meta.dirname, 'dimensions.json'),
       outDir,
       verbose,
       locale: t.locale,
@@ -108,8 +114,8 @@ async function main(argv) {
 }
 
 // main handles its own errors and exits with status 1.
-if (require.main === module) {
+if (import.meta.main) {
   void main(process.argv.slice(2));
 }
 
-module.exports = { generate };
+export { generate };

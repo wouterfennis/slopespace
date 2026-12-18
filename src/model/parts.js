@@ -1,6 +1,5 @@
-'use strict';
 // The parts to cut, in drawing order. Every part has a key (id); its number follows the order.
-const {
+import {
   THICKNESS,
   THICKNESS_9,
   FRONT_THICKNESS,
@@ -8,8 +7,8 @@ const {
   GROOVE_OFFSET,
   DIMENSION_STEP,
   BATTEN_HEIGHT,
-} = require('../constants');
-const { drawerSideOutline } = require('./cabinet');
+} from '../constants.js';
+import { drawerSideOutline } from './cabinet.js';
 
 // Parts that are out of sight or where the grain does not matter may be rotated on the sheet. All other parts have
 // their grain along the length of the sheet.
@@ -179,4 +178,4 @@ function buildParts({ geometry, cabinet, battens, t }) {
   return { parts, sideWallOutline, backPanelLength };
 }
 
-module.exports = { buildParts };
+export { buildParts };

@@ -1,7 +1,9 @@
-'use strict';
 // Translation: createTranslator(locale) -> t(key, params), with t.formatNumber (number format) and t.locale.
 // Texts live in the catalogues (nl.js, en.js) as 'text with {param}'. Parameters are always named.
-const catalogs = { en: require('./en'), nl: require('./nl') };
+import en from './en.js';
+import nl from './nl.js';
+
+const catalogs = { en, nl };
 const LOCALES = Object.keys(catalogs);
 const DEFAULT_LOCALE = 'en';
 
@@ -36,4 +38,4 @@ function createTranslator(locale = DEFAULT_LOCALE) {
   return t;
 }
 
-module.exports = { createTranslator, LOCALES, DEFAULT_LOCALE, catalogs };
+export { createTranslator, LOCALES, DEFAULT_LOCALE, catalogs };

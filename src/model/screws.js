@@ -1,6 +1,5 @@
-'use strict';
 // Screw positions. All rules come from src/constants.js; the counts in the parts list and the texts follow from these.
-const {
+import {
   JOINT_SCREW_ROWS,
   CORNER_SCREW_EDGE,
   CORNER_SCREW_PITCH,
@@ -8,7 +7,7 @@ const {
   FRONT_PANEL_SCREWS,
   FRONT_PANEL_SCREW_MAX_PITCH,
   FRONT_PANEL_SCREW_END_MARGIN,
-} = require('../constants');
+} from '../constants.js';
 
 // `count` positions evenly spread over `span`, starting at `first` (both ends included).
 const spread = (first, span, count) => Array.from({ length: count }, (_, i) => first + (i * span) / (count - 1));
@@ -42,4 +41,4 @@ function frontPanelScrewPositions(drawerFrontLength) {
   return Array.from({ length: FRONT_PANEL_SCREWS }, (_, i) => first + pitch * i);
 }
 
-module.exports = { jointScrewPositions, cornerScrewPositions, frontPanelScrewPositions };
+export { jointScrewPositions, cornerScrewPositions, frontPanelScrewPositions };

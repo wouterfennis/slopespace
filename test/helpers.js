@@ -1,11 +1,10 @@
-'use strict';
 // Helpers for the tests: run the generator as a separate process, with its own dimensions and a temporary output directory.
-const { spawnSync } = require('node:child_process');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(import.meta.dirname, '..');
 const DEFAULTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'dimensions.json'), 'utf8'));
 
 // Copy of the default dimensions with changes: dimensions(['slides.lengthUpper', 320])
@@ -40,4 +39,4 @@ function generate(config, extraArgs = [], env = {}) {
 
 const files = (dir, extension) => fs.readdirSync(dir).filter((file) => file.endsWith(extension));
 
-module.exports = { ROOT, dimensions, generate, files };
+export { ROOT, dimensions, generate, files };

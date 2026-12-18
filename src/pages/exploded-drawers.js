@@ -1,6 +1,5 @@
-'use strict';
-const { fitIsometric, rectangleYZ, explodedView, legend } = require('../svg');
-const {
+import { fitIsometric, rectangleYZ, explodedView, legend } from '../svg.js';
+import {
   THICKNESS,
   THICKNESS_9,
   GROOVE_DEPTH,
@@ -10,11 +9,11 @@ const {
   BATTEN_HEIGHT,
   SCREWS_PER_BATTEN,
   FRONT_PANEL_SCREWS,
-} = require('../constants');
-const { COLORS } = require('../page');
-const { hardwareParams } = require('../hardware');
+} from '../constants.js';
+import { COLORS } from '../page.js';
+import { hardwareParams } from '../hardware.js';
 
-module.exports = function drawExplodedDrawers({ model, addPage, t }) {
+export default function drawExplodedDrawers({ model, addPage, t }) {
   const { cabinet, drawerSideProfile, numberOf, part, hasBattens } = model;
   const hardware = hardwareParams(t.formatNumber);
 
@@ -137,4 +136,4 @@ module.exports = function drawExplodedDrawers({ model, addPage, t }) {
       bottom: 'drawerBottomUpper',
     }),
   );
-};
+}

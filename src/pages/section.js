@@ -1,6 +1,5 @@
-'use strict';
-const { COLORS } = require('../page');
-const {
+import { COLORS } from '../page.js';
+import {
   THICKNESS,
   THICKNESS_9,
   GROOVE_DEPTH,
@@ -10,11 +9,11 @@ const {
   GAP,
   SIDE_CLEARANCE,
   BATTEN_HEIGHT,
-} = require('../constants');
+} from '../constants.js';
 
 const SLIDE_COLOR = '#c0392b';
 
-module.exports = function drawSection({ settings, model, addPage, t }) {
+export default function drawSection({ settings, model, addPage, t }) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, cabinet, drawerSideProfile, hasTop } = model;
@@ -289,4 +288,4 @@ module.exports = function drawSection({ settings, model, addPage, t }) {
       t('section.note.bottom'),
     ].forEach((line, index) => svg.text(detailX, 880 + index * 22, line, { anchor: 'start', size: 13, halo: false }));
   });
-};
+}

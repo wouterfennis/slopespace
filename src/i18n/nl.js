@@ -1,6 +1,5 @@
-'use strict';
 // Dutch texts. Keys are shared with the other language; parameters are written as {name}.
-module.exports = {
+export default {
   'assembly.note.bottomCapacityNoBattens':
     'Draagvermogen van de bodem: {thickness} mm, rondom in een groef vastgezet, zonder latten. Voor zware inhoud zet je drawers.battens op true in dimensions.json (verstijvingslatten) of gebruik je een dikkere bodem.',
   'assembly.note.bottomCapacity':

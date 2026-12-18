@@ -1,5 +1,4 @@
-'use strict';
-const {
+import {
   THICKNESS,
   FRONT_THICKNESS,
   HANDLE_SPACING,
@@ -8,13 +7,13 @@ const {
   HEIGHT_CLEARANCE,
   SIDE_CLEARANCE,
   BACK_PANEL_CLEARANCE,
-} = require('../constants');
-const { COLORS } = require('../page');
+} from '../constants.js';
+import { COLORS } from '../page.js';
 
 const SECTION_HEIGHT = 75; // height of the horizontal section (through the lower drawer)
 const HANDLE_DRAWN_HEIGHT = 12;
 
-module.exports = function drawViews({ settings, model, addPage, t }) {
+export default function drawViews({ settings, model, addPage, t }) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { backPanelHorizontalThickness, roofAngle, space, ceilingDepthAt, backPanelInnerAt, cabinet, hasTop } = model;
@@ -317,4 +316,4 @@ module.exports = function drawViews({ settings, model, addPage, t }) {
       }),
     );
   });
-};
+}

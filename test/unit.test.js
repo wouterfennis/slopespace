@@ -1,14 +1,18 @@
-'use strict';
 // Unit tests for individual functions. Modules write nothing when loaded, so this works without a process or files.
-const test = require('node:test');
-const assert = require('node:assert');
-const { makeSettings } = require('../src/config');
-const { buildModel } = require('../src/model');
-const { makeRegister } = require('../src/page');
-const makeSheetLayout = require('../src/sheet-layout');
-const { area } = require('../src/util');
-const { createTranslator } = require('../src/i18n');
-const { dimensions } = require('./helpers');
+import test from 'node:test';
+import assert from 'node:assert';
+import { makeSettings } from '../src/config.js';
+import { buildModel } from '../src/model/index.js';
+import { makeRegister } from '../src/page.js';
+import makeSheetLayout from '../src/sheet-layout.js';
+import { area } from '../src/util.js';
+import { createTranslator, catalogs } from '../src/i18n/index.js';
+import { dimensions, generate } from './helpers.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import * as constants from '../src/constants.js';
+import { pair, sawCuts } from '../src/nesting.js';
+import { weights, weightTable } from '../src/output/weight.js';
 
 const t = createTranslator('nl');
 
@@ -137,7 +141,6 @@ test('modules write nothing when loaded: the model can be recomputed with other 
 });
 
 test('pair: both shapes within the box and together not larger than the box', () => {
-  const { pair } = require('../src/nesting');
   const triangle = [
     [0, 0],
     [100, 0],
@@ -177,7 +180,6 @@ test('sheet layout: default dimensions use no more than 3 + 3 sheets', () => {
 
 test('sawCuts: every cut stays on the sheet and crosses no piece', () => {
   const { settings, allSheets } = layout();
-  const { sawCuts } = require('../src/nesting');
   const kerf = settings.kerf;
   allSheets.forEach((entry, index) => {
     const cuts = sawCuts(entry.layout);
@@ -205,8 +207,6 @@ test('sawCuts: every cut stays on the sheet and crosses no piece', () => {
 });
 
 test('weightTable: weight scales with density and the load left is the slide capacity minus the empty drawer', () => {
-  const constants = require('../src/constants');
-  const { weights, weightTable } = require('../src/output/weight');
   const { settings, model } = build();
   const table = weightTable(model, settings);
   assert.deepStrictEqual(
@@ -231,18 +231,17 @@ test('weightTable: weight scales with density and the load left is the slide cap
 });
 
 test('the slide load capacity in the texts comes from the constants, not from the catalogues', () => {
-  const constants = require('../src/constants');
   for (const locale of ['nl', 'en']) {
-    const catalog = require(`../src/i18n/${locale}`);
+    const catalog = catalogs[locale];
     for (const key of ['assembly.note.weight', 'book.drawerWeightsText']) {
       assert.doesNotMatch(catalog[key], /\d+ kg (per|draag|load)/, `${locale} ${key}`);
       assert.match(catalog[key], /\{slideLoad\}/, `${locale} ${key}`);
     }
   }
-  const run = require('./helpers').generate(dimensions(), ['--lang', 'nl']);
+  const run = generate(dimensions(), ['--lang', 'nl']);
   try {
     assert.strictEqual(run.status, 0, run.stderr);
-    const book = require('node:fs').readFileSync(require('node:path').join(run.outDir, 'tekeningenboek.html'), 'utf8');
+    const book = fs.readFileSync(path.join(run.outDir, 'tekeningenboek.html'), 'utf8');
     assert.ok(book.includes(`${t('book.weightHeading')}</h1>`), 'weight page');
     assert.ok(book.includes(`minimaal ${constants.SLIDE_MIN_LOAD_KG} kg per paar`), 'note uses the constant');
   } finally {

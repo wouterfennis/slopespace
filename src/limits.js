@@ -1,11 +1,10 @@
-'use strict';
 // Limits of the form fields for the website. The model stays the authority: the compartment range is found by asking
 // the model which values it accepts, so the form never suggests a value the generator refuses.
-const { THICKNESS, MIN_COMPARTMENT } = require('./constants');
-const { makeGeometry, minFlatDepth } = require('./model/geometry');
-const { buildModel } = require('./model');
-const { validate, makeSettings } = require('./config');
-const { createTranslator } = require('./i18n');
+import { THICKNESS, MIN_COMPARTMENT } from './constants.js';
+import { makeGeometry, minFlatDepth } from './model/geometry.js';
+import { buildModel } from './model/index.js';
+import { validate, makeSettings } from './config.js';
+import { createTranslator } from './i18n/index.js';
 
 const translator = createTranslator('en'); // only to build the model; its texts are not shown
 
@@ -45,4 +44,4 @@ function compartmentRange(config) {
   return [min, max];
 }
 
-module.exports = { minFlatDepth, compartmentRange, geometricCompartmentRange };
+export { minFlatDepth, compartmentRange, geometricCompartmentRange };

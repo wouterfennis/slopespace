@@ -1,5 +1,3 @@
-'use strict';
-
 // Area of a polygon (shoelace formula).
 const area = (points) => {
   let doubleArea = 0;
@@ -21,4 +19,4 @@ function setAtPath(object, keyPath, value) {
   keys.reduce((level, key) => (level[key] ??= {}), object)[last] = value;
 }
 
-module.exports = { area, getAtPath, setAtPath };
+export { area, getAtPath, setAtPath };

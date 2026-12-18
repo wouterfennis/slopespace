@@ -1,11 +1,10 @@
-'use strict';
 // Writes the logo files in docs/branding from the mark in site/logo.js and the outlined name in
 // docs/branding/wordmark.json. Usage: npm run logo. A test fails when the committed files are out of date.
-const fs = require('node:fs');
-const path = require('node:path');
-const { COLORS, geometry, SVG_ATTRS } = require('../site/logo');
+import fs from 'node:fs';
+import path from 'node:path';
+import { COLORS, geometry, SVG_ATTRS } from '../site/logo.js';
 
-const DIR = path.join(__dirname, '..', 'docs', 'branding');
+const DIR = path.join(import.meta.dirname, '..', 'docs', 'branding');
 const NAME = 'Slopespace';
 const HEIGHT = 48;
 const DISPLAY_SCALE = 1.5; // default display size in a README: 72 px high
@@ -40,11 +39,11 @@ function buildLogo() {
   };
 }
 
-if (require.main === module) {
+if (import.meta.main) {
   for (const [name, content] of Object.entries(buildLogo())) {
     fs.writeFileSync(path.join(DIR, name), content);
   }
   console.log(`Logo written to ${path.relative(process.cwd(), DIR)}`);
 }
 
-module.exports = { buildLogo, DIR };
+export { buildLogo, DIR };

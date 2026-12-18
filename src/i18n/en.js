@@ -1,6 +1,5 @@
-'use strict';
 // English texts. Keys are shared with the other language; parameters are written as {name}.
-module.exports = {
+export default {
   'assembly.note.bottomCapacityNoBattens':
     'Load capacity of the bottom: {thickness} mm, held in a groove on all four sides, without battens. For heavy contents set drawers.battens to true in dimensions.json (stiffening battens) or use a thicker bottom.',
   'assembly.note.bottomCapacity':

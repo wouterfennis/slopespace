@@ -1,11 +1,10 @@
-'use strict';
 // PDF of the drawing book: headless Chromium prints our own generated HTML (A3 landscape comes from its @page rule).
 // Only local files are passed to the browser, never user-supplied URLs.
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const { execFile: nodeExecFile } = require('node:child_process');
-const { pathToFileURL } = require('node:url');
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFile as nodeExecFile } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 const TIMEOUT_MS = 60 * 1000;
 const COMMAND_NAMES = ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable', 'chrome'];
@@ -113,4 +112,4 @@ async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), exec
   }
 }
 
-module.exports = { renderPdf, findChromium, buildArgs, TIMEOUT_MS };
+export { renderPdf, findChromium, buildArgs, TIMEOUT_MS };

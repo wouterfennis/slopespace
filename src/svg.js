@@ -1,5 +1,4 @@
-'use strict';
-const { createTranslator } = require('./i18n');
+import { createTranslator } from './i18n/index.js';
 
 // ================= svg helpers =================
 const escapeXml = (text) =>
@@ -342,7 +341,7 @@ const legend = (svg, x, y, ids, part, t) => {
   });
 };
 
-module.exports = {
+export {
   DIMENSION_COLOR,
   escapeXml,
   Svg,

@@ -1,13 +1,12 @@
-'use strict';
-const { fitIsometric, rectangleYZ, prism, explodedView } = require('../svg');
-const { THICKNESS, THICKNESS_9, FRONT_THICKNESS, HANDLE_SPACING, HANDLE_LENGTH, GAP } = require('../constants');
-const { COLORS } = require('../page');
+import { fitIsometric, rectangleYZ, prism, explodedView } from '../svg.js';
+import { THICKNESS, THICKNESS_9, FRONT_THICKNESS, HANDLE_SPACING, HANDLE_LENGTH, GAP } from '../constants.js';
+import { COLORS } from '../page.js';
 
 const HANDLE_COLOR = '#8d949b';
 const HANDLE_BAR_DEPTH = 10; // drawn thickness of the handle bar and its posts
 const HANDLE_POST_LENGTH = 18; // drawn distance between the handle bar and the front panel
 
-module.exports = function drawOverview({ settings, model, addPage, t }) {
+export default function drawOverview({ settings, model, addPage, t }) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, cabinet, sideWallProfile, hasTop } = model;
@@ -168,4 +167,4 @@ module.exports = function drawOverview({ settings, model, addPage, t }) {
       t('overview.note.handles', { spacing: HANDLE_SPACING }),
     ].forEach((line, index) => svg.text(60, 920 + index * 22, line, { anchor: 'start', size: 14, halo: false }));
   });
-};
+}

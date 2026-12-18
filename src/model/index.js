@@ -1,10 +1,9 @@
-'use strict';
 // All derived dimensions and parts for the given settings (see config.js: makeSettings).
-const { THICKNESS } = require('../constants');
-const { makeGeometry } = require('./geometry');
-const { buildCabinet, drawerSideProfile } = require('./cabinet');
-const { buildParts } = require('./parts');
-const { jointScrewPositions, cornerScrewPositions, frontPanelScrewPositions } = require('./screws');
+import { THICKNESS } from '../constants.js';
+import { makeGeometry } from './geometry.js';
+import { buildCabinet, drawerSideProfile } from './cabinet.js';
+import { buildParts } from './parts.js';
+import { jointScrewPositions, cornerScrewPositions, frontPanelScrewPositions } from './screws.js';
 
 function buildModel(settings, t) {
   const geometry = makeGeometry(settings.installation, settings.flatDepth);
@@ -50,4 +49,4 @@ function buildModel(settings, t) {
   };
 }
 
-module.exports = { buildModel };
+export { buildModel };

@@ -1,7 +1,6 @@
-'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
-const { sawCuts } = require('../nesting');
+import fs from 'node:fs';
+import path from 'node:path';
+import { sawCuts } from '../nesting.js';
 
 // Rows -> CSV text (comma separated, BOM for Excel, quotes where needed).
 const csv = (rows) =>
@@ -112,4 +111,4 @@ const sawCutRows = (allSheets, t) => {
 
 const writeCsv = (outDir, name, rows) => fs.writeFileSync(path.join(outDir, name), csv(rows));
 
-module.exports = { csv, cutListRow, cutListRows, sheetLayoutRows, sawCutRows, writeCsv, grainText };
+export { csv, cutListRow, cutListRows, sheetLayoutRows, sawCutRows, writeCsv, grainText };

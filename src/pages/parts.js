@@ -1,7 +1,6 @@
-'use strict';
-const { dimensionChain, callout } = require('../svg');
-const { COLORS } = require('../page');
-const {
+import { dimensionChain, callout } from '../svg.js';
+import { COLORS } from '../page.js';
+import {
   THICKNESS,
   THICKNESS_9,
   GROOVE_DEPTH,
@@ -15,8 +14,8 @@ const {
   FRONT_PANEL_SCREWS,
   SCREWS,
   HANDLE_BOLT,
-} = require('../constants');
-const { hardwareParams } = require('../hardware');
+} from '../constants.js';
+import { hardwareParams } from '../hardware.js';
 
 const SLIDE_COLOR = '#c0392b';
 const GROOVE_COLOR = '#2c7';
@@ -35,7 +34,7 @@ const HOLE = {
 };
 const PARTS_PER_PAGE = 3;
 
-module.exports = function drawPartsPages({ model, addPage, t }) {
+export default function drawPartsPages({ model, addPage, t }) {
   const { formatNumber } = t;
   const hardware = hardwareParams(formatNumber);
   const {
@@ -482,4 +481,4 @@ module.exports = function drawPartsPages({ model, addPage, t }) {
       });
     });
   });
-};
+}

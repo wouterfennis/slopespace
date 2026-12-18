@@ -1,13 +1,12 @@
-'use strict';
-const { fitIsometric, explodedView, legend } = require('../svg');
-const { COLORS } = require('../page');
-const { THICKNESS, SCREW_PITCH } = require('../constants');
-const { hardwareParams } = require('../hardware');
+import { fitIsometric, explodedView, legend } from '../svg.js';
+import { COLORS } from '../page.js';
+import { THICKNESS, SCREW_PITCH } from '../constants.js';
+import { hardwareParams } from '../hardware.js';
 
 const EXPLODE_DISTANCE = 200; // how far the panels are moved out
 const BACK_PANEL_DISTANCE = 260;
 
-module.exports = function drawExplodedCabinet({ model, addPage, t }) {
+export default function drawExplodedCabinet({ model, addPage, t }) {
   const { formatNumber } = t;
   const hardware = hardwareParams(formatNumber);
   const {
@@ -115,4 +114,4 @@ module.exports = function drawExplodedCabinet({ model, addPage, t }) {
       t('explodedCabinet.backPanel', { ...hardware, screwPitch: SCREW_PITCH }),
     ].forEach((line, index) => svg.text(960, 360 + index * 22, line, { anchor: 'start', size: 13, halo: false }));
   });
-};
+}

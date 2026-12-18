@@ -1,0 +1,167 @@
+# Plan 09 - TypeScript
+
+## Goal
+1. All code (`generate`, `src/`, `site/`, `scripts/`, `test/`) is TypeScript and is type-checked in `npm run check` and CI.
+2. There is still **no build step**: Node runs the `.ts` files directly (type stripping is on by default in Node 26),
+   so `node generate.ts`, `npm run site`, the Docker image and the tests run the source as it is.
+3. Output does not change: every SVG, `drawing-book.html` and CSV file stays byte-identical for every language. The
+   snapshot tests and `example/` are the safety net. If anything in them changes, that is a bug in the migration.
+4. The types describe the domain: dimensions, the model (geometry, cabinet, parts, screws), sheet layout and the i18n
+   catalogues. They are not just `any` added to make the compiler pass.
+
+## Starting point
+- About 7,700 lines of CommonJS JavaScript in 44 files (`require`/`module.exports`, `'use strict'`, `__dirname`).
+- No types: no JSDoc annotations, no `tsconfig.json`/`jsconfig.json`.
+- devDependencies are ESLint and Prettier only (CLAUDE.md rule 6). Type checking needs `typescript`, which breaks
+  that rule. This is decision 1.
+- Three dynamic `require` calls with template strings: `test/property.test.js:19`,
+  `test/regressions.test.js:376` and `test/unit.test.js:236`.
+- `site/server.js` has an inline browser `<script>` in a template string. That code is a string, so it is not affected.
+
+## Decisions for the user (before starting)
+1. **Change rule 6.** Allow `typescript`, `@types/node` and `typescript-eslint` as devDependencies. There are still
+   no runtime dependencies. Proposal: yes. Without `typescript`, the types are only checked in the editor, not in CI.
+2. **`.ts` files or JSDoc in `.js`?** Proposal: real `.ts` files. JSDoc with `checkJs` gives the same checking
+   without renaming files, but domain types (`Model`, `Part`, catalogue keys) are much harder to read and write as
+   JSDoc comments. Both options need `typescript` for CI.
+3. **Entry point name.** `generate.js` becomes `generate.ts`, so the command becomes `node generate.ts ...`. This
+   affects README, `generate.cmd`, CLAUDE.md, `scripts/` and the site. Proposal: rename it. Keeping a one-line
+   `generate.js` that imports `generate.ts` is the alternative.
+4. **Strictness.** Proposal: `strict: true` from the end of phase 9.4. Phases 9.2 and 9.3 may start less strict and
+   tighten per folder.
+5. **Unit-safe numbers (9.6).** A branded `Mm` type would stop millimetres from being mixed with degrees, counts or
+   kilograms. Proposal: only if such a mix-up has actually caused bugs. It touches almost every signature, which is a
+   lot of churn for a risk the tests already cover.
+
+## Not in this plan: object-oriented / DDD style
+Considered and rejected (2026-12-18). The generator is a pure pipeline (`dimensions.json` → `config` → `buildModel`
+→ pages and output) with no changing state, persistence or users acting on entities. Aggregates, repositories and
+domain events solve problems this project does not have. Pure functions that return plain data are what keep the
+snapshot, sensitivity and property tests simple. The useful DDD ideas are part of this plan instead: a shared domain
+language (already there: cabinet, geometry, parts, screws, sheet layout), explicit types for the model, and input that
+is validated once at the edge (9.3, 9.5). Revisit this if the project gains real behaviour, such as saved projects,
+accounts, ordering, or several product types with their own rules.
+
+## Constraints from Node's type stripping
+Node only *removes* types. It does not compile, so the code may only use TypeScript syntax that can be erased:
+- no `enum`, `namespace` with code, constructor parameter properties or `import x = require()`
+  (`erasableSyntaxOnly` in `tsconfig.json` enforces this);
+- type-only imports must say so: `import type { Model } from './model/index.ts'` (`verbatimModuleSyntax`);
+- relative imports use the real extension: `./util.ts` (`allowImportingTsExtensions`);
+- `tsc` only checks (`noEmit`). Nothing is written to disk.
+
+Proposed `tsconfig.json`:
+```json
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "noEmit": true,
+    "strict": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["generate.ts", "src", "site", "scripts", "test", "eslint.config.ts"]
+}
+```
+
+## Phases
+Each phase is one or more commits with one topic each (rule 7). `npm run check` passes after every commit, and the
+snapshots and `example/` stay unchanged.
+
+### 9.1 CommonJS to ES modules (still `.js`)
+- `"type": "module"` in `package.json`; `require`/`module.exports` become `import`/`export`, with explicit `.js`
+  extensions; remove `'use strict'`.
+- `__dirname` becomes `import.meta.dirname`, and `require.main === module` becomes `import.meta.main`.
+- The three dynamic `require` calls become a static lookup table of imports. Keep it simple: there are only two
+  locales and a short list of pages.
+- ESLint `sourceType: 'module'`, and remove `require`/`module`/`__dirname` from the globals.
+- Why first: with CommonJS, TypeScript would type every `require` as `any`. ES modules are what makes the types flow
+  between files. Doing this in `.js` keeps the diff about modules only.
+
+### 9.2 Tooling
+- Add the devDependencies from decision 1, plus `tsconfig.json` with `allowJs: true` and `checkJs: false`.
+- Add `npm run typecheck` (`tsc`), and make `npm run check` run format, lint, typecheck and test.
+- ESLint: switch to `typescript-eslint`, keeping the current rules (`curly`, `one-var`, `prefer-template`,
+  `prefer-const`, `no-nested-ternary`).
+- Widen the Prettier, test and SonarQube globs to `.ts` (`sonar.sources`, `test/*.test.ts`).
+- Update rule 6 in CLAUDE.md and CONTRIBUTING.
+
+### 9.3 Domain types
+New `src/types.ts`, written from the code rather than guessed:
+- `Dimensions`: the validated shape of `dimensions.json` (`installation`, `ceiling`, `layout`, `slides`, `sheet`,
+  optional `project`, `drawers`). `src/config.js` returns it.
+- **Validate at the edge, trust inside.** Parsed JSON (from the file and from the site form) is `unknown`. Only
+  `config` narrows it to `Dimensions`, and it rejects what does not fit. Code after `config` takes `Dimensions` or
+  `Settings` and does not check the input again. Checks that `config` does not cover yet move into `config` (with a
+  test, rule 2), not into the model.
+- `Model` and its parts: geometry, cabinet, `Part` (named parts, grain, edges), screws, check results.
+- Sheet layout: `Sheet`, `Placement`, `SawCut`.
+- i18n: `type MessageKey = keyof typeof en`, with typed parameters per key if that stays readable, and
+  `nl satisfies Catalogue`. Keep the parity test: it also checks parameter names in the strings.
+
+### 9.4 Rename to `.ts`, bottom-up
+Rename and type one layer per commit, so a mistake is easy to find:
+1. `src/constants`, `src/util`, `src/hardware`, `src/limits`, `src/config`
+2. `src/i18n/*`
+3. `src/model/*`
+4. `src/nesting`, `src/sheet-layout`
+5. `src/svg`, `src/page`, `src/pages/*`
+6. `src/output/*`
+7. `site/*`, `scripts/*`, `generate` (decision 3), `eslint.config`
+8. `test/*`
+
+When everything is `.ts`, remove `allowJs` and turn on `strict` (decision 4). Avoid `any`: if a value really is
+unknown (for example the parsed JSON before validation), use `unknown` and narrow it in `config`.
+
+### 9.5 Model structure
+Do this after 9.4, so `tsc` lists every place that has to change.
+- `buildModel` (`src/model/index.ts`) spreads `...geometry` into the top level, so the model is one flat object with
+  fields from several sources (`model.hasTop`, `model.backPanelInnerAt`, next to `model.cabinet`). Make it
+  `model.geometry.*`, like `model.cabinet`, so every field has one clear owner. One commit, with no change in output.
+- Group the remaining top-level fields by what they describe (screws, side wall, parts lookup) only where that makes
+  the `Model` type easier to read. Don't add nesting for its own sake.
+- Keep the model plain data plus the existing pure helper functions (`part`, `numberOf`, `jointScrewsAt`). No
+  classes (see "Not in this plan").
+
+### 9.6 Unit-safe numbers (optional, decision 5)
+- `type Mm = number & { readonly __unit: 'mm' }`, with one constructor at the edge (`config`) and in
+  `src/constants.ts`. Do the same for degrees if angles are involved.
+- Start with the model's public fields, and keep internal arithmetic as plain `number` where branding only adds
+  casts.
+
+### 9.7 Docs and distribution
+- README, CONTRIBUTING, CLAUDE.md (commands, structure, "Node.js ≥ 26, no runtime dependencies"), `generate.cmd`.
+- Dockerfile: `COPY package.json dimensions.json generate.ts ./`. Node strips types at runtime, so nothing else
+  changes. Check that the image still starts and answers `/health`.
+- `.claude/` commands and agents that name `.js` files.
+- `notes.md`: record why there is no build step (type stripping) and the erasable-syntax rule.
+- Update this plan's status and `00-overview.md`.
+
+## Checks per commit
+- `npm run check` passes (format, lint, typecheck, tests).
+- `npm run example` gives no diff in `example/`, and `node generate.ts dimensions.json out --lang nl` gives no diff
+  either.
+- `npm run test:coverage` still writes `coverage/lcov.info` with `.ts` paths for SonarQube. Type stripping keeps line
+  and column positions, so coverage lines match the source.
+- After 9.7: build the Docker image and check `/health` and one generated drawing book.
+
+## Risks
+- **Type-checking cost.** If `tsc` gets slow, `--incremental` can help. Not expected at this size.
+- **Partial types that hide bugs.** A wrong `as` cast is worse than no type. Review casts with the `design-reviewer`
+  agent after phases 9.3, 9.4 and 9.5.
+- **Hidden runtime changes.** Type stripping leaves code as it is, but rewriting code to satisfy `strict` (for
+  example `?? 0` for a value that can be `undefined`) can change output. Any such change gets its own commit and,
+  if it fixes a real bug, a test (rule 2).
+- **Only the latest Node LTS is supported.** Type stripping is unflagged in Node 26, the current required version,
+  so the `engines` field does not change.
+
+## Status
+- **9.1 done** (not committed yet): `"type": "module"`, all `require`/`module.exports` are `import`/`export`, the
+  inline and dynamic `require` calls in the tests are static imports (`catalogs[locale]` for the catalogues), and
+  `__dirname`/`require.main` are `import.meta.dirname`/`import.meta.main`. Output is byte-identical (both languages),
+  `npm run example` and `npm run logo` give no diff, and the site starts and answers `/health`.
+- 9.2 onwards waits for decisions 1-5.

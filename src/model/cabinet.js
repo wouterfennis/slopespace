@@ -1,6 +1,5 @@
-'use strict';
 // Derived dimensions of the cabinet, the two drawers and the drawer front panels.
-const {
+import {
   THICKNESS,
   SIDE_CLEARANCE,
   GAP,
@@ -10,8 +9,8 @@ const {
   DRAWER_SIDE_CLEARANCE,
   DIMENSION_STEP,
   BATTEN_TWO_FROM_DEPTH,
-} = require('../constants');
-const { minFlatDepth } = require('./geometry');
+} from '../constants.js';
+import { minFlatDepth } from './geometry.js';
 
 const roundToStep = (value) => Math.round(value / DIMENSION_STEP) * DIMENSION_STEP;
 const floorToStep = (value) => Math.floor(value / DIMENSION_STEP) * DIMENSION_STEP;
@@ -152,4 +151,4 @@ function drawerSideProfile(drawer) {
 const drawerSideOutline = (drawer) =>
   drawerSideProfile(drawer).map(([depth, height]) => [depth, drawer.height - height]);
 
-module.exports = { buildCabinet, drawerSideProfile, drawerSideOutline };
+export { buildCabinet, drawerSideProfile, drawerSideOutline };

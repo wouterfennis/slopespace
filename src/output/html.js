@@ -1,8 +1,7 @@
-'use strict';
-const { escapeXml } = require('../svg');
-const { cutListRow } = require('./csv');
-const { sheetCountParams } = require('./sheet-count');
-const { DENSITY, ASSUMED_CONTENTS_KG } = require('../constants');
+import { escapeXml } from '../svg.js';
+import { cutListRow } from './csv.js';
+import { sheetCountParams } from './sheet-count.js';
+import { DENSITY, ASSUMED_CONTENTS_KG } from '../constants.js';
 
 const table = (header, rows) =>
   `<table><thead><tr>${header.map((cell) => `<th>${escapeXml(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeXml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -96,4 +95,4 @@ ${pageSvgs.map((page) => `<div class="page">${page.svg}</div>`).join('\n')}
 </body></html>`;
 }
 
-module.exports = { makeHtml };
+export { makeHtml };

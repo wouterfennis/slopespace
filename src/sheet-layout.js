@@ -1,7 +1,6 @@
-'use strict';
-const { makeItems, checkItemsFit, pack } = require('./nesting');
-const { CSV_FILES } = require('./output/files');
-const { THICKNESS, THICKNESS_9 } = require('./constants');
+import { makeItems, checkItemsFit, pack } from './nesting.js';
+import { CSV_FILES } from './output/files.js';
+import { THICKNESS, THICKNESS_9 } from './constants.js';
 
 // Fill colours of the parts on the sheet layout, by part number.
 const PALETTE = [
@@ -24,7 +23,7 @@ const PALETTE = [
 ];
 
 // Distributes the parts over sheets and registers the drawing sheets. Returns { sheets18, sheets9, allSheets }.
-module.exports = function makeSheetLayout({ settings, model, addPage, t }) {
+export default function makeSheetLayout({ settings, model, addPage, t }) {
   const { sheetLength, sheetWidth, kerf } = settings;
   const { parts } = model;
   const freeParts = parts
@@ -118,4 +117,4 @@ module.exports = function makeSheetLayout({ settings, model, addPage, t }) {
   }
 
   return { sheets18, sheets9, allSheets };
-};
+}

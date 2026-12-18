@@ -1,13 +1,12 @@
-'use strict';
 // PDF output: finding the browser, command line arguments, errors, and (when a browser exists) a real PDF.
-const test = require('node:test');
-const assert = require('node:assert');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const { renderPdf, findChromium, buildArgs } = require('../src/output/pdf');
-const { createTranslator } = require('../src/i18n');
-const { dimensions, generate } = require('./helpers');
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { renderPdf, findChromium, buildArgs } from '../src/output/pdf.js';
+import { createTranslator } from '../src/i18n/index.js';
+import { dimensions, generate } from './helpers.js';
 
 const t = createTranslator('en');
 

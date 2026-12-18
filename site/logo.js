@@ -1,4 +1,3 @@
-'use strict';
 // The Slopespace mark: the profile of a sloped roof (wood) over two stepped drawers on the floor (ink). The single
 // definition for the website header and the README files in docs/branding (scripts/build-logo.js).
 // Geometry on a 48 x 48 grid; the handles are cut out of the drawers, so the background shows through.
@@ -29,4 +28,4 @@ function inlineMark(label) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="40" height="40" ${SVG_ATTRS} role="img" aria-label="${label}">${geometry(paint, 'slopespace-handles')}\n</svg>`;
 }
 
-module.exports = { COLORS, geometry, SVG_ATTRS, inlineMark };
+export { COLORS, geometry, SVG_ATTRS, inlineMark };

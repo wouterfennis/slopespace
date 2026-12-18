@@ -1,11 +1,10 @@
-'use strict';
 // Regenerates example/nl and example/en with the default dimensions. The directories are emptied first, so sheets
 // that no longer exist (other page count or sheet count) do not stay behind.
-const fs = require('node:fs');
-const path = require('node:path');
-const { generate } = require('../generate');
+import fs from 'node:fs';
+import path from 'node:path';
+import { generate } from '../generate.js';
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(import.meta.dirname, '..');
 for (const locale of ['nl', 'en']) {
   const outDir = path.join(ROOT, 'example', locale);
   fs.rmSync(outDir, { recursive: true, force: true });

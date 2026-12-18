@@ -1,5 +1,4 @@
-'use strict';
-const { THICKNESS, THICKNESS_9 } = require('./constants');
+import { THICKNESS, THICKNESS_9 } from './constants.js';
 // ================= page frame =================
 const PAGE_WIDTH = 1485;
 const PAGE_HEIGHT = 1050;
@@ -43,4 +42,4 @@ function frame(svg, title, scale, pageNumber, total, date, t) {
 }
 const COLORS = { plywood: '#e6cf9f', plywoodDark: '#d9bd86', front: '#c9a46a', back: '#d8c9a8' };
 
-module.exports = { PAGE_WIDTH, PAGE_HEIGHT, makeRegister, frame, COLORS };
+export { PAGE_WIDTH, PAGE_HEIGHT, makeRegister, frame, COLORS };

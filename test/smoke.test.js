@@ -1,9 +1,10 @@
-'use strict';
-const test = require('node:test');
-const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
-const { dimensions, generate, files } = require('./helpers');
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { dimensions, generate, files } from './helpers.js';
+import * as constants from '../src/constants.js';
+import { escapeXml } from '../src/svg.js';
 
 test('default dimensions: all files are created and clean', () => {
   const run = generate(dimensions());
@@ -44,7 +45,6 @@ test('unusable dimensions give an Error: message without a stack trace', () => {
 });
 
 test('escapeXml() makes <, >, & and " safe', () => {
-  const { escapeXml } = require('../src/svg');
   assert.strictEqual(escapeXml('a<b>&"c"'), 'a&lt;b&gt;&amp;&quot;c&quot;');
 });
 
@@ -111,7 +111,6 @@ test('drawers.battens must be true or false', () => {
 });
 
 test('drawer bottom sits in a groove on all four sides', () => {
-  const constants = require('../src/constants');
   const run = generate(dimensions());
   try {
     assert.strictEqual(run.status, 0, run.stderr);

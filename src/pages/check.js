@@ -1,13 +1,12 @@
-'use strict';
 // Sheet with the check measurements for the installation space: where to measure before sawing and what to find.
-const { DIMENSION_COLOR } = require('../svg');
-const { COLORS } = require('../page');
-const { SIDE_CLEARANCE } = require('../constants');
-const { checkMeasurements } = require('../model/check');
+import { DIMENSION_COLOR } from '../svg.js';
+import { COLORS } from '../page.js';
+import { SIDE_CLEARANCE } from '../constants.js';
+import { checkMeasurements } from '../model/check.js';
 
 const ROW_HEIGHT = 21;
 
-module.exports = function drawCheckPage({ settings, model, addPage, t }) {
+export default function drawCheckPage({ settings, model, addPage, t }) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { cabinet } = model;
@@ -229,4 +228,4 @@ module.exports = function drawCheckPage({ settings, model, addPage, t }) {
       svg.text(notesX, notesY + index * 24, `• ${line}`, { anchor: 'start', size: 13, halo: false }),
     );
   });
-};
+}

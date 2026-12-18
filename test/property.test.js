@@ -1,23 +1,35 @@
-'use strict';
 // Property test: for many random dimensions (fixed seed, so every run is the same), the generator either refuses
 // them with a message for the user ("dimensions.json: ...") or produces a consistent result: positive part sizes,
 // outlines inside their bounding box, every piece on a sheet, and drawings without NaN.
-const test = require('node:test');
-const assert = require('node:assert');
-const { validate, makeSettings } = require('../src/config');
-const { buildModel } = require('../src/model');
-const { makeRegister, PAGE_WIDTH, PAGE_HEIGHT } = require('../src/page');
-const makeSheetLayout = require('../src/sheet-layout');
-const { Svg } = require('../src/svg');
-const { createTranslator } = require('../src/i18n');
-const { dimensions } = require('./helpers');
+import test from 'node:test';
+import assert from 'node:assert';
+import { validate, makeSettings } from '../src/config.js';
+import { buildModel } from '../src/model/index.js';
+import { makeRegister, PAGE_WIDTH, PAGE_HEIGHT } from '../src/page.js';
+import makeSheetLayout from '../src/sheet-layout.js';
+import { Svg } from '../src/svg.js';
+import { createTranslator } from '../src/i18n/index.js';
+import { dimensions } from './helpers.js';
+import drawOverview from '../src/pages/overview.js';
+import drawCheckPage from '../src/pages/check.js';
+import drawViews from '../src/pages/views.js';
+import drawSection from '../src/pages/section.js';
+import drawExplodedCabinet from '../src/pages/exploded-cabinet.js';
+import drawExplodedDrawers from '../src/pages/exploded-drawers.js';
+import drawPartsPages from '../src/pages/parts.js';
 
 const CASES = 2000;
 const DRAW_EVERY = 8; // drawing all pages is slower; draw every 8th accepted case
 const TOLERANCE = 1e-6;
-const pageModules = ['overview', 'check', 'views', 'section', 'exploded-cabinet', 'exploded-drawers', 'parts'].map(
-  (name) => require(`../src/pages/${name}`),
-);
+const pageModules = [
+  drawOverview,
+  drawCheckPage,
+  drawViews,
+  drawSection,
+  drawExplodedCabinet,
+  drawExplodedDrawers,
+  drawPartsPages,
+];
 
 // Small deterministic random generator (mulberry32).
 function randomGenerator(seed) {

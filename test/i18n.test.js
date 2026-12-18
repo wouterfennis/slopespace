@@ -1,13 +1,12 @@
-'use strict';
 // Translation catalogues: same keys and parameters in every language, every used key exists, no key is unused.
-const test = require('node:test');
-const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
-const { createTranslator, LOCALES, catalogs } = require('../src/i18n');
-const { dimensions, generate, files } = require('./helpers');
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createTranslator, LOCALES, catalogs } from '../src/i18n/index.js';
+import { dimensions, generate, files } from './helpers.js';
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(import.meta.dirname, '..');
 const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
 
 // All .js files with source code that may call t('...').

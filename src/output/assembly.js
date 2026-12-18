@@ -1,5 +1,4 @@
-'use strict';
-const {
+import {
   DENSITY,
   ASSUMED_CONTENTS_KG,
   SLIDE_MIN_LOAD_KG,
@@ -10,8 +9,8 @@ const {
   GROOVE_DEPTH,
   GROOVE_OFFSET,
   FRONT_PANEL_SCREWS,
-} = require('../constants');
-const { hardwareParams } = require('../hardware');
+} from '../constants.js';
+import { hardwareParams } from '../hardware.js';
 
 // Assembly steps and points of attention as lines of text. Part numbers come from the model (numberOf).
 function makeAssembly({ settings, model, weight, t }) {
@@ -149,4 +148,4 @@ function makeAssembly({ settings, model, weight, t }) {
   return { steps, notes };
 }
 
-module.exports = { makeAssembly };
+export { makeAssembly };

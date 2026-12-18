@@ -1,25 +1,24 @@
-'use strict';
 // Small web server around the generator: form with dimensions -> drawing book and files.
 // The language (English or Dutch) is chosen with a dropdown. No dependencies, only Node.js.
-const http = require('node:http');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const crypto = require('node:crypto');
-const { generate } = require('../generate');
-const constants = require('../src/constants');
-const { minFlatDepth, compartmentRange } = require('../src/limits');
-const { getAtPath, setAtPath } = require('../src/util');
-const { createTranslator, LOCALES, DEFAULT_LOCALE } = require('../src/i18n');
-const { renderPdf: defaultRenderPdf, findChromium } = require('../src/output/pdf');
-const { pdfFileName, bookFile } = require('../src/output/files');
-const { inlineMark } = require('./logo');
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { generate } from '../generate.js';
+import * as constants from '../src/constants.js';
+import { minFlatDepth, compartmentRange } from '../src/limits.js';
+import { getAtPath, setAtPath } from '../src/util.js';
+import { createTranslator, LOCALES, DEFAULT_LOCALE } from '../src/i18n/index.js';
+import { renderPdf as defaultRenderPdf, findChromium } from '../src/output/pdf.js';
+import { pdfFileName, bookFile } from '../src/output/files.js';
+import { inlineMark } from './logo.js';
 
 const MAX_BODY = 10 * 1024;
 const RETENTION_MS = 60 * 60 * 1000;
 // Rendering a PDF is heavy: one at a time, and at most this many new renders per minute.
 const PDF_PER_MINUTE = 6;
-const DEFAULTS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dimensions.json'), 'utf8'));
+const DEFAULTS = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'dimensions.json'), 'utf8'));
 
 // Names of the languages, shown in their own language in the dropdown.
 const LANGUAGE_NAMES = { en: 'English', nl: 'Nederlands' };
@@ -526,9 +525,9 @@ function createServer({
   return server;
 }
 
-if (require.main === module) {
+if (import.meta.main) {
   const port = Number(process.env.PORT) || 3000;
   createServer().listen(port, () => console.log(`Listening on http://localhost:${port}`));
 }
 
-module.exports = { createServer, chooseLocale, fromAcceptLanguage };
+export { createServer, chooseLocale, fromAcceptLanguage };

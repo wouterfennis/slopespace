@@ -1,12 +1,11 @@
-'use strict';
 // Labels must stay on the page in every language: English and Dutch texts differ in length, and the labels sit at
 // fixed positions. The width is estimated from the number of characters (Arial text averages about 0.5 × font size per character).
-const test = require('node:test');
-const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
-const { dimensions, generate, files } = require('./helpers');
-const { PAGE_WIDTH } = require('../src/page');
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { dimensions, generate, files } from './helpers.js';
+import { PAGE_WIDTH } from '../src/page.js';
 
 const CHAR_WIDTH = 0.5;
 const MARGIN = 12; // the sheet frame

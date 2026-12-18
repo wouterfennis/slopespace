@@ -1,4 +1,3 @@
-'use strict';
 // Fixed design choices (mm unless stated otherwise). Dimensions chosen by the user are in dimensions.json.
 
 const THICKNESS = 18; // thickness of the "thick" plywood
@@ -89,7 +88,7 @@ const PLYWOOD_TYPES = [
 const DENSITY = PLYWOOD_TYPES[0].density; // kg/m³ plywood the book calculates with (birch)
 const ASSUMED_CONTENTS_KG = [10, 20]; // assumed weight of clothes in a drawer (low, high)
 
-module.exports = {
+export {
   THICKNESS,
   THICKNESS_9,
   FRONT_THICKNESS,

@@ -1,9 +1,11 @@
-'use strict';
 // The website: language choice (dropdown, cookie, browser language), generating, files per language, errors.
-const test = require('node:test');
-const assert = require('node:assert');
-const { createServer, fromAcceptLanguage } = require('../site/server');
-const { dimensions } = require('./helpers');
+import test from 'node:test';
+import assert from 'node:assert';
+import { createServer, fromAcceptLanguage } from '../site/server.js';
+import { dimensions } from './helpers.js';
+import fs from 'node:fs';
+import * as constants from '../src/constants.js';
+import { minFlatDepth, compartmentRange } from '../src/limits.js';
 
 // Form body for the default dimensions, with optional changes: formBody(['slides.lengthUpper', 500]).
 function formBody(...changes) {
@@ -51,7 +53,6 @@ test('fromAcceptLanguage picks the first supported language', () => {
 });
 
 test('form lists the fixed design values from constants, in both languages', async () => {
-  const constants = require('../src/constants');
   await withServer(async ({ get }) => {
     const en = await (await get('/')).text();
     assert.match(en, /Fixed design values/);
@@ -168,7 +169,7 @@ test('health check and oversized request', async () => {
 function fakePdf(calls) {
   return async ({ pdfFile }) => {
     calls.push(pdfFile);
-    require('node:fs').writeFileSync(pdfFile, '%PDF-fake');
+    fs.writeFileSync(pdfFile, '%PDF-fake');
   };
 }
 
@@ -238,14 +239,13 @@ test('PDF: rate limit says busy, not failed', async () => {
       assert.match(await res.text(), /Too many PDFs/);
     },
     {
-      renderPdf: async ({ pdfFile }) => require('node:fs').writeFileSync(pdfFile, '%PDF-fake'),
+      renderPdf: async ({ pdfFile }) => fs.writeFileSync(pdfFile, '%PDF-fake'),
       chromium: '/fake/chromium',
     },
   );
 });
 
 test('form shows the minimum flat ceiling and the compartment range, matching the model', async () => {
-  const { minFlatDepth, compartmentRange } = require('../src/limits');
   const defaults = dimensions();
   const flatDepthMin = minFlatDepth(defaults.installation);
   const [compartmentMin, compartmentMax] = compartmentRange(defaults);
@@ -272,7 +272,6 @@ test('form shows the minimum flat ceiling and the compartment range, matching th
 });
 
 test('the compartment range follows the slides: a longer upper slide lowers the maximum', () => {
-  const { compartmentRange } = require('../src/limits');
   const [, maxWithShortSlide] = compartmentRange(dimensions(['slides.lengthUpper', 250]));
   const [, maxWithLongSlide] = compartmentRange(dimensions(['slides.lengthUpper', 350]));
   assert.ok(maxWithLongSlide < maxWithShortSlide, `${maxWithLongSlide} < ${maxWithShortSlide}`);

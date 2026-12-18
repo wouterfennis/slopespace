@@ -1,12 +1,8 @@
-'use strict';
-const js = require('@eslint/js');
+import js from '@eslint/js';
 
 const nodeGlobals = {
-  require: 'readonly',
-  module: 'writable',
   process: 'readonly',
   console: 'readonly',
-  __dirname: 'readonly',
   URL: 'readonly',
   URLSearchParams: 'readonly',
   setInterval: 'readonly',
@@ -16,11 +12,11 @@ const nodeGlobals = {
   structuredClone: 'readonly',
 };
 
-module.exports = [
+export default [
   { ignores: ['node_modules/', '/out/', 'example/', 'coverage/'] },
   js.configs.recommended,
   {
-    languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: nodeGlobals },
+    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: nodeGlobals },
     rules: {
       'no-unused-vars': ['warn', { args: 'none' }],
       curly: ['error', 'all'],
