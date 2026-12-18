@@ -50,7 +50,7 @@ The other sheets (check measurements, views, sections, the sixteen parts with ho
 ```bash
 git clone https://github.com/wouterfennis/slopespace.git
 cd slopespace
-node generate.js
+node generate.ts
 ```
 
 Then open `out/drawing-book.html`. On Windows you can also double-click `generate.cmd`.
@@ -59,7 +59,7 @@ Before you saw, take sheet 2 (check measurements) to the installation space: it 
 heights to the roof and the widths, with the expected value from your `dimensions.json`, the minimum the cabinet
 needs there and an empty column for what you measure.
 
-Your own dimensions or another output directory: `node generate.js my-dimensions.json my-output`.
+Your own dimensions or another output directory: `node generate.ts my-dimensions.json my-output`.
 Choose the language of the output with `--lang en` or `--lang nl`.
 With `--verbose` the script also shows the calculated drawer dimensions and the utilisation per sheet.
 
@@ -71,7 +71,7 @@ Error: dimensions.json: "slides.lengthUpper" (360 mm) is too long for the upper 
 
 ## As a website (Docker)
 
-A small web server ([site/server.js](site/server.js)) puts the generator behind a form: enter dimensions, open the
+A small web server ([site/server.ts](site/server.ts)) puts the generator behind a form: enter dimensions, open the
 drawing book, download the individual SVGs and CSVs. A dropdown in the top right switches the whole site, and the
 drawings and book you get, between English and Dutch; the choice is remembered in a cookie, and the browser language
 is used the first time. On the result page you can switch language without entering the dimensions again. Results
@@ -93,8 +93,8 @@ The book can also be made as a real PDF (A3 landscape, all sheets, in the chosen
 rendering as printing the HTML book from a browser. Without a browser everything else keeps working.
 
 ```bash
-node generate.js dimensions.json out --pdf             # writes out/drawing-book.pdf next to the HTML
-CHROMIUM_PATH=/path/to/chromium node generate.js ... --pdf   # if the browser is not found automatically
+node generate.ts dimensions.json out --pdf             # writes out/drawing-book.pdf next to the HTML
+CHROMIUM_PATH=/path/to/chromium node generate.ts ... --pdf   # if the browser is not found automatically
 ```
 
 Chromium, Chrome and Edge are found on the `PATH` and in the usual install locations on Windows and macOS.
@@ -182,7 +182,7 @@ push to `main` ([.github/workflows/sonarqube.yml](.github/workflows/sonarqube.ym
 [sonar-project.properties](sonar-project.properties)), including the coverage from `npm run test:coverage`. The workflow
 needs the `SONAR_TOKEN` repository secret, and Automatic Analysis must be off for the project.
 
-`generate.js` is the entry point (read arguments, wire everything together, show errors); the rest is in `src/`.
+`generate.ts` is the entry point (read arguments, wire everything together, show errors); the rest is in `src/`.
 No module writes anything or reads arguments when loaded: everything is a function of the input dimensions.
 
 | File                  | Contents                                                                                                                                                                                                                                                                                            |
@@ -202,7 +202,7 @@ No module writes anything or reads arguments when loaded: everything is a functi
 | `test/`               | Unit, smoke, sensitivity, property (random dimensions), regression, i18n and snapshot tests (`node:test`)                                                                                                                                                                                           |
 
 Parts are looked up by key (`part('sideWall')`); the number on the drawings follows the order in `src/model/parts.ts` (`numberOf('sideWall')`).
-The order of the sheets is the `pageModules` list in `generate.js`, followed by the sheet layouts.
+The order of the sheets is the `pageModules` list in `generate.ts`, followed by the sheet layouts.
 
 ## Contributing
 

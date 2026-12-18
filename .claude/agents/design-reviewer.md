@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 ---
 You review changes to the Slopespace generator (see CLAUDE.md). Inspect `git diff` (and `git diff main` on a branch) and check:
 
-1. **Geometry/calculations**: sloped dimensions (roof pitch), trapezoids, bevels, hole positions, drawer sizes. Verify with `node generate.js dimensions.json <temp dir> --verbose`, also with different dimensions: do parts overlap or fall outside the sheet?
+1. **Geometry/calculations**: sloped dimensions (roof pitch), trapezoids, bevels, hole positions, drawer sizes. Verify with `node generate.ts dimensions.json <temp dir> --verbose`, also with different dimensions: do parts overlap or fall outside the sheet?
 2. **Hardcoded values** in texts, SVGs or the parts list that should have been derived from the model.
 3. **Validation**: new input has a clear error message (user-facing text is Dutch until plan 07 lands); NaN and negative values are caught.
 4. **Tests**: new or changed behaviour has a test; snapshot changes are explained.

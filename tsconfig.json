@@ -14,6 +14,6 @@
     "types": ["node"],
     "skipLibCheck": true
   },
-  "include": ["generate.js", "eslint.config.js", "src", "site", "scripts", "test"],
+  "include": ["generate.ts", "eslint.config.js", "src", "site", "scripts", "test"],
   "exclude": ["node_modules", "out", "example", "coverage"]
 }

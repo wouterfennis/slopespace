@@ -205,3 +205,7 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   group. On a timeout, `killGroup`'s `process.kill(-pid)` fails silently and Chromium's helper processes can keep
   running (Linux and the container; not Windows). Fix: start Chromium with `spawn` and `detached`, with a test that
   the timeout path kills the group.
+- Layer 7 done: `generate.ts`, `site/*.ts`, `scripts/*.ts`; the command is now `node generate.ts`. All references
+  (README, CLAUDE.md, SECURITY.md, Dockerfile, `package.json`, `generate.cmd`, `dimensions.json`, SonarQube, agents)
+  follow. Checked: the container image builds and serves `/health` and a generated result. Still to do by the user:
+  the allow rule `Bash(node generate.js:*)` in `.claude/settings.json` should become `node generate.ts`.

@@ -2,7 +2,7 @@
 // that no longer exist (other page count or sheet count) do not stay behind.
 import fs from 'node:fs';
 import path from 'node:path';
-import { generate } from '../generate.js';
+import { generate } from '../generate.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 for (const locale of ['nl', 'en']) {

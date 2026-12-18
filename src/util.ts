@@ -19,10 +19,10 @@ const getAtPath = (object: unknown, keyPath: string): unknown =>
   keyPath.split('.').reduce<unknown>((level, key) => (level as Tree | null | undefined)?.[key], object);
 
 // Sets the value at a dotted key path, creating the levels in between.
-function setAtPath(object: Tree, keyPath: string, value: unknown): void {
+function setAtPath(object: object, keyPath: string, value: unknown): void {
   const keys = keyPath.split('.');
   const last = keys.pop() as string;
-  keys.reduce((level, key) => (level[key] ??= {}) as Tree, object)[last] = value;
+  keys.reduce((level, key) => (level[key] ??= {}) as Tree, object as Tree)[last] = value;
 }
 
 export type { Tree };

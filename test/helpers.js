@@ -24,7 +24,7 @@ function generate(config, extraArgs = [], env = {}) {
   const configFile = path.join(tempDir, 'dimensions.json');
   const outDir = path.join(tempDir, 'out');
   fs.writeFileSync(configFile, JSON.stringify(config));
-  const result = spawnSync(process.execPath, [path.join(ROOT, 'generate.js'), configFile, outDir, ...extraArgs], {
+  const result = spawnSync(process.execPath, [path.join(ROOT, 'generate.ts'), configFile, outDir, ...extraArgs], {
     encoding: 'utf8',
     env: { ...process.env, ...env },
   });

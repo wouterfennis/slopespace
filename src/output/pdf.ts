@@ -17,7 +17,8 @@ interface RenderOptions {
   htmlFile: string;
   pdfFile: string;
   t: Translator;
-  chromium?: string | null;
+  /** Path of the browser; null or false: none (the website passes false when PDFs are off). */
+  chromium?: string | null | false;
   execFile?: typeof nodeExecFile;
 }
 

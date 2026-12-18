@@ -1,8 +1,9 @@
-// Writes the logo files in docs/branding from the mark in site/logo.js and the outlined name in
+// Writes the logo files in docs/branding from the mark in site/logo.ts and the outlined name in
 // docs/branding/wordmark.json. Usage: npm run logo. A test fails when the committed files are out of date.
 import fs from 'node:fs';
 import path from 'node:path';
-import { COLORS, geometry, SVG_ATTRS } from '../site/logo.js';
+import { COLORS, geometry, SVG_ATTRS } from '../site/logo.ts';
+import type { Paint } from '../site/logo.ts';
 
 const DIR = path.join(import.meta.dirname, '..', 'docs', 'branding');
 const NAME = 'Slopespace';
@@ -21,9 +22,9 @@ const STYLE = `
       .wood-stroke { stroke: ${COLORS.dark.wood}; }
     }
   </style>`;
-const paint = (role, property) => `class="${role}-${property}"`;
+const paint: Paint = (role, property) => `class="${role}-${property}"`;
 
-function svg(width, body) {
+function svg(width: number, body: string): string {
   const size = ` width="${width * DISPLAY_SCALE}" height="${HEIGHT * DISPLAY_SCALE}"`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${HEIGHT}"${size} ${SVG_ATTRS} role="img" aria-label="${NAME} logo">
   <title>${NAME}</title>${STYLE}${geometry(paint, 'handles')}${body}
@@ -31,8 +32,9 @@ function svg(width, body) {
 `;
 }
 
-function buildLogo() {
-  const wordmark = JSON.parse(fs.readFileSync(path.join(DIR, 'wordmark.json'), 'utf8'));
+function buildLogo(): Record<string, string> {
+  // The outlined name: width of the lockup and the path of the letters.
+  const wordmark: { width: number; d: string } = JSON.parse(fs.readFileSync(path.join(DIR, 'wordmark.json'), 'utf8'));
   return {
     'logo-mark.svg': svg(HEIGHT, ''),
     'logo-lockup.svg': svg(wordmark.width, `\n  <path class="ink-fill" d="${wordmark.d}" stroke="none"/>`),

@@ -1,4 +1,4 @@
-// Usage: node generate.js [dimensions.json] [outdir] [--lang nl|en] [--pdf] [--verbose]
+// Usage: node generate.ts [dimensions.json] [outdir] [--lang nl|en] [--pdf] [--verbose]
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadConfig, makeSettings } from './src/config.ts';
@@ -16,6 +16,17 @@ import drawSection from './src/pages/section.ts';
 import drawExplodedCabinet from './src/pages/exploded-cabinet.ts';
 import drawExplodedDrawers from './src/pages/exploded-drawers.ts';
 import drawPartsPages from './src/pages/parts.ts';
+import type { Settings, Translator } from './src/types.ts';
+
+interface GenerateOptions {
+  configFile: string;
+  outDir: string;
+  verbose?: boolean;
+  /** No progress messages on the console (used by the website). */
+  quiet?: boolean;
+  /** Checked by createTranslator: it comes from the command line or the website. */
+  locale?: string;
+}
 
 // Language of the generated output when --lang is not given.
 const DEFAULT_LOCALE = 'en';
@@ -33,7 +44,7 @@ const pageModules = [
 
 // Generates all sheets and files. Throws an Error for unusable dimensions.
 // Model, drawing sheets and sheet layout for one language.
-function buildAll(settings, t) {
+function buildAll(settings: Settings, t: Translator) {
   const model = buildModel(settings, t);
   const register = makeRegister();
   const context = { settings, model, addPage: register.addPage, t };
@@ -43,7 +54,13 @@ function buildAll(settings, t) {
 }
 
 // quiet: no progress messages on the console (used by the website).
-function generate({ configFile, outDir, verbose = false, quiet = false, locale = DEFAULT_LOCALE }) {
+function generate({
+  configFile,
+  outDir,
+  verbose = false,
+  quiet = false,
+  locale = DEFAULT_LOCALE,
+}: GenerateOptions): void {
   const t = createTranslator(locale);
   const settings = makeSettings(loadConfig(configFile, t));
   const main = buildAll(settings, t);
@@ -64,11 +81,11 @@ function generate({ configFile, outDir, verbose = false, quiet = false, locale =
 }
 
 // Splits the command line into positional arguments and options.
-function parseArgs(argv) {
-  const args = [];
+function parseArgs(argv: string[]) {
+  const args: string[] = [];
   let verbose = false;
   let pdf = false;
-  let lang;
+  let lang: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const argument = argv[i];
     if (argument === '--verbose') {
@@ -86,9 +103,9 @@ function parseArgs(argv) {
   return { args, lang, pdf, verbose };
 }
 
-async function main(argv) {
+async function main(argv: string[]) {
   const { args, lang, pdf, verbose } = parseArgs(argv);
-  let t;
+  let t: Translator | undefined;
   try {
     t = createTranslator(lang || DEFAULT_LOCALE);
     const outDir = args[1] || path.join(import.meta.dirname, 'out');

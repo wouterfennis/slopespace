@@ -1,7 +1,7 @@
 // The website: language choice (dropdown, cookie, browser language), generating, files per language, errors.
 import test from 'node:test';
 import assert from 'node:assert';
-import { createServer, fromAcceptLanguage } from '../site/server.js';
+import { createServer, fromAcceptLanguage } from '../site/server.ts';
 import { dimensions } from './helpers.js';
 import fs from 'node:fs';
 import * as constants from '../src/constants.ts';
