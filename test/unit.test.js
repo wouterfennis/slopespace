@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as constants from '../src/constants.ts';
 import { pair, sawCuts } from '../src/nesting.ts';
-import { weights, weightTable } from '../src/output/weight.js';
+import { weights, weightTable } from '../src/output/weight.ts';
 
 const t = createTranslator('nl');
 

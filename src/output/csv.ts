@@ -1,9 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { sawCuts } from '../nesting.ts';
+import type { Part, SheetEntry, Translator } from '../types.ts';
+
+type Cell = string | number;
+/** A row of a CSV file or a table in the book. */
+type Row = Cell[];
 
 // Rows -> CSV text (comma separated, BOM for Excel, quotes where needed).
-const csv = (rows) =>
+const csv = (rows: Row[]) =>
   `\uFEFF${rows
     .map((row) =>
       row
@@ -15,10 +20,10 @@ const csv = (rows) =>
     )
     .join('\r\n')}\r\n`;
 
-const grainText = (part, t) => (part.grain === 'free' ? t('csv.grain.free') : t('csv.grain.length'));
+const grainText = (part: Part, t: Translator) => (part.grain === 'free' ? t('csv.grain.free') : t('csv.grain.length'));
 
 // One row of the cut list (also used for the table in the drawing book).
-const cutListRow = (part, t) => [
+const cutListRow = (part: Part, t: Translator): Row => [
   part.number,
   part.name,
   part.quantity,
@@ -30,7 +35,7 @@ const cutListRow = (part, t) => [
   part.note,
 ];
 
-const cutListRows = (parts, t) => [
+const cutListRows = (parts: Part[], t: Translator): Row[] => [
   [
     t('csv.col.no'),
     t('csv.col.part'),
@@ -45,8 +50,8 @@ const cutListRows = (parts, t) => [
   ...parts.map((part) => cutListRow(part, t)),
 ];
 
-const sheetLayoutRows = (allSheets, t) => {
-  const rows = [
+const sheetLayoutRows = (allSheets: SheetEntry[], t: Translator) => {
+  const rows: Row[] = [
     [
       t('csv.col.sheet'),
       t('csv.col.thickness'),
@@ -81,8 +86,8 @@ const sheetLayoutRows = (allSheets, t) => {
 
 // Saw cuts per sheet in an executable order. Direction 'x' = across the width of the sheet (at x),
 // 'y' = along the length (at y).
-const sawCutRows = (allSheets, t) => {
-  const rows = [
+const sawCutRows = (allSheets: SheetEntry[], t: Translator) => {
+  const rows: Row[] = [
     [
       t('csv.col.sheet'),
       t('csv.col.thickness'),
@@ -109,6 +114,7 @@ const sawCutRows = (allSheets, t) => {
   return rows;
 };
 
-const writeCsv = (outDir, name, rows) => fs.writeFileSync(path.join(outDir, name), csv(rows));
+const writeCsv = (outDir: string, name: string, rows: Row[]) => fs.writeFileSync(path.join(outDir, name), csv(rows));
 
+export type { Cell, Row };
 export { csv, cutListRow, cutListRows, sheetLayoutRows, sawCutRows, writeCsv, grainText };

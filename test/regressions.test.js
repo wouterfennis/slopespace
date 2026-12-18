@@ -11,7 +11,7 @@ import makeSheetLayout from '../src/sheet-layout.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.js';
 import os from 'node:os';
-import { makePartsList } from '../src/output/parts-list.js';
+import { makePartsList } from '../src/output/parts-list.ts';
 import { prism, fitIsometric, explodedView } from '../src/svg.ts';
 import { hardwareParams } from '../src/hardware.ts';
 import drawSection from '../src/pages/section.ts';

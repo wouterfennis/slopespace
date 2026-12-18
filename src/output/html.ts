@@ -1,13 +1,34 @@
 import { escapeXml } from '../svg.ts';
-import { cutListRow } from './csv.js';
-import { sheetCountParams } from './sheet-count.js';
+import { cutListRow } from './csv.ts';
+import { sheetCountParams } from './sheet-count.ts';
 import { DENSITY, ASSUMED_CONTENTS_KG } from '../constants.ts';
+import type { Assembly } from './assembly.ts';
+import type { Row } from './csv.ts';
+import type { WeightTable } from './weight.ts';
+import type { Model, Nesting, Settings, Translator } from '../types.ts';
 
-const table = (header, rows) =>
+/** A drawn sheet, ready for the book. */
+interface PageSvg {
+  fileName: string;
+  svg: string;
+  title: string;
+}
+
+const table = (header: Row, rows: Row[]) =>
   `<table><thead><tr>${header.map((cell) => `<th>${escapeXml(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeXml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
 // Text page with the weight per plywood type and thickness, and per drawer the empty weight and the load left over.
-function weightPage({ weightTable, sheetLength, sheetWidth, t }) {
+function weightPage({
+  weightTable,
+  sheetLength,
+  sheetWidth,
+  t,
+}: {
+  weightTable: WeightTable;
+  sheetLength: number;
+  sheetWidth: number;
+  t: Translator;
+}) {
   const { formatNumber } = t;
   const { thicknesses, slideLoad, rows } = weightTable;
   const bookType = rows.find((row) => row.density === DENSITY);
@@ -51,7 +72,25 @@ function weightPage({ weightTable, sheetLength, sheetWidth, t }) {
 }
 
 // The drawing book as a single HTML file (A3 landscape, text and drawing sheets).
-function makeHtml({ settings, model, partsList, assembly, weightTable, nesting, pageSvgs, t }) {
+function makeHtml({
+  settings,
+  model,
+  partsList,
+  assembly,
+  weightTable,
+  nesting,
+  pageSvgs,
+  t,
+}: {
+  settings: Settings;
+  model: Model;
+  partsList: Row[];
+  assembly: Assembly;
+  weightTable: WeightTable;
+  nesting: Nesting;
+  pageSvgs: PageSvg[];
+  t: Translator;
+}) {
   const { sheetLength, sheetWidth } = settings;
   const { parts } = model;
   const { steps, notes } = assembly;
@@ -95,4 +134,5 @@ ${pageSvgs.map((page) => `<div class="page">${page.svg}</div>`).join('\n')}
 </body></html>`;
 }
 
+export type { PageSvg };
 export { makeHtml };

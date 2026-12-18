@@ -198,3 +198,10 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   `ExplodedItem`) live in `svg.ts`, the part drawing types (`PartDrawing`, `Hole`, ...) in `pages/parts.ts`. Object
   literals inside a conditional spread get no contextual type, so they use `satisfies`. `ExplodedItem.number` is
   optional: the overview draws without callouts. Inner helpers of the pages are still untyped until `strict`.
+  Layer 6 done: `src/output/*.ts`. Output-only types stay in their module (`DrawerWeights`/`WeightTable` in `weight.ts`,
+  `Row` in `csv.ts`, `Assembly`, `PageSvg`).
+- **Bug found, not fixed yet (needs its own commit with a test):** `renderPdf` passes `detached` to `execFile`, but
+  `execFile` does not pass it on to `spawn` (checked in the Node 26 source), so Chromium never gets its own process
+  group. On a timeout, `killGroup`'s `process.kill(-pid)` fails silently and Chromium's helper processes can keep
+  running (Linux and the container; not Windows). Fix: start Chromium with `spawn` and `detached`, with a test that
+  the timeout path kills the group.

@@ -4,7 +4,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { renderPdf, findChromium, buildArgs } from '../src/output/pdf.js';
+import { renderPdf, findChromium, buildArgs } from '../src/output/pdf.ts';
 import { createTranslator } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.js';
 

@@ -4,11 +4,26 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFile as nodeExecFile } from 'node:child_process';
+import type { ChildProcess, ExecFileOptions } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import type { Translator } from '../types.ts';
+
+interface FindOptions {
+  env?: NodeJS.ProcessEnv;
+  platform?: NodeJS.Platform;
+  exists?: (file: string) => boolean;
+}
+interface RenderOptions {
+  htmlFile: string;
+  pdfFile: string;
+  t: Translator;
+  chromium?: string | null;
+  execFile?: typeof nodeExecFile;
+}
 
 const TIMEOUT_MS = 60 * 1000;
 const COMMAND_NAMES = ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable', 'chrome'];
-const WINDOWS_PATHS = [
+const WINDOWS_PATHS: [variable: string, rest: string][] = [
   ['ProgramFiles', 'Google/Chrome/Application/chrome.exe'],
   ['ProgramFiles(x86)', 'Google/Chrome/Application/chrome.exe'],
   ['ProgramFiles', 'Microsoft/Edge/Application/msedge.exe'],
@@ -20,13 +35,14 @@ const MAC_PATHS = [
 ];
 
 // Path of a Chromium-based browser, or null. CHROMIUM_PATH wins; otherwise PATH and well-known locations.
-function findChromium({ env = process.env, platform = process.platform, exists = fs.existsSync } = {}) {
+function findChromium({ env = process.env, platform = process.platform, exists = fs.existsSync }: FindOptions = {}):
+  string | null {
   if (env.CHROMIUM_PATH) {
     return exists(env.CHROMIUM_PATH) ? env.CHROMIUM_PATH : null;
   }
   const extension = platform === 'win32' ? '.exe' : '';
   const searchPath = (env.PATH || env.Path || '').split(path.delimiter).filter(Boolean);
-  const candidates = [];
+  const candidates: string[] = [];
   for (const directory of searchPath) {
     for (const name of COMMAND_NAMES) {
       candidates.push(path.join(directory, name + extension));
@@ -46,7 +62,15 @@ function findChromium({ env = process.env, platform = process.platform, exists =
 }
 
 // Fixed command line arguments; the profile directory keeps a running browser from taking over the job.
-function buildArgs({ htmlFile, pdfFile, profileDir }) {
+function buildArgs({
+  htmlFile,
+  pdfFile,
+  profileDir,
+}: {
+  htmlFile: string;
+  pdfFile: string;
+  profileDir: string;
+}): string[] {
   return [
     '--headless',
     // The container has no user namespaces for the sandbox. Safe here: only our own generated local HTML is opened.
@@ -60,7 +84,7 @@ function buildArgs({ htmlFile, pdfFile, profileDir }) {
 }
 
 // Stops the helper processes Chromium left behind after the main process was killed.
-function killGroup(child) {
+function killGroup(child: ChildProcess | undefined) {
   if (!child?.pid || process.platform === 'win32') {
     return;
   }
@@ -73,7 +97,13 @@ function killGroup(child) {
 
 // Writes pdfFile from htmlFile. Rejects with an Error whose message is meant for the user.
 // execFile and chromium can be replaced (tests).
-async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), execFile = nodeExecFile }) {
+async function renderPdf({
+  htmlFile,
+  pdfFile,
+  t,
+  chromium = findChromium(),
+  execFile = nodeExecFile,
+}: RenderOptions): Promise<void> {
   if (!chromium) {
     throw new Error(t('pdf.error.noChromium'));
   }
@@ -81,23 +111,29 @@ async function renderPdf({ htmlFile, pdfFile, t, chromium = findChromium(), exec
   const args = buildArgs({ htmlFile, pdfFile: path.resolve(pdfFile), profileDir });
   // A file from an earlier run (or a partial one from a failed run) must never pass for the result of this run.
   fs.rmSync(pdfFile, { force: true });
+  // Meant to give Chromium its own process group (not on Windows), so a timeout can stop its helper processes too.
+  // Known bug (plan 09): execFile does not pass detached on to spawn, so this has no effect and killGroup finds no
+  // group. @types/node rightly leaves detached out of ExecFileOptions; the wider type keeps today's behaviour.
+  const options: ExecFileOptions & { detached: boolean } = {
+    timeout: TIMEOUT_MS,
+    windowsHide: true,
+    detached: process.platform !== 'win32',
+  };
   try {
-    await new Promise((resolve, reject) => {
-      // Own process group (not on Windows) so a timeout can stop Chromium's helper processes too.
+    await new Promise<void>((resolve, reject) => {
       // Declared before the call: the callback reads child and may run before execFile returns (as in the tests).
-      let child;
+      let child: ChildProcess;
       // eslint-disable-next-line prefer-const
-      child = execFile(
-        chromium,
-        args,
-        { timeout: TIMEOUT_MS, windowsHide: true, detached: process.platform !== 'win32' },
-        (error) => {
-          if (error?.killed) {
-            killGroup(child);
-          }
-          error ? reject(error) : resolve();
-        },
-      );
+      child = execFile(chromium, args, options, (error) => {
+        if (error?.killed) {
+          killGroup(child);
+        }
+        if (error) {
+          reject(error);
+        } else {
+          resolve();
+        }
+      });
     });
   } catch (error) {
     fs.rmSync(pdfFile, { force: true });

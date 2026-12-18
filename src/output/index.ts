@@ -2,16 +2,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Svg } from '../svg.ts';
 import { PAGE_WIDTH, PAGE_HEIGHT, frame } from '../page.ts';
-import { cutListRows, sheetLayoutRows, sawCutRows, writeCsv } from './csv.js';
-import { weights, weightTable } from './weight.js';
-import { makePartsList } from './parts-list.js';
-import { makeAssembly } from './assembly.js';
-import { makeHtml } from './html.js';
-import { CSV_FILES, bookFile } from './files.js';
-import { sheetCountParams } from './sheet-count.js';
+import { cutListRows, sheetLayoutRows, sawCutRows, writeCsv } from './csv.ts';
+import { weights, weightTable } from './weight.ts';
+import { makePartsList } from './parts-list.ts';
+import { makeAssembly } from './assembly.ts';
+import { makeHtml } from './html.ts';
+import { CSV_FILES, bookFile } from './files.ts';
+import { sheetCountParams } from './sheet-count.ts';
+import type { PageSvg } from './html.ts';
+import type { Model, Nesting, Page, Settings, Translator } from '../types.ts';
+
+/** The model, sheet layout and translator of one language run. */
+interface Run {
+  model: Model;
+  nesting: Nesting;
+  t: Translator;
+}
 
 // File name of a drawing sheet: "03-side-section-profile.svg".
-const pageFileName = (pageNumber, title) =>
+const pageFileName = (pageNumber: number, title: string) =>
   `${String(pageNumber).padStart(2, '0')}-${title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -19,9 +28,26 @@ const pageFileName = (pageNumber, title) =>
 
 // Draws all sheets and writes the SVGs, CSVs and the drawing book to outDir.
 // csvSource ({ model, nesting, t }) is the English version of the data: the CSV files are always English.
-function writeOutput({ settings, model, pages, nesting, outDir, verbose, quiet, t, csvSource }) {
+function writeOutput({
+  settings,
+  model,
+  pages,
+  nesting,
+  outDir,
+  verbose,
+  quiet,
+  t,
+  csvSource,
+}: Run & {
+  settings: Settings;
+  pages: Page[];
+  outDir: string;
+  verbose: boolean;
+  quiet: boolean;
+  csvSource: Run;
+}) {
   const total = pages.length;
-  const pageSvgs = pages.map((page, index) => {
+  const pageSvgs = pages.map((page, index): PageSvg => {
     const svg = new Svg(PAGE_WIDTH, PAGE_HEIGHT, t.formatNumber);
     page.draw(svg);
     frame(svg, page.title, page.scale, index + 1, total, settings.date, t);

@@ -12,11 +12,23 @@ import {
   DIMENSION_STEP,
 } from '../constants.ts';
 import { hardwareParams } from '../hardware.ts';
+import type { Row } from './csv.ts';
+import type { Drawer, Model, Nesting, Settings, Translator } from '../types.ts';
 
 const DRAWERS = 2;
 
 // Hardware and material: [[header], [item, quantity, remark], ...]
-function makePartsList({ settings, model, nesting, t }) {
+function makePartsList({
+  settings,
+  model,
+  nesting,
+  t,
+}: {
+  settings: Settings;
+  model: Model;
+  nesting: Nesting;
+  t: Translator;
+}): Row[] {
   const { sheetLength, sheetWidth } = settings;
   const hardware = hardwareParams(t.formatNumber);
   const {
@@ -31,11 +43,11 @@ function makePartsList({ settings, model, nesting, t }) {
   } = model;
   const drawers = [cabinet.lowerDrawer, cabinet.upperDrawer];
   // Both sides of a drawer: screws into the drawer front and into the drawer back panel.
-  const drawerCornerScrews = (drawer) =>
+  const drawerCornerScrews = (drawer: Drawer) =>
     2 * cornerScrewPositions(drawer.height).length + 2 * cornerScrewPositions(drawer.backHeight).length;
   const cabinetScrews = 2 * jointHeights.reduce((sum, height) => sum + jointScrewsAt(height).length, 0);
   const cornerScrews = drawers.reduce((sum, drawer) => sum + drawerCornerScrews(drawer), 0);
-  const screwsAlong = (length) => Math.round(length / SCREW_PITCH);
+  const screwsAlong = (length: number) => Math.round(length / SCREW_PITCH);
   // Back panel: one row along every cabinet joint (base, top if any) and one along both side edges.
   const backPanelScrews =
     jointHeights.length * screwsAlong(part('backPanel').length) + 2 * screwsAlong(backPanelLength);
@@ -47,7 +59,7 @@ function makePartsList({ settings, model, nesting, t }) {
   const boltLength = Math.ceil((FRONT_THICKNESS + THICKNESS + BOLT_EXTRA_LENGTH) / DIMENSION_STEP) * DIMENSION_STEP;
   // The top (if any) is placed on a spacer block as high as the inside of the cabinet.
   const hasTop = model.hasTop;
-  const withSpare = (needed, spare) => [needed + spare, t('partsList.needPlusSpare', { needed })];
+  const withSpare = (needed: number, spare: number): Row => [needed + spare, t('partsList.needPlusSpare', { needed })];
   return [
     [t('partsList.col.item'), t('csv.col.quantity'), t('csv.col.remark')],
     [t('partsList.plywood18', { sheetLength, sheetWidth }), nesting.sheets18.length, t('partsList.seeLayout')],

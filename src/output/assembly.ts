@@ -11,9 +11,27 @@ import {
   FRONT_PANEL_SCREWS,
 } from '../constants.ts';
 import { hardwareParams } from '../hardware.ts';
+import type { DrawerWeights } from './weight.ts';
+import type { Drawer, Model, Settings, Translator } from '../types.ts';
+
+/** Assembly steps and points of attention for the book. */
+interface Assembly {
+  steps: string[];
+  notes: string[];
+}
 
 // Assembly steps and points of attention as lines of text. Part numbers come from the model (numberOf).
-function makeAssembly({ settings, model, weight, t }) {
+function makeAssembly({
+  settings,
+  model,
+  weight,
+  t,
+}: {
+  settings: Settings;
+  model: Model;
+  weight: DrawerWeights;
+  t: Translator;
+}): Assembly {
   const { formatNumber } = t;
   const hardware = hardwareParams(formatNumber);
   const { installation, flatDepth } = settings;
@@ -27,7 +45,7 @@ function makeAssembly({ settings, model, weight, t }) {
     base: jointScrewsAt(THICKNESS / 2).length,
     top: jointScrewsAt(cabinet.height - THICKNESS / 2).length,
   };
-  const battenPositions = (drawer) => drawer.battenPositions.join(` ${t('common.and')} `);
+  const battenPositions = (drawer: Drawer) => drawer.battenPositions.join(` ${t('common.and')} `);
   const steps = [
     t(upperDrawer.isSloped ? 'assembly.step.cut' : 'assembly.step.cutNoDrawerPair', {
       sideWallNumber: numberOf('sideWall'),
@@ -148,4 +166,5 @@ function makeAssembly({ settings, model, weight, t }) {
   return { steps, notes };
 }
 
+export type { Assembly };
 export { makeAssembly };

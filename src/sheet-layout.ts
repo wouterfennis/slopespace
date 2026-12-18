@@ -1,5 +1,5 @@
 import { makeItems, checkItemsFit, pack } from './nesting.ts';
-import { CSV_FILES } from './output/files.js';
+import { CSV_FILES } from './output/files.ts';
 import { THICKNESS, THICKNESS_9 } from './constants.ts';
 import type { Svg } from './svg.ts';
 import type { Nesting, PageContext, SheetEntry, SheetLayout } from './types.ts';
