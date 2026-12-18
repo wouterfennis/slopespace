@@ -1,5 +1,5 @@
-import { DENSITY, PLYWOOD_TYPES, SLIDE_MIN_LOAD_KG, THICKNESS, THICKNESS_9, FRONT_THICKNESS } from '../constants.js';
-import { area } from '../util.js';
+import { DENSITY, PLYWOOD_TYPES, SLIDE_MIN_LOAD_KG, THICKNESS, THICKNESS_9, FRONT_THICKNESS } from '../constants.ts';
+import { area } from '../util.ts';
 
 // Weight (kg) per m² of plywood with the given density (kg/m³) and thickness (mm).
 const kilogramsPerSquareMetre = (density, thickness) => (density * thickness) / 1000;

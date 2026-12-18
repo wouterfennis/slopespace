@@ -1,7 +1,7 @@
 // Usage: node generate.js [dimensions.json] [outdir] [--lang nl|en] [--pdf] [--verbose]
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadConfig, makeSettings } from './src/config.js';
+import { loadConfig, makeSettings } from './src/config.ts';
 import { buildModel } from './src/model/index.js';
 import { makeRegister } from './src/page.js';
 import sheetLayout from './src/sheet-layout.js';

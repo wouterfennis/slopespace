@@ -7,7 +7,7 @@ import {
   GROOVE_OFFSET,
   DIMENSION_STEP,
   BATTEN_HEIGHT,
-} from '../constants.js';
+} from '../constants.ts';
 import { drawerSideOutline } from './cabinet.js';
 
 // Parts that are out of sight or where the grain does not matter may be rotated on the sheet. All other parts have

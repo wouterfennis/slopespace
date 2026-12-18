@@ -1,6 +1,6 @@
 import { makeItems, checkItemsFit, pack } from './nesting.js';
 import { CSV_FILES } from './output/files.js';
-import { THICKNESS, THICKNESS_9 } from './constants.js';
+import { THICKNESS, THICKNESS_9 } from './constants.ts';
 
 // Fill colours of the parts on the sheet layout, by part number.
 const PALETTE = [

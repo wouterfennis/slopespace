@@ -6,9 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { generate } from '../generate.js';
-import * as constants from '../src/constants.js';
-import { minFlatDepth, compartmentRange } from '../src/limits.js';
-import { getAtPath, setAtPath } from '../src/util.js';
+import * as constants from '../src/constants.ts';
+import { minFlatDepth, compartmentRange } from '../src/limits.ts';
+import { getAtPath, setAtPath } from '../src/util.ts';
 import { createTranslator, LOCALES, DEFAULT_LOCALE } from '../src/i18n/index.js';
 import { renderPdf as defaultRenderPdf, findChromium } from '../src/output/pdf.js';
 import { pdfFileName, bookFile } from '../src/output/files.js';
@@ -58,7 +58,7 @@ const FIELDS = [
   ],
 ];
 
-// Fixed design values shown (read-only) under the form: [label key, value with unit]. Read from src/constants.js.
+// Fixed design values shown (read-only) under the form: [label key, value with unit]. Read from src/constants.ts.
 const FIXED = [
   ['site.fixed.thick', `${constants.THICKNESS} mm`],
   ['site.fixed.thin', `${constants.THICKNESS_9} mm`],

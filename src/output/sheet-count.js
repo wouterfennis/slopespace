@@ -1,4 +1,4 @@
-import { THICKNESS, THICKNESS_9 } from '../constants.js';
+import { THICKNESS, THICKNESS_9 } from '../constants.ts';
 
 // "1 sheet of 18 mm" / "2 sheets of 18 mm" (singular or plural, per language).
 const sheetCount = (t, count, thickness) => t.plural(count, 'sheets.one', 'sheets.other', { thickness });

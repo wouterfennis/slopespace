@@ -9,7 +9,7 @@ import {
   GAP,
   SIDE_CLEARANCE,
   BATTEN_HEIGHT,
-} from '../constants.js';
+} from '../constants.ts';
 
 const SLIDE_COLOR = '#c0392b';
 

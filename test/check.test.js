@@ -1,11 +1,11 @@
 // Check measurements sheet: where to measure in the installation space and what the room and the cabinet need there.
 import test from 'node:test';
 import assert from 'node:assert';
-import { makeSettings } from '../src/config.js';
+import { makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.js';
 import { checkMeasurements } from '../src/model/check.js';
 import { createTranslator } from '../src/i18n/index.js';
-import { FRONT_THICKNESS, CHECK_MAX_STATIONS } from '../src/constants.js';
+import { FRONT_THICKNESS, CHECK_MAX_STATIONS } from '../src/constants.ts';
 import { dimensions } from './helpers.js';
 
 const t = createTranslator('en');

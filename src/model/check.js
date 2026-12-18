@@ -3,7 +3,7 @@
 //
 // Coordinates on the site: depth from the front of the opening (= front of the drawer front panels), height above the
 // floor. The cabinet stands on the floor, so its height above the floor is its height above its own underside.
-import { FRONT_THICKNESS, BACK_PANEL_CLEARANCE, DIMENSION_STEP, CHECK_STEP, CHECK_MAX_STATIONS } from '../constants.js';
+import { FRONT_THICKNESS, BACK_PANEL_CLEARANCE, DIMENSION_STEP, CHECK_STEP, CHECK_MAX_STATIONS } from '../constants.ts';
 
 function checkMeasurements(settings, model) {
   const { installation } = settings;

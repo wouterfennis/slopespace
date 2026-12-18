@@ -10,8 +10,8 @@ import {
   THICKNESS,
   FRONT_THICKNESS,
   DIMENSION_STEP,
-} from '../constants.js';
-import { hardwareParams } from '../hardware.js';
+} from '../constants.ts';
+import { hardwareParams } from '../hardware.ts';
 
 const DRAWERS = 2;
 

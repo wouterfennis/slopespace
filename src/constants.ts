@@ -1,4 +1,5 @@
 // Fixed design choices (mm unless stated otherwise). Dimensions chosen by the user are in dimensions.json.
+import type { MessageKey } from './types.ts';
 
 const THICKNESS = 18; // thickness of the "thick" plywood
 const THICKNESS_9 = 9; // thickness of the "thin" plywood (back panel, drawer bottoms)
@@ -42,7 +43,7 @@ const FRONT_PANEL_SCREWS = 8;
 const FRONT_PANEL_SCREW_MAX_PITCH = 185;
 const FRONT_PANEL_SCREW_END_MARGIN = 100; // at least this far from both ends of the drawer front
 // Cabinet joints: screws from the side wall into the end grain of base and top, spread over the depth.
-const JOINT_SCREW_ROWS = [
+const JOINT_SCREW_ROWS: [fromDepth: number, count: number, margin: number][] = [
   // [from this panel depth (mm), number of screws, distance of the outer screws from front and back]
   [600, 5, 50],
   [300, 3, 50],
@@ -76,7 +77,7 @@ const CHECK_MAX_STATIONS = 10; // at most this many height measuring points
 // birch: Metsä Wood and WISA datasheets (9 mm 6.1, 18 mm 12.2 kg/m²); okoume: 18 mm board 1250 × 610 of 6.9 kg;
 // poplar: 18 mm sheet 2440 × 1220 of 24.9 kg; falcata (lightweight): 9 and 18 mm sheets 2440 × 1220 of 10.7 and 21.4 kg;
 // softwood: spruce from the Metsä Wood and WISA datasheets (460); pine 18 mm sheets 2440 × 1220 of 22.5 to 29.1 kg (500).
-const PLYWOOD_TYPES = [
+const PLYWOOD_TYPES: { key: MessageKey; density: number }[] = [
   // key = translation key of the name
   { key: 'plywood.birch', density: 680 },
   { key: 'plywood.okoume', density: 500 },
@@ -86,7 +87,7 @@ const PLYWOOD_TYPES = [
   { key: 'plywood.falcata', density: 400 },
 ];
 const DENSITY = PLYWOOD_TYPES[0].density; // kg/m³ plywood the book calculates with (birch)
-const ASSUMED_CONTENTS_KG = [10, 20]; // assumed weight of clothes in a drawer (low, high)
+const ASSUMED_CONTENTS_KG: [low: number, high: number] = [10, 20]; // assumed weight of clothes in a drawer (low, high)
 
 export {
   THICKNESS,

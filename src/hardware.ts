@@ -1,9 +1,11 @@
 // Screw, bolt and drill sizes as named text parameters, formatted for the language (4.5×50 / 4,5×50).
-// Every text that mentions hardware gets its sizes from here, so they always follow src/constants.js.
-import { SCREWS, HANDLE_BOLT, SLIDE_MIN_LOAD_KG, SQUARENESS_TOLERANCE } from './constants.js';
+// Every text that mentions hardware gets its sizes from here, so they always follow src/constants.ts.
+import { SCREWS, HANDLE_BOLT, SLIDE_MIN_LOAD_KG, SQUARENESS_TOLERANCE } from './constants.ts';
+import type { Translator } from './types.ts';
 
-function hardwareParams(formatNumber) {
-  const screwSize = (screw) => `${formatNumber(screw.diameter)}×${formatNumber(screw.length)}`;
+function hardwareParams(formatNumber: Translator['formatNumber']) {
+  const screwSize = (screw: { diameter: number; length: number }) =>
+    `${formatNumber(screw.diameter)}×${formatNumber(screw.length)}`;
   return {
     cabinetScrew: screwSize(SCREWS.cabinet),
     cabinetPilotHole: formatNumber(SCREWS.cabinet.pilotHole),

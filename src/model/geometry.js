@@ -1,5 +1,5 @@
 // Geometry of the installation space, the sloped roof and the sloped back panel. The single source for these
-// formulas: the model and the form limits (limits.js) both use it.
+// formulas: the model and the form limits (limits.ts) both use it.
 //
 // Coordinates: x along the width, y = depth from the front of the cabinet (the drawer front panels are at
 // y = -FRONT_THICKNESS), z = height from the bottom of the cabinet.
@@ -10,7 +10,7 @@ import {
   HEIGHT_CLEARANCE,
   BACK_PANEL_CLEARANCE,
   DRAWER_SIDE_CLEARANCE,
-} from '../constants.js';
+} from '../constants.ts';
 
 // installation: { width, height, depth } of the installation space; flatDepth: flat part of the ceiling (0 = none).
 function makeGeometry(installation, flatDepth) {

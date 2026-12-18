@@ -1,7 +1,7 @@
 // Sheet with the check measurements for the installation space: where to measure before sawing and what to find.
 import { DIMENSION_COLOR } from '../svg.js';
 import { COLORS } from '../page.js';
-import { SIDE_CLEARANCE } from '../constants.js';
+import { SIDE_CLEARANCE } from '../constants.ts';
 import { checkMeasurements } from '../model/check.js';
 
 const ROW_HEIGHT = 21;

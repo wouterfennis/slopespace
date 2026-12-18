@@ -9,7 +9,7 @@ import { dimensions, generate, files } from './helpers.js';
 const ROOT = path.join(import.meta.dirname, '..');
 const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
 
-// All .js files with source code that may call t('...').
+// All .js and .ts files with source code that may call t('...').
 function sourceFiles(dir = ROOT, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (['node_modules', '.git', 'example', 'out', 'uitvoer', 'test', 'i18n'].includes(entry.name)) {
@@ -18,7 +18,7 @@ function sourceFiles(dir = ROOT, out = []) {
     const entryPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       sourceFiles(entryPath, out);
-    } else if (entry.name.endsWith('.js') && !entryPath.includes(path.join('scripts', ''))) {
+    } else if (/\.(js|ts)$/.test(entry.name) && !entryPath.includes(path.join('scripts', ''))) {
       out.push(entryPath);
     }
   }

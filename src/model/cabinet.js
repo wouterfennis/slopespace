@@ -9,7 +9,7 @@ import {
   DRAWER_SIDE_CLEARANCE,
   DIMENSION_STEP,
   BATTEN_TWO_FROM_DEPTH,
-} from '../constants.js';
+} from '../constants.ts';
 import { minFlatDepth } from './geometry.js';
 
 const roundToStep = (value) => Math.round(value / DIMENSION_STEP) * DIMENSION_STEP;

@@ -93,7 +93,7 @@ snapshots and `example/` stay unchanged.
 ### 9.3 Domain types
 New `src/types.ts`, written from the code rather than guessed:
 - `Dimensions`: the validated shape of `dimensions.json` (`installation`, `ceiling`, `layout`, `slides`, `sheet`,
-  optional `project`, `drawers`). `src/config.js` returns it.
+  optional `project`, `drawers`). `src/config.ts` returns it.
 - **Validate at the edge, trust inside.** Parsed JSON (from the file and from the site form) is `unknown`. Only
   `config` narrows it to `Dimensions`, and it rejects what does not fit. Code after `config` takes `Dimensions` or
   `Settings` and does not check the input again. Checks that `config` does not cover yet move into `config` (with a
@@ -181,3 +181,7 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   JavaScript. Found while writing the types, for 9.4: `Part.grain`/`number` and `SheetEntry.percent` are added after
   the object is created, and `SheetLayout.order` after packing, so the types mark `percent` and `order` optional for
   now. Making `loadConfig`/`validate` go from `unknown` to `Dimensions` is part of 9.4 (`config.ts`).
+- **9.4 in progress.** Layer 1 done: `constants`, `util`, `hardware`, `limits`, `config` are `.ts`. `loadConfig` parses
+  to `unknown` and `validate` is an assertion function (`asserts config is Dimensions`), the one place where input
+  becomes trusted. The i18n test now also scans `.ts` files for used keys. `limits.ts` has a third
+  `@ts-expect-error` for the translator's `locale`, which goes with layer 2 (i18n).

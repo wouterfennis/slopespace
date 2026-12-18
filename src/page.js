@@ -1,4 +1,4 @@
-import { THICKNESS, THICKNESS_9 } from './constants.js';
+import { THICKNESS, THICKNESS_9 } from './constants.ts';
 // ================= page frame =================
 const PAGE_WIDTH = 1485;
 const PAGE_HEIGHT = 1050;

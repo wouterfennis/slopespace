@@ -1,5 +1,7 @@
 import fs from 'node:fs';
-import { getAtPath } from './util.js';
+import { getAtPath } from './util.ts';
+import type { Tree } from './util.ts';
+import type { Dimensions, Settings, Translator } from './types.ts';
 
 const REQUIRED_SECTIONS = ['installation', 'ceiling', 'layout', 'slides', 'sheet'];
 const OPTIONAL_SECTIONS = ['project', 'drawers'];
@@ -17,17 +19,18 @@ const POSITIVE_FIELDS = [
 ];
 
 // Reads and validates the dimensions file. Writes nothing and does not read process.argv.
-function loadConfig(file, t) {
-  const config = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+function loadConfig(file: string, t: Translator): Dimensions {
+  const config: unknown = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
   validate(config, t);
   return config;
 }
 
-const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isFiniteNumber = (value) => Number.isFinite(value);
+const isObject = (value: unknown): value is Tree =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isFiniteNumber = (value: unknown): value is number => Number.isFinite(value);
 
 // A date in the form YYYY-MM-DD that exists in the calendar.
-function isCalendarDate(text) {
+function isCalendarDate(text: unknown): text is string {
   if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
     return false;
   }
@@ -36,7 +39,8 @@ function isCalendarDate(text) {
 }
 
 // The input is an object with the required sections, and the optional sections (when present) are objects too.
-function validateSections(config, t) {
+// Afterwards the required sections are objects; an optional one is an object or undefined.
+function validateSections(config: unknown, t: Translator): asserts config is { [section: string]: Tree } {
   if (!isObject(config)) {
     throw new Error(t('config.error.notObject'));
   }
@@ -53,7 +57,8 @@ function validateSections(config, t) {
 }
 
 // Checks the form of the input. Checks that need the geometry (does it fit?) are in the model.
-function validate(config, t) {
+// The only place where unknown input becomes Dimensions: code after this trusts the input.
+function validate(config: unknown, t: Translator): asserts config is Dimensions {
   validateSections(config, t);
   for (const keyPath of POSITIVE_FIELDS) {
     const value = getAtPath(config, keyPath);
@@ -71,13 +76,14 @@ function validate(config, t) {
   if (config.project?.date !== undefined && !isCalendarDate(config.project.date)) {
     throw new Error(t('config.error.date'));
   }
-  if (flatDepth >= config.installation.depth) {
+  // installation.depth is a positive number: checked with POSITIVE_FIELDS above.
+  if (flatDepth >= (config.installation.depth as number)) {
     throw new Error(t('config.error.flatDepth'));
   }
 }
 
 // The validated input in the form the rest of the code uses.
-function makeSettings(config) {
+function makeSettings(config: Dimensions): Settings {
   return {
     config,
     installation: { ...config.installation },

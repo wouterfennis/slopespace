@@ -4,7 +4,7 @@
 // - run time (this test): the declared type lists every key the object really has, so no field is missing from it.
 import test from 'node:test';
 import assert from 'node:assert';
-import { makeSettings } from '../src/config.js';
+import { makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.js';
 import { checkMeasurements } from '../src/model/check.js';
 import { makeRegister } from '../src/page.js';

@@ -7,7 +7,7 @@ import {
   HEIGHT_CLEARANCE,
   SIDE_CLEARANCE,
   BACK_PANEL_CLEARANCE,
-} from '../constants.js';
+} from '../constants.ts';
 import { COLORS } from '../page.js';
 
 const SECTION_HEIGHT = 75; // height of the horizontal section (through the lower drawer)

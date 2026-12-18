@@ -14,13 +14,13 @@ import {
   FRONT_PANEL_SCREWS,
   SCREWS,
   HANDLE_BOLT,
-} from '../constants.js';
-import { hardwareParams } from '../hardware.js';
+} from '../constants.ts';
+import { hardwareParams } from '../hardware.ts';
 
 const SLIDE_COLOR = '#c0392b';
 const GROOVE_COLOR = '#2c7';
 const PANEL_COLOR = '#555';
-// Drawn hole radii (mm) by kind of hole, from the hole diameters in src/constants.js.
+// Drawn hole radii (mm) by kind of hole, from the hole diameters in src/constants.ts.
 const HOLE = {
   sideWall: SCREWS.cabinet.clearanceHole / 2,
   shelf: SCREWS.cabinet.pilotHole / 2,

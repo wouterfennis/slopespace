@@ -1,4 +1,4 @@
-// Screw positions. All rules come from src/constants.js; the counts in the parts list and the texts follow from these.
+// Screw positions. All rules come from src/constants.ts; the counts in the parts list and the texts follow from these.
 import {
   JOINT_SCREW_ROWS,
   CORNER_SCREW_EDGE,
@@ -7,7 +7,7 @@ import {
   FRONT_PANEL_SCREWS,
   FRONT_PANEL_SCREW_MAX_PITCH,
   FRONT_PANEL_SCREW_END_MARGIN,
-} from '../constants.js';
+} from '../constants.ts';
 
 // `count` positions evenly spread over `span`, starting at `first` (both ends included).
 const spread = (first, span, count) => Array.from({ length: count }, (_, i) => first + (i * span) / (count - 1));

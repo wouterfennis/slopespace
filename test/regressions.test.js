@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import * as constants from '../src/constants.js';
-import { loadConfig, validate, makeSettings } from '../src/config.js';
+import * as constants from '../src/constants.ts';
+import { loadConfig, validate, makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.js';
 import { makeRegister } from '../src/page.js';
 import makeSheetLayout from '../src/sheet-layout.js';
@@ -13,7 +13,7 @@ import { dimensions, generate } from './helpers.js';
 import os from 'node:os';
 import { makePartsList } from '../src/output/parts-list.js';
 import { prism, fitIsometric, explodedView } from '../src/svg.js';
-import { hardwareParams } from '../src/hardware.js';
+import { hardwareParams } from '../src/hardware.ts';
 import drawSection from '../src/pages/section.js';
 import drawViews from '../src/pages/views.js';
 import drawExplodedCabinet from '../src/pages/exploded-cabinet.js';
@@ -364,7 +364,7 @@ test('texts follow the constants and the model instead of fixed numbers', () => 
 });
 
 test('no fixed design numbers left in the catalogue texts that come from constants', () => {
-  // Values that live in src/constants.js must reach the texts as parameters, never as literals.
+  // Values that live in src/constants.ts must reach the texts as parameters, never as literals.
   const catalog = catalogs.en;
   const offenders = Object.entries(catalog).filter(([, text]) =>
     /\b(18|9) mm (and|plywood|with|,)|\b160 mm|\b(8|2) (screws|holes|per batten)|\b3 mm (gap|below)|\b40 mm high|\b45 mm (wide|slides)/.test(
@@ -375,7 +375,7 @@ test('no fixed design numbers left in the catalogue texts that come from constan
 });
 
 test('no screw, bolt or drill sizes left in the catalogue texts', () => {
-  // Screw sizes (4.5×50), hole diameters (Ø3.5), bolt threads (M4) and slide ratings come from src/constants.js.
+  // Screw sizes (4.5×50), hole diameters (Ø3.5), bolt threads (M4) and slide ratings come from src/constants.ts.
   const hardwareLiteral = /\d+(?:[.,]\d+)?×\d+|Ø\s?\d|\bM\d|≥ ?\d+ kg/;
   for (const locale of ['en', 'nl']) {
     const catalog = catalogs[locale];

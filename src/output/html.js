@@ -1,7 +1,7 @@
 import { escapeXml } from '../svg.js';
 import { cutListRow } from './csv.js';
 import { sheetCountParams } from './sheet-count.js';
-import { DENSITY, ASSUMED_CONTENTS_KG } from '../constants.js';
+import { DENSITY, ASSUMED_CONTENTS_KG } from '../constants.ts';
 
 const table = (header, rows) =>
   `<table><thead><tr>${header.map((cell) => `<th>${escapeXml(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeXml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;

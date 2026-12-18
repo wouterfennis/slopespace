@@ -3,7 +3,7 @@
 // outlines inside their bounding box, every piece on a sheet, and drawings without NaN.
 import test from 'node:test';
 import assert from 'node:assert';
-import { validate, makeSettings } from '../src/config.js';
+import { validate, makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.js';
 import { makeRegister, PAGE_WIDTH, PAGE_HEIGHT } from '../src/page.js';
 import makeSheetLayout from '../src/sheet-layout.js';

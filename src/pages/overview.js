@@ -1,5 +1,5 @@
 import { fitIsometric, rectangleYZ, prism, explodedView } from '../svg.js';
-import { THICKNESS, THICKNESS_9, FRONT_THICKNESS, HANDLE_SPACING, HANDLE_LENGTH, GAP } from '../constants.js';
+import { THICKNESS, THICKNESS_9, FRONT_THICKNESS, HANDLE_SPACING, HANDLE_LENGTH, GAP } from '../constants.ts';
 import { COLORS } from '../page.js';
 
 const HANDLE_COLOR = '#8d949b';

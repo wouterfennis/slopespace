@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { dimensions, generate, files } from './helpers.js';
-import * as constants from '../src/constants.js';
+import * as constants from '../src/constants.ts';
 import { escapeXml } from '../src/svg.js';
 
 test('default dimensions: all files are created and clean', () => {

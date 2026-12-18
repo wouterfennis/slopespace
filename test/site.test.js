@@ -4,8 +4,8 @@ import assert from 'node:assert';
 import { createServer, fromAcceptLanguage } from '../site/server.js';
 import { dimensions } from './helpers.js';
 import fs from 'node:fs';
-import * as constants from '../src/constants.js';
-import { minFlatDepth, compartmentRange } from '../src/limits.js';
+import * as constants from '../src/constants.ts';
+import { minFlatDepth, compartmentRange } from '../src/limits.ts';
 
 // Form body for the default dimensions, with optional changes: formBody(['slides.lengthUpper', 500]).
 function formBody(...changes) {

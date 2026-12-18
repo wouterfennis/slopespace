@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash, Edit
 ---
 Check that the documentation matches the code:
 
-- README: the `dimensions.json` table against `dimensions.json` and `src/config.js`; list of output files and number of sheets against `example/`; Docker/site explanation against `Dockerfile`, `docker-compose.yml`, `site/server.js`; npm scripts against `package.json`.
+- README: the `dimensions.json` table against `dimensions.json` and `src/config.ts`; list of output files and number of sheets against `example/`; Docker/site explanation against `Dockerfile`, `docker-compose.yml`, `site/server.js`; npm scripts against `package.json`.
 - CONTRIBUTING.md and CLAUDE.md: commands, structure and rules still correct; referenced files exist.
 - `notes.md`: design decisions and numbers (weight, slide lengths) against what the generator now computes.
 - `plans/00-overzicht.md`: status current.

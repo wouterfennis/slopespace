@@ -9,9 +9,9 @@ import {
   BATTEN_HEIGHT,
   SCREWS_PER_BATTEN,
   FRONT_PANEL_SCREWS,
-} from '../constants.js';
+} from '../constants.ts';
 import { COLORS } from '../page.js';
-import { hardwareParams } from '../hardware.js';
+import { hardwareParams } from '../hardware.ts';
 
 export default function drawExplodedDrawers({ model, addPage, t }) {
   const { cabinet, drawerSideProfile, numberOf, part, hasBattens } = model;

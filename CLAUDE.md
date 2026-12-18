@@ -23,7 +23,7 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 - `npm run site` – web server (`site/server.js`), also shipped as a Docker image (Podman works too).
 
 ## Structure
-- `src/config.js` reads/validates dimensions · `src/model/` computes everything (geometry, cabinet, parts, screws) · `src/limits.js` form limits for the site · `src/constants.js` fixed design choices · `src/i18n/` translator and text catalogues
+- `src/config.ts` reads/validates dimensions · `src/model/` computes everything (geometry, cabinet, parts, screws) · `src/limits.ts` form limits for the site · `src/constants.ts` fixed design choices · `src/i18n/` translator and text catalogues
 - `src/pages/*` drawing sheets · `src/svg.js`, `src/page.js` drawing helpers · `src/output/*` CSV/HTML/PDF (headless Chromium)/parts list/weight/assembly
 - `src/nesting.js`, `src/sheet-layout.js` sheet layout and saw cuts
 - `test/` unit, sensitivity, smoke and snapshot tests; `test/snapshot/*.csv` are the expected outputs
@@ -31,7 +31,7 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 - `plans/` improvement plans (history and ongoing work) · `notes.md` design decisions and open risks
 
 ## Rules you must not break
-1. **No hardcoded dimensions or numbers in texts/drawings.** Derive them from the model; fixed design choices belong in `src/constants.js`.
+1. **No hardcoded dimensions or numbers in texts/drawings.** Derive them from the model; fixed design choices belong in `src/constants.ts`.
 2. **Behaviour changes need a test.** A bugfix gets a test that fails without the fix.
 3. **Change snapshots deliberately only.** A differing snapshot is a suspected bug first. Only after verifying, run `npm run test:update` and explain what changes and why.
 4. **If output for the default dimensions changes, run `npm run example` and commit `example/` in the same commit.** The README images point to it.

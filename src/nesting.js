@@ -1,4 +1,4 @@
-import { area } from './util.js';
+import { area } from './util.ts';
 
 // Sheet layout without drawing: parts -> sheets with positions and saw cuts.
 // All positions in mm from the top-left corner of the sheet (x along the length, y across the width).

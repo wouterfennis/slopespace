@@ -135,16 +135,16 @@ working; the script prints a warning and uses them as the English keys.
 > installation space (profile, wall and skirting) before you cut, and check the load capacity of the slides. Use at
 > your own risk; see the [license](LICENSE).
 
-Fixed assumptions in the code (see [src/constants.js](src/constants.js)):
+Fixed assumptions in the code (see [src/constants.ts](src/constants.ts)):
 
 - 2 mm clearance on each side and 2 mm in height; drawer fronts sit 9 mm in front of the cabinet.
-- Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints. The drawer bottom sits in a groove (9 wide × 8 deep, 8 mm from the lower edge; `GROOVE_DEPTH` / `GROOVE_OFFSET` in `src/constants.js`) in the two sides, the front panel and the back panel of the drawer, so those need a router or dado blade.
+- Cabinet of 18 mm plywood; back panel and drawer bottoms of 9 mm; screwed joints. The drawer bottom sits in a groove (9 wide × 8 deep, 8 mm from the lower edge; `GROOVE_DEPTH` / `GROOVE_OFFSET` in `src/constants.ts`) in the two sides, the front panel and the back panel of the drawer, so those need a router or dado blade.
 - No divider between the drawers: the slides hang from the side walls. The side walls are held by the base, the top (if any) and the sloped back panel.
 - Sloped back panel, 3 mm below the ceiling, in one piece over the full width.
 - Wedge-shaped drawers: the sides follow the roof slope with 10 mm clearance; ball-bearing slides 45 mm high.
-- Overlay drawer fronts of 9 mm plywood (`FRONT_THICKNESS` in `src/constants.js`), glued and screwed (4×25 from the inside) onto the 18 mm front of the drawer box, with a 3 mm gap at the boundary between the drawers; two handle bars per drawer, 160 mm centre to centre.
+- Overlay drawer fronts of 9 mm plywood (`FRONT_THICKNESS` in `src/constants.ts`), glued and screwed (4×25 from the inside) onto the 18 mm front of the drawer box, with a 3 mm gap at the boundary between the drawers; two handle bars per drawer, 160 mm centre to centre.
 - Weights calculated with birch plywood of 680 kg/m³ and 10 to 20 kg of clothes per drawer. The page "Weight and load capacity"
-  compares birch, okoume, pine, poplar, spruce and falcata (`PLYWOOD_TYPES` in `src/constants.js`, guide values from manufacturer and
+  compares birch, okoume, pine, poplar, spruce and falcata (`PLYWOOD_TYPES` in `src/constants.ts`, guide values from manufacturer and
   shop data) and shows how much load is left per drawer with slides of 45 kg per pair (`SLIDE_MIN_LOAD_KG`).
 
 Derived from your dimensions (so not fixed): the bevel angle of base and top, the thickness of the sloped
@@ -187,11 +187,11 @@ No module writes anything or reads arguments when loaded: everything is a functi
 
 | File                  | Contents                                                                                                                                                                                                                                                                                            |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/config.js`       | `loadConfig` (read and validate `dimensions.json`) and `makeSettings` (the input in the form the code uses)                                                                                                                                                                                         |
-| `src/constants.js`    | Fixed design choices: sheet thickness, clearances, slide height, screw pitch, density, ...                                                                                                                                                                                                          |
+| `src/config.ts`       | `loadConfig` (read and validate `dimensions.json`) and `makeSettings` (the input in the form the code uses)                                                                                                                                                                                         |
+| `src/constants.ts`    | Fixed design choices: sheet thickness, clearances, slide height, screw pitch, density, ...                                                                                                                                                                                                          |
 | `src/model/`          | `buildModel(settings, t)` (`index.js`): `geometry.js` (installation space, roof, back panel; shared with the form limits), `cabinet.js` (cabinet, drawers, front panels), `parts.js` (the list of parts), `screws.js` (screw positions), `check.js` (check measurements for the installation space) |
-| `src/limits.js`       | Limits of the form fields on the website, found by asking the model                                                                                                                                                                                                                                 |
-| `src/util.js`         | `area`, `getAtPath`, `setAtPath`                                                                                                                                                                                                                                                                    |
+| `src/limits.ts`       | Limits of the form fields on the website, found by asking the model                                                                                                                                                                                                                                 |
+| `src/util.ts`         | `area`, `getAtPath`, `setAtPath`                                                                                                                                                                                                                                                                    |
 | `src/i18n/`           | `createTranslator(locale)` and the Dutch/English text catalogues (`nl.js`, `en.js`)                                                                                                                                                                                                                 |
 | `src/svg.js`          | SVG drawing helpers: dimension lines, isometry, exploded views, legends                                                                                                                                                                                                                             |
 | `src/page.js`         | Page frame and the sheet register (`makeRegister`)                                                                                                                                                                                                                                                  |

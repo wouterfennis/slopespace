@@ -1,16 +1,16 @@
 // Unit tests for individual functions. Modules write nothing when loaded, so this works without a process or files.
 import test from 'node:test';
 import assert from 'node:assert';
-import { makeSettings } from '../src/config.js';
+import { makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.js';
 import { makeRegister } from '../src/page.js';
 import makeSheetLayout from '../src/sheet-layout.js';
-import { area } from '../src/util.js';
+import { area } from '../src/util.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.js';
 import { dimensions, generate } from './helpers.js';
 import fs from 'node:fs';
 import path from 'node:path';
-import * as constants from '../src/constants.js';
+import * as constants from '../src/constants.ts';
 import { pair, sawCuts } from '../src/nesting.js';
 import { weights, weightTable } from '../src/output/weight.js';
 

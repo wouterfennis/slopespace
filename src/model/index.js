@@ -1,5 +1,5 @@
-// All derived dimensions and parts for the given settings (see config.js: makeSettings).
-import { THICKNESS } from '../constants.js';
+// All derived dimensions and parts for the given settings (see config.ts: makeSettings).
+import { THICKNESS } from '../constants.ts';
 import { makeGeometry } from './geometry.js';
 import { buildCabinet, drawerSideProfile } from './cabinet.js';
 import { buildParts } from './parts.js';

@@ -1,7 +1,7 @@
 import { fitIsometric, explodedView, legend } from '../svg.js';
 import { COLORS } from '../page.js';
-import { THICKNESS, SCREW_PITCH } from '../constants.js';
-import { hardwareParams } from '../hardware.js';
+import { THICKNESS, SCREW_PITCH } from '../constants.ts';
+import { hardwareParams } from '../hardware.ts';
 
 const EXPLODE_DISTANCE = 200; // how far the panels are moved out
 const BACK_PANEL_DISTANCE = 260;

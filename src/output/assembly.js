@@ -9,8 +9,8 @@ import {
   GROOVE_DEPTH,
   GROOVE_OFFSET,
   FRONT_PANEL_SCREWS,
-} from '../constants.js';
-import { hardwareParams } from '../hardware.js';
+} from '../constants.ts';
+import { hardwareParams } from '../hardware.ts';
 
 // Assembly steps and points of attention as lines of text. Part numbers come from the model (numberOf).
 function makeAssembly({ settings, model, weight, t }) {
