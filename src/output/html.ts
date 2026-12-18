@@ -14,8 +14,15 @@ interface PageSvg {
   title: string;
 }
 
-const table = (header: Row, rows: Row[]) =>
-  `<table><thead><tr>${header.map((cell) => `<th>${escapeXml(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeXml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const tableCell = (cell: Row[number], tag: 'th' | 'td') => `<${tag}>${escapeXml(cell)}</${tag}>`;
+const tableRow = (cells: Row, tag: 'th' | 'td') => {
+  const content = cells.map((cell) => tableCell(cell, tag)).join('');
+  return `<tr>${content}</tr>`;
+};
+const table = (header: Row, rows: Row[]) => {
+  const body = rows.map((row) => tableRow(row, 'td')).join('');
+  return `<table><thead>${tableRow(header, 'th')}</thead><tbody>${body}</tbody></table>`;
+};
 
 // Text page with the weight per plywood type and thickness, and per drawer the empty weight and the load left over.
 function weightPage({

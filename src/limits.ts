@@ -1,7 +1,7 @@
 // Limits of the form fields for the website. The model stays the authority: the compartment range is found by asking
 // the model which values it accepts, so the form never suggests a value the generator refuses.
 import { THICKNESS, MIN_COMPARTMENT } from './constants.ts';
-import { makeGeometry, minFlatDepth } from './model/geometry.ts';
+import { makeGeometry } from './model/geometry.ts';
 import { buildModel } from './model/index.ts';
 import { validate, makeSettings } from './config.ts';
 import { createTranslator } from './i18n/index.ts';
@@ -46,4 +46,5 @@ function compartmentRange(config: Dimensions): [number, number] {
   return [min, max];
 }
 
-export { minFlatDepth, compartmentRange, geometricCompartmentRange };
+export { minFlatDepth } from './model/geometry.ts';
+export { compartmentRange, geometricCompartmentRange };

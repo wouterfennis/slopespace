@@ -137,9 +137,9 @@ async function renderPdf({
     if (failure) {
       throw failure;
     }
-  } catch (caught) {
+  } catch (error_) {
     // killed: execFile stopped the browser at the timeout.
-    const error = caught as Error & { killed?: boolean };
+    const error = error_ as Error & { killed?: boolean };
     fs.rmSync(pdfFile, { force: true });
     throw new Error(
       t('pdf.error.failed', { message: error.killed ? t('pdf.error.timeout') : error.message.split('\n')[0] }),

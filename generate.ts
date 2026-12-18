@@ -120,8 +120,8 @@ async function main(argv: string[]) {
       await renderPdf({ htmlFile: path.join(outDir, bookFile(t)), pdfFile, t });
       console.log(t('cli.pdf', { file: pdfFile }));
     }
-  } catch (caught) {
-    const error = caught as Error;
+  } catch (error_) {
+    const error = error_ as Error;
     // Errors about the dimensions are meant for the user: no stack trace.
     console.error(t ? t('cli.error', { message: error.message }) : `Error: ${error.message}`);
     if (process.env.DEBUG) {
@@ -133,7 +133,7 @@ async function main(argv: string[]) {
 
 // main handles its own errors and exits with status 1.
 if (import.meta.main) {
-  void main(process.argv.slice(2));
+  await main(process.argv.slice(2));
 }
 
 export { generate };

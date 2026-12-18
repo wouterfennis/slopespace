@@ -49,7 +49,8 @@ const DIMENSION_COLOR = '#1a4fa0';
 // Drawing options (all optional): stroke, strokeWidth, fill, dash; for text also size, anchor, weight, rotation,
 // halo (white outline behind the text, default on).
 class Svg {
-  static count = 0;
+  // Numbers the hatch pattern of each drawing, so drawings in one HTML page do not share it.
+  static #count = 0;
   elements: string[] = [];
   formatNumber: Translator['formatNumber'];
   width: number;
@@ -59,16 +60,15 @@ class Svg {
     this.formatNumber = formatNumber;
     this.width = width;
     this.height = height;
-    this.id = ++Svg.count;
+    this.id = ++Svg.#count;
   }
   raw(markup: string) {
     this.elements.push(markup);
   }
   strokeAttributes(options: DrawOptions) {
-    const stroke = options.stroke === undefined ? '#111' : options.stroke;
-    return `stroke="${stroke}" stroke-width="${options.strokeWidth || 1}" fill="${options.fill || 'none'}"${
-      options.dash ? ` stroke-dasharray="${options.dash}"` : ''
-    } stroke-linejoin="round"`;
+    const stroke = options.stroke ?? '#111';
+    const dash = options.dash ? ` stroke-dasharray="${options.dash}"` : '';
+    return `stroke="${stroke}" stroke-width="${options.strokeWidth || 1}" fill="${options.fill || 'none'}"${dash} stroke-linejoin="round"`;
   }
   line(x1: number, y1: number, x2: number, y2: number, options: DrawOptions = {}) {
     this.raw(
@@ -81,9 +81,8 @@ class Svg {
     );
   }
   polygon(points: Polygon, options: DrawOptions = {}) {
-    this.raw(
-      `<polygon points="${points.map((point) => `${point[0].toFixed(2)},${point[1].toFixed(2)}`).join(' ')}" ${this.strokeAttributes(options)}/>`,
-    );
+    const coordinates = points.map(([x, y]) => [x.toFixed(2), y.toFixed(2)].join(',')).join(' ');
+    this.raw(`<polygon points="${coordinates}" ${this.strokeAttributes(options)}/>`);
   }
   circle(x: number, y: number, radius: number, options: DrawOptions = {}) {
     this.raw(
@@ -160,14 +159,16 @@ class Svg {
       `<text transform="translate(${((startX + endX) / 2).toFixed(1)},${((startY + endY) / 2).toFixed(1)}) rotate(${angle.toFixed(1)})" font-size="${options.size || 12}" text-anchor="middle" dy="-3" fill="${DIMENSION_COLOR}" stroke="#fff" stroke-width="3.5" paint-order="stroke">${escapeXml(label)}</text>`,
     );
   }
+  // The drawn elements, with the shared hatch pattern renamed to this drawing's own.
+  body() {
+    const hatch = `url(#hatch${this.id})`;
+    return this.elements.join('').split('url(#hatch)').join(hatch);
+  }
   toString() {
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.width} ${this.height}" font-family="Arial, Helvetica, sans-serif">` +
       `<defs><pattern id="hatch${this.id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#444" stroke-width="1"/></pattern></defs>` +
-      `<rect width="${this.width}" height="${this.height}" fill="#fff"/>${this.elements
-        .join('')
-        .split('url(#hatch)')
-        .join(`url(#hatch${this.id})`)}</svg>`
+      `<rect width="${this.width}" height="${this.height}" fill="#fff"/>${this.body()}</svg>`
     );
   }
 }
