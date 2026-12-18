@@ -12,7 +12,7 @@ import { getAtPath, setAtPath } from '../src/util.ts';
 import { createTranslator, LOCALES, DEFAULT_LOCALE } from '../src/i18n/index.ts';
 import { renderPdf as defaultRenderPdf, findChromium } from '../src/output/pdf.ts';
 import { pdfFileName, bookFile } from '../src/output/files.ts';
-import { inlineMark } from './logo.ts';
+import { inlineMark } from '../src/logo.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Tree } from '../src/util.ts';
 import type { Dimensions, Locale, MessageKey, Translator } from '../src/types.ts';

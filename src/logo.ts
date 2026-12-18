@@ -1,5 +1,5 @@
 // The Slopespace mark: the profile of a sloped roof (wood) over two stepped drawers on the floor (ink). The single
-// definition for the website header and the README files in docs/branding (scripts/build-logo.ts).
+// definition for the website header, the drawing book (title block and text pages) and the README files in docs/branding (scripts/build-logo.ts).
 // Geometry on a 48 x 48 grid; the handles are cut out of the drawers, so the background shows through.
 
 /** Attributes that colour a part of the mark. */
@@ -31,5 +31,26 @@ function inlineMark(label: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="40" height="40" ${SVG_ATTRS} role="img" aria-label="${label}">${geometry(paint, 'slopespace-handles')}\n</svg>`;
 }
 
-export type { Paint };
-export { COLORS, geometry, SVG_ATTRS, inlineMark };
+/** Where and how to draw the mark on paper. */
+interface PrintMarkOptions {
+  size: number;
+  /** Must be unique within the document: the book inlines every sheet in one HTML file. */
+  maskId: string;
+  label: string;
+  /** Position when nested in a drawing. */
+  x?: number;
+  y?: number;
+  /** Class when standalone. */
+  className?: string;
+}
+
+// Mark in the fixed light colours, for paper: the title block of the drawing sheets and the text pages of the book.
+function printMark({ size, maskId, label, x, y, className }: PrintMarkOptions): string {
+  const paint: Paint = (role, property) => `${property}="${COLORS.light[role]}"`;
+  const position = x === undefined ? '' : ` x="${x}" y="${y}"`;
+  const classAttribute = className ? ` class="${className}"` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg"${position}${classAttribute} viewBox="0 0 48 48" width="${size}" height="${size}" ${SVG_ATTRS} role="img" aria-label="${label}">${geometry(paint, maskId)}\n</svg>`;
+}
+
+export type { Paint, PrintMarkOptions };
+export { COLORS, geometry, SVG_ATTRS, inlineMark, printMark };

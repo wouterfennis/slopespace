@@ -176,6 +176,7 @@ export default {
   'explodedDrawers.front': 'Front panel: glue, plus {screws} screws {frontPanelScrew} from the inside.',
   'explodedDrawers.titleLower': 'Exploded view of the lower drawer',
   'explodedDrawers.titleUpper': 'Exploded view of the upper drawer',
+  'frame.disclaimer': 'Not physically tested · build a trial drawer first · use at your own risk',
   'frame.page': 'Page {pageNumber}/{total}',
   'frame.scale': 'Scale {scale} · {date}',
   'frame.subtitle': 'All dimensions in mm · {thickness} mm and {thinThickness} mm plywood · screwed joints',

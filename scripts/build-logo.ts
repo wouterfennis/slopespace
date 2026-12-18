@@ -1,9 +1,9 @@
-// Writes the logo files in docs/branding from the mark in site/logo.ts and the outlined name in
+// Writes the logo files in docs/branding from the mark in src/logo.ts and the outlined name in
 // docs/branding/wordmark.json. Usage: npm run logo. A test fails when the committed files are out of date.
 import fs from 'node:fs';
 import path from 'node:path';
-import { COLORS, geometry, SVG_ATTRS } from '../site/logo.ts';
-import type { Paint } from '../site/logo.ts';
+import { COLORS, geometry, SVG_ATTRS } from '../src/logo.ts';
+import type { Paint } from '../src/logo.ts';
 
 const DIR = path.join(import.meta.dirname, '..', 'docs', 'branding');
 const NAME = 'Slopespace';
