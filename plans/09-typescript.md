@@ -185,3 +185,7 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   to `unknown` and `validate` is an assertion function (`asserts config is Dimensions`), the one place where input
   becomes trusted. The i18n test now also scans `.ts` files for used keys. `limits.ts` has a third
   `@ts-expect-error` for the translator's `locale`, which goes with layer 2 (i18n).
+  Layer 2 done: `src/i18n/*.ts`. `createTranslator` takes a `string` (command line, cookie, browser) and narrows it
+  to `Locale`; `t` only accepts a `MessageKey`. `nl.ts` `satisfies Record<MessageKey, string>`, so tsc refuses a
+  missing or extra Dutch key. The `locale` workarounds in `limits.ts` and `test/types.test.ts` are gone. Typing the
+  translator found a bug, fixed in its own commit: `--lang constructor` crashed instead of "Unknown language".

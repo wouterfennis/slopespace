@@ -4,11 +4,10 @@ import { THICKNESS, MIN_COMPARTMENT } from './constants.ts';
 import { makeGeometry, minFlatDepth } from './model/geometry.js';
 import { buildModel } from './model/index.js';
 import { validate, makeSettings } from './config.ts';
-import { createTranslator } from './i18n/index.js';
+import { createTranslator } from './i18n/index.ts';
 import type { Dimensions, Installation, Translator } from './types.ts';
 
 // Only to build the model; its texts are not shown.
-// @ts-expect-error JavaScript infers locale as string, not Locale (until i18n is TypeScript, plan 09 phase 9.4).
 const translator: Translator = createTranslator('en');
 
 // Range of layout.lowerCompartmentHeight the cabinet leaves room for, without looking at the slides.

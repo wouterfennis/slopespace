@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { renderPdf, findChromium, buildArgs } from '../src/output/pdf.js';
-import { createTranslator } from '../src/i18n/index.js';
+import { createTranslator } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.js';
 
 const t = createTranslator('en');

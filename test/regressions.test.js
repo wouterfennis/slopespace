@@ -8,7 +8,7 @@ import { loadConfig, validate, makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.js';
 import { makeRegister } from '../src/page.js';
 import makeSheetLayout from '../src/sheet-layout.js';
-import { createTranslator, catalogs } from '../src/i18n/index.js';
+import { createTranslator, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.js';
 import os from 'node:os';
 import { makePartsList } from '../src/output/parts-list.js';

@@ -8,7 +8,7 @@ import { buildModel } from '../src/model/index.js';
 import { makeRegister, PAGE_WIDTH, PAGE_HEIGHT } from '../src/page.js';
 import makeSheetLayout from '../src/sheet-layout.js';
 import { Svg } from '../src/svg.js';
-import { createTranslator } from '../src/i18n/index.js';
+import { createTranslator } from '../src/i18n/index.ts';
 import { dimensions } from './helpers.js';
 import drawOverview from '../src/pages/overview.js';
 import drawCheckPage from '../src/pages/check.js';

@@ -9,7 +9,7 @@ import { buildModel } from '../src/model/index.js';
 import { checkMeasurements } from '../src/model/check.js';
 import { makeRegister } from '../src/page.js';
 import makeSheetLayout from '../src/sheet-layout.js';
-import { createTranslator } from '../src/i18n/index.js';
+import { createTranslator } from '../src/i18n/index.ts';
 import { dimensions } from './helpers.js';
 import type {
   Cabinet,
@@ -157,7 +157,6 @@ function assertKnownKeys(objects: object[], list: object, name: string) {
 // The two @ts-expect-error lines are gaps in what tsc can infer from JavaScript; they go when i18n and model become
 // TypeScript (plan 09, phase 9.4), and tsc then reports the unused directive so they cannot be forgotten.
 function build(config: Dimensions) {
-  // @ts-expect-error JavaScript infers locale as string, not Locale.
   const t: Translator = createTranslator('en');
   const settings: Settings = makeSettings(config);
   // @ts-expect-error JavaScript infers outlines as any[][], not [number, number][].

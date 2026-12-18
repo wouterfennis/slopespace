@@ -6,7 +6,7 @@ import { buildModel } from './src/model/index.js';
 import { makeRegister } from './src/page.js';
 import sheetLayout from './src/sheet-layout.js';
 import { writeOutput } from './src/output/index.js';
-import { createTranslator } from './src/i18n/index.js';
+import { createTranslator } from './src/i18n/index.ts';
 import { renderPdf } from './src/output/pdf.js';
 import { bookFile, pdfFileName } from './src/output/files.js';
 import drawOverview from './src/pages/overview.js';

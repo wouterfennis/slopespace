@@ -9,7 +9,7 @@ import { generate } from '../generate.js';
 import * as constants from '../src/constants.ts';
 import { minFlatDepth, compartmentRange } from '../src/limits.ts';
 import { getAtPath, setAtPath } from '../src/util.ts';
-import { createTranslator, LOCALES, DEFAULT_LOCALE } from '../src/i18n/index.js';
+import { createTranslator, LOCALES, DEFAULT_LOCALE } from '../src/i18n/index.ts';
 import { renderPdf as defaultRenderPdf, findChromium } from '../src/output/pdf.js';
 import { pdfFileName, bookFile } from '../src/output/files.js';
 import { inlineMark } from './logo.js';

@@ -7,7 +7,7 @@ See [README.md](README.md) for usage and [CONTRIBUTING.md](CONTRIBUTING.md) for 
 ## Language
 The project is **English**: identifiers, code comments, commit messages and project docs (README, CONTRIBUTING, notes,
 plans, `.claude/`). All user-visible text (drawings, book, CSVs, messages) comes from the catalogues in
-`src/i18n/` (`nl.js`, `en.js`): never put Dutch or English prose directly in code, use `t('key', { param })` with named
+`src/i18n/` (`nl.ts`, `en.ts`): never put Dutch or English prose directly in code, use `t('key', { param })` with named
 parameters, and keep both catalogues in sync (a test checks keys and parameters). `--lang nl|en` selects the language
 (default `en`; CSV files are always English; see [plan 07](plans/07-english-and-bilingual.md) for what is left). Old commit messages stay Dutch.
 

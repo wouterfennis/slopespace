@@ -4,7 +4,7 @@ import assert from 'node:assert';
 import { makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.js';
 import { checkMeasurements } from '../src/model/check.js';
-import { createTranslator } from '../src/i18n/index.js';
+import { createTranslator } from '../src/i18n/index.ts';
 import { FRONT_THICKNESS, CHECK_MAX_STATIONS } from '../src/constants.ts';
 import { dimensions } from './helpers.js';
 

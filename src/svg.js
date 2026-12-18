@@ -1,4 +1,4 @@
-import { createTranslator } from './i18n/index.js';
+import { createTranslator } from './i18n/index.ts';
 
 // ================= svg helpers =================
 const escapeXml = (text) =>

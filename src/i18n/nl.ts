@@ -1,4 +1,7 @@
 // Dutch texts. Keys are shared with the other language; parameters are written as {name}.
+// satisfies: tsc refuses a key that en.ts does not have, or a key of en.ts that is missing here.
+import type { MessageKey } from '../types.ts';
+
 export default {
   'assembly.note.bottomCapacityNoBattens':
     'Draagvermogen van de bodem: {thickness} mm, rondom in een groef vastgezet, zonder latten. Voor zware inhoud zet je drawers.battens op true in dimensions.json (verstijvingslatten) of gebruik je een dikkere bodem.',
@@ -468,4 +471,4 @@ export default {
   'views.notes.width': 'Inbouwruimte B {roomWidth} − 2 × {sideClearance} mm speling = kast {cabinetWidth}',
   'views.section.heading': 'HORIZONTALE DOORSNEDE op {sectionHeight} mm hoogte (onderste lade)',
   'views.title': 'Vooraanzicht en horizontale doorsnede',
-};
+} satisfies Record<MessageKey, string>;

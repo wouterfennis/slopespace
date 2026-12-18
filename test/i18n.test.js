@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createTranslator, LOCALES, catalogs } from '../src/i18n/index.js';
+import { createTranslator, LOCALES, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate, files } from './helpers.js';
 
 const ROOT = path.join(import.meta.dirname, '..');

@@ -3,7 +3,7 @@
 //
 // Coordinates (see model/geometry.js): x along the width, y = depth from the front of the cabinet, z = height from
 // the bottom of the cabinet. On the sheet layout: x along the sheet length, y across the width, from the top left.
-import type en from './i18n/en.js';
+import type en from './i18n/en.ts';
 import type { Svg } from './svg.js';
 
 // ================= geometry primitives =================
@@ -48,7 +48,7 @@ export interface Settings {
 
 // ================= translation =================
 export type Locale = 'en' | 'nl';
-/** A key of the text catalogues; nl.js has the same keys (a test checks this). */
+/** A key of the text catalogues; nl.ts has the same keys (tsc and a test check this). */
 export type MessageKey = keyof typeof en;
 /** Named parameters of a text: '{name}' in the catalogue. */
 export type MessageParams = Record<string, string | number>;
