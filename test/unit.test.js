@@ -4,14 +4,14 @@ import assert from 'node:assert';
 import { makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.ts';
 import { makeRegister } from '../src/page.js';
-import makeSheetLayout from '../src/sheet-layout.js';
+import makeSheetLayout from '../src/sheet-layout.ts';
 import { area } from '../src/util.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as constants from '../src/constants.ts';
-import { pair, sawCuts } from '../src/nesting.js';
+import { pair, sawCuts } from '../src/nesting.ts';
 import { weights, weightTable } from '../src/output/weight.js';
 
 const t = createTranslator('nl');

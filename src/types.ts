@@ -288,13 +288,13 @@ export interface SheetLayout {
   placed: PlacedItem[];
   cuts: Cut[];
   /** Name of the placement order that won. */
-  order?: string;
+  order: string;
 }
 
 export interface SheetEntry {
   layout: SheetLayout;
   material: string; // e.g. '18 mm'
-  percent?: number; // share of the sheet that is used
+  percent: number; // share of the sheet that is used
 }
 
 /** Result of `makeSheetLayout`. */

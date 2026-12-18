@@ -7,7 +7,7 @@ import * as constants from '../src/constants.ts';
 import { loadConfig, validate, makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.ts';
 import { makeRegister } from '../src/page.js';
-import makeSheetLayout from '../src/sheet-layout.js';
+import makeSheetLayout from '../src/sheet-layout.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.js';
 import os from 'node:os';

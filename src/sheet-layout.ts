@@ -1,6 +1,8 @@
-import { makeItems, checkItemsFit, pack } from './nesting.js';
+import { makeItems, checkItemsFit, pack } from './nesting.ts';
 import { CSV_FILES } from './output/files.js';
 import { THICKNESS, THICKNESS_9 } from './constants.ts';
+import type { Svg } from './svg.js';
+import type { Nesting, PageContext, SheetEntry, SheetLayout } from './types.ts';
 
 // Fill colours of the parts on the sheet layout, by part number.
 const PALETTE = [
@@ -23,7 +25,7 @@ const PALETTE = [
 ];
 
 // Distributes the parts over sheets and registers the drawing sheets. Returns { sheets18, sheets9, allSheets }.
-export default function makeSheetLayout({ settings, model, addPage, t }) {
+export default function makeSheetLayout({ settings, model, addPage, t }: PageContext): Nesting {
   const { sheetLength, sheetWidth, kerf } = settings;
   const { parts } = model;
   const freeParts = parts
@@ -36,20 +38,23 @@ export default function makeSheetLayout({ settings, model, addPage, t }) {
     .join(', ');
 
   const sheet = { length: sheetLength, width: sheetWidth, kerf };
-  const itemsFor = (thickness) => {
+  const itemsFor = (thickness: number) => {
     const items = makeItems(parts, thickness, kerf, t);
     checkItemsFit(items, sheet, t);
     return items;
   };
   const sheets18 = pack(itemsFor(THICKNESS), sheet);
   const sheets9 = pack(itemsFor(THICKNESS_9), sheet);
+  // percent: share of the sheet that is used.
+  const sheetEntry = (layout: SheetLayout, material: string): SheetEntry => {
+    const usedArea = layout.placed.reduce((sum, placed) => sum + placed.area, 0);
+    return { layout, material, percent: Math.round((usedArea / (sheetLength * sheetWidth)) * 100) };
+  };
   const allSheets = [
-    ...sheets18.map((layout) => ({ layout, material: `${THICKNESS} mm` })),
-    ...sheets9.map((layout) => ({ layout, material: `${THICKNESS_9} mm` })),
+    ...sheets18.map((layout) => sheetEntry(layout, `${THICKNESS} mm`)),
+    ...sheets9.map((layout) => sheetEntry(layout, `${THICKNESS_9} mm`)),
   ];
   allSheets.forEach((entry, index) => {
-    const usedArea = entry.layout.placed.reduce((sum, placed) => sum + placed.area, 0);
-    entry.percent = Math.round((usedArea / (sheetLength * sheetWidth)) * 100);
     addPage(
       t('sheetLayout.title', { number: index + 1, count: allSheets.length, material: entry.material }),
       '1:1,8',
@@ -57,7 +62,7 @@ export default function makeSheetLayout({ settings, model, addPage, t }) {
     );
   });
 
-  function drawSheet(svg, entry, index) {
+  function drawSheet(svg: Svg, entry: SheetEntry, index: number) {
     const scale = Math.min(0.55, 1360 / sheetLength, 700 / sheetWidth);
     const originX = 40;
     const originY = 110;
@@ -109,7 +114,7 @@ export default function makeSheetLayout({ settings, model, addPage, t }) {
     const sheetRight = originX + sheetLength * scale;
     svg.dimension(originX, sheetBottom, sheetRight, sheetBottom, 24, String(sheetLength));
     svg.dimension(sheetRight, originY, sheetRight, sheetBottom, -24, String(sheetWidth));
-    const note = (offset, text) =>
+    const note = (offset: number, text: string) =>
       svg.text(originX, sheetBottom + offset, text, { anchor: 'start', size: 13, halo: false });
     note(70, t('sheetLayout.note.numbers', { file: CSV_FILES.sheetLayout }));
     note(92, t('sheetLayout.note.grain', { sheetLength, freeParts, pairParts }));

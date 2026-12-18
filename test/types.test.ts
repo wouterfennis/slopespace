@@ -8,7 +8,7 @@ import { makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.ts';
 import { checkMeasurements } from '../src/model/check.ts';
 import { makeRegister } from '../src/page.js';
-import makeSheetLayout from '../src/sheet-layout.js';
+import makeSheetLayout from '../src/sheet-layout.ts';
 import { createTranslator } from '../src/i18n/index.ts';
 import { dimensions } from './helpers.js';
 import type {

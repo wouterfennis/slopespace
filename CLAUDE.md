@@ -25,7 +25,7 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 ## Structure
 - `src/config.ts` reads/validates dimensions · `src/model/` computes everything (geometry, cabinet, parts, screws) · `src/limits.ts` form limits for the site · `src/constants.ts` fixed design choices · `src/i18n/` translator and text catalogues
 - `src/pages/*` drawing sheets · `src/svg.js`, `src/page.js` drawing helpers · `src/output/*` CSV/HTML/PDF (headless Chromium)/parts list/weight/assembly
-- `src/nesting.js`, `src/sheet-layout.js` sheet layout and saw cuts
+- `src/nesting.ts`, `src/sheet-layout.ts` sheet layout and saw cuts
 - `test/` unit, sensitivity, smoke and snapshot tests; `test/snapshot/*.csv` are the expected outputs
 - `site/logo.js` the logo mark (site header) · `docs/branding/` logo files for the README and the outlined name
 - `plans/` improvement plans (history and ongoing work) · `notes.md` design decisions and open risks

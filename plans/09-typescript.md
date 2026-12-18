@@ -192,3 +192,5 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   Layer 3 done: `src/model/*.ts`. Parts are built as `NewPart` and get `grain` and `number` in one `map` instead of
   being changed afterwards; outlines are `Polygon` (`[number, number][]`). `test/types.test.ts` needs no
   `@ts-expect-error` any more.
+  Layer 4 done: `nesting.ts`, `sheet-layout.ts`. `SheetLayout.order` and `SheetEntry.percent` are now required: `pack`
+  returns new sheets with the winning order, and each sheet entry is created with its percentage.

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { sawCuts } from '../nesting.js';
+import { sawCuts } from '../nesting.ts';
 
 // Rows -> CSV text (comma separated, BOM for Excel, quotes where needed).
 const csv = (rows) =>

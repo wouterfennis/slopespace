@@ -4,7 +4,7 @@ import path from 'node:path';
 import { loadConfig, makeSettings } from './src/config.ts';
 import { buildModel } from './src/model/index.ts';
 import { makeRegister } from './src/page.js';
-import sheetLayout from './src/sheet-layout.js';
+import sheetLayout from './src/sheet-layout.ts';
 import { writeOutput } from './src/output/index.js';
 import { createTranslator } from './src/i18n/index.ts';
 import { renderPdf } from './src/output/pdf.js';
