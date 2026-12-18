@@ -170,5 +170,5 @@ Do this after 9.4, so `tsc` lists every place that has to change.
 - **9.2 done**: `typescript` 6, `@types/node` 26 and `typescript-eslint` 8; `tsconfig.json` (`allowJs`, `strict: false` for
   now); `npm run typecheck` is part of `npm run check`; ESLint applies `typescript-eslint` to `*.ts`; Prettier, test
   and coverage globs include `.ts`. SonarQube needs no change (it analyses `.ts` in the same folders). Rule 6 in
-  CLAUDE.md, CONTRIBUTING, README and the dependency-maintenance agent are updated. Not done: adding
-  `Bash(npm run typecheck)` to the allow list in `.claude/settings.json` (the user can add it).
+  CLAUDE.md, CONTRIBUTING, README and the dependency-maintenance agent are updated, and `npm run typecheck` is on
+  the allow list in `.claude/settings.json`.
