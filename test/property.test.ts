@@ -120,8 +120,8 @@ test(`${CASES} random dimension sets: a clean error or a consistent result`, () 
       pageModules.forEach((pageModule) => pageModule(context));
       const nesting = makeSheetLayout(context);
       result = { settings, model, nesting, pages: register.pages };
-    } catch (caught) {
-      const error = caught as Error;
+    } catch (error_) {
+      const error = error_ as Error;
       assert.match(error.message, /^dimensions\.json: /, `${label}: not a user error: ${error.stack}`);
       continue;
     }
