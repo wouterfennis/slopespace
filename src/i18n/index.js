@@ -14,7 +14,8 @@ const formatters = {
 };
 
 function createTranslator(locale = DEFAULT_LOCALE) {
-  const catalog = catalogs[locale];
+  // Own properties only: 'constructor' or 'toString' are not languages.
+  const catalog = Object.hasOwn(catalogs, locale) ? catalogs[locale] : undefined;
   if (!catalog) {
     throw new Error(`Unknown language "${locale}"; supported: ${LOCALES.join(', ')}`);
   }

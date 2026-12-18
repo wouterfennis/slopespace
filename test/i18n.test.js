@@ -84,6 +84,10 @@ test('translator: fills parameters, rejects missing keys, parameters and unknown
   assert.throws(() => t('does.not.exist'), /Missing translation key/);
   assert.throws(() => t('cli.open', {}), /Missing parameter "file"/);
   assert.throws(() => createTranslator('xx'), /Unknown language/);
+  // Names of built-in object properties are not languages either.
+  for (const name of ['constructor', 'toString', '__proto__']) {
+    assert.throws(() => createTranslator(name), /Unknown language/, name);
+  }
 });
 
 test('English output: all files are created and nothing is left unfilled', () => {
