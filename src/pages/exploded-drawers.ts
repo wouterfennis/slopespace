@@ -1,4 +1,4 @@
-import { fitIsometric, rectangleYZ, explodedView, legend } from '../svg.js';
+import { fitIsometric, rectangleYZ, explodedView, legend } from '../svg.ts';
 import {
   THICKNESS,
   THICKNESS_9,
@@ -10,10 +10,11 @@ import {
   SCREWS_PER_BATTEN,
   FRONT_PANEL_SCREWS,
 } from '../constants.ts';
-import { COLORS } from '../page.js';
+import { COLORS } from '../page.ts';
 import { hardwareParams } from '../hardware.ts';
+import type { PageContext } from '../types.ts';
 
-export default function drawExplodedDrawers({ model, addPage, t }) {
+export default function drawExplodedDrawers({ model, addPage, t }: PageContext) {
   const { cabinet, drawerSideProfile, numberOf, part, hasBattens } = model;
   const hardware = hardwareParams(t.formatNumber);
 

@@ -1,5 +1,5 @@
-import { dimensionChain, callout } from '../svg.js';
-import { COLORS } from '../page.js';
+import { dimensionChain, callout } from '../svg.ts';
+import { COLORS } from '../page.ts';
 import {
   THICKNESS,
   THICKNESS_9,
@@ -16,6 +16,44 @@ import {
   HANDLE_BOLT,
 } from '../constants.ts';
 import { hardwareParams } from '../hardware.ts';
+import type { Svg } from '../svg.ts';
+import type { Drawer, MessageKey, PageContext, Part, PartId, Point, Polygon } from '../types.ts';
+
+interface Hole {
+  u: number;
+  v: number;
+  radius: number;
+  cross?: boolean; // drawn as a cross instead of a circle
+}
+/** A panel or slide behind the part, drawn as a dashed rectangle. */
+interface DashedRectangle {
+  u: number;
+  v: number;
+  width: number;
+  height: number;
+  color?: string;
+  label?: string;
+}
+interface ExtraDimension {
+  from: Point;
+  to: Point;
+  offset: number;
+  label: string;
+}
+/** What to draw on a part, in part coordinates (u along the length, v along the width, from the top left). */
+interface PartDrawing {
+  outline?: Polygon;
+  holes: Hole[];
+  dashed: DashedRectangle[];
+  notes: string[];
+  extraDimensions: ExtraDimension[];
+  chainU: number[] | null;
+  chainV: number[] | null;
+  chainVLeft: boolean;
+}
+type AddHole = (u: number, v: number, radius: number, extra?: { cross?: boolean }) => void;
+/** Fills in the drawing of one kind of part. */
+type DrawingBuilder = (id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) => void;
 
 const SLIDE_COLOR = '#c0392b';
 const GROOVE_COLOR = '#2c7';
@@ -34,7 +72,7 @@ const HOLE = {
 };
 const PARTS_PER_PAGE = 3;
 
-export default function drawPartsPages({ model, addPage, t }) {
+export default function drawPartsPages({ model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const hardware = hardwareParams(formatNumber);
   const {
@@ -53,15 +91,17 @@ export default function drawPartsPages({ model, addPage, t }) {
     hasBattens,
   } = model;
 
-  function sideWallDrawing(id, shown, drawing, hole) {
+  function sideWallDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
     drawing.outline = shown.outline;
     jointHeights.forEach((height) =>
       jointScrewsAt(height).forEach((u) => hole(u, cabinet.height - height, HOLE.sideWall)),
     );
-    [
-      [cabinet.lowerDrawer, 'parts.label.lowerSlide', 'lowerSlideHeight'],
-      [cabinet.upperDrawer, 'parts.label.upperSlide', 'upperSlideHeight'],
-    ].forEach(([drawer, labelKey, parameter]) =>
+    (
+      [
+        [cabinet.lowerDrawer, 'parts.label.lowerSlide', 'lowerSlideHeight'],
+        [cabinet.upperDrawer, 'parts.label.upperSlide', 'upperSlideHeight'],
+      ] satisfies [Drawer, MessageKey, string][]
+    ).forEach(([drawer, labelKey, parameter]) =>
       drawing.dashed.push({
         u: 0,
         v: cabinet.height - drawer.slideTop,
@@ -110,7 +150,7 @@ export default function drawPartsPages({ model, addPage, t }) {
     ];
   }
 
-  function shelfDrawing(id, shown, drawing, hole) {
+  function shelfDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
     const jointHeight = { base: jointHeights[0], top: cabinet.height - THICKNESS / 2 }[id];
     const screws = jointScrewsAt(jointHeight);
     screws.forEach((v) => {
@@ -127,7 +167,7 @@ export default function drawPartsPages({ model, addPage, t }) {
     ];
   }
 
-  function frontPanelDrawing(id, shown, drawing, hole) {
+  function frontPanelDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
     const lower = id === 'frontPanelLower';
     const frontPanel = lower ? cabinet.lowerFrontPanel : cabinet.upperFrontPanel;
     const drawer = lower ? cabinet.lowerDrawer : cabinet.upperDrawer;
@@ -169,7 +209,7 @@ export default function drawPartsPages({ model, addPage, t }) {
     ];
   }
 
-  function drawerSideDrawing(id, shown, drawing, hole) {
+  function drawerSideDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
     const drawer = id === 'drawerSideLower' ? cabinet.lowerDrawer : cabinet.upperDrawer;
     drawing.outline = shown.outline;
     // screws into the drawer front (at the front edge) and the drawer back panel (at the back edge)
@@ -224,7 +264,7 @@ export default function drawPartsPages({ model, addPage, t }) {
     ];
   }
 
-  function drawerPanelDrawing(id, shown, drawing, hole) {
+  function drawerPanelDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
     const isFront = id === 'drawerFrontLower' || id === 'drawerFrontUpper';
     const cornerScrews = cornerScrewPositions(shown.width);
     cornerScrews.forEach((v) => {
@@ -253,7 +293,7 @@ export default function drawPartsPages({ model, addPage, t }) {
     ];
   }
 
-  function drawerBottomDrawing(id, shown, drawing, hole) {
+  function drawerBottomDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
     const drawer = id === 'drawerBottomLower' ? cabinet.lowerDrawer : cabinet.upperDrawer;
     // The bottom is held by the grooves on all four sides: the outer GROOVE_DEPTH of each edge sits in a groove.
     const groove = (u, v, width, height) => drawing.dashed.push({ u, v, width, height, color: GROOVE_COLOR });
@@ -287,7 +327,7 @@ export default function drawPartsPages({ model, addPage, t }) {
     ];
   }
 
-  function backPanelDrawing(id, shown, drawing, hole) {
+  function backPanelDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
     // Screws about every SCREW_PITCH, centred in their share of the edge.
     const screwsAlong = (length) => {
       const count = Math.round(length / SCREW_PITCH);
@@ -320,7 +360,7 @@ export default function drawPartsPages({ model, addPage, t }) {
     ];
   }
 
-  function battenDrawing(id, shown, drawing, hole) {
+  function battenDrawing(id: PartId, shown: Part, drawing: PartDrawing, hole: AddHole) {
     frontPanelScrews.forEach((u) => hole(u, BATTEN_HEIGHT / 2, HOLE.batten));
     drawing.chainU = [0, ...frontPanelScrews, shown.length];
     drawing.notes = [
@@ -335,7 +375,7 @@ export default function drawPartsPages({ model, addPage, t }) {
   }
 
   // Builds the drawing of each part type, see partDrawing.
-  const PART_DRAWINGS = {
+  const PART_DRAWINGS: Record<PartId, DrawingBuilder> = {
     sideWall: sideWallDrawing,
     top: shelfDrawing,
     base: shelfDrawing,
@@ -355,9 +395,9 @@ export default function drawPartsPages({ model, addPage, t }) {
 
   // What to draw on a part, in part coordinates (u along the length, v along the width, from the top left):
   // holes, dashed rectangles (panels and slides behind it), dimension chains along u and v, extra dimensions, notes.
-  function partDrawing(id) {
+  function partDrawing(id: PartId) {
     const shown = part(id);
-    const drawing = {
+    const drawing: PartDrawing = {
       holes: [],
       dashed: [],
       notes: [],
@@ -366,12 +406,12 @@ export default function drawPartsPages({ model, addPage, t }) {
       chainV: null,
       chainVLeft: true,
     };
-    const hole = (u, v, radius, extra) => drawing.holes.push({ u, v, radius, ...extra });
+    const hole: AddHole = (u, v, radius, extra) => drawing.holes.push({ u, v, radius, ...extra });
     PART_DRAWINGS[id]?.(id, shown, drawing, hole);
     return drawing;
   }
 
-  function drawPart(svg, originX, originY, shown, maxWidth, maxHeight) {
+  function drawPart(svg: Svg, originX: number, originY: number, shown: Part, maxWidth: number, maxHeight: number) {
     const drawing = partDrawing(shown.id);
     const scale = Math.min(maxWidth / shown.length, maxHeight / shown.width, 1.0);
     const toX = (u) => originX + u * scale;

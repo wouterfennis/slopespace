@@ -1,7 +1,7 @@
 import { makeItems, checkItemsFit, pack } from './nesting.ts';
 import { CSV_FILES } from './output/files.js';
 import { THICKNESS, THICKNESS_9 } from './constants.ts';
-import type { Svg } from './svg.js';
+import type { Svg } from './svg.ts';
 import type { Nesting, PageContext, SheetEntry, SheetLayout } from './types.ts';
 
 // Fill colours of the parts on the sheet layout, by part number.

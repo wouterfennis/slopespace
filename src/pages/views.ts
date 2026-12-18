@@ -8,12 +8,13 @@ import {
   SIDE_CLEARANCE,
   BACK_PANEL_CLEARANCE,
 } from '../constants.ts';
-import { COLORS } from '../page.js';
+import { COLORS } from '../page.ts';
+import type { PageContext } from '../types.ts';
 
 const SECTION_HEIGHT = 75; // height of the horizontal section (through the lower drawer)
 const HANDLE_DRAWN_HEIGHT = 12;
 
-export default function drawViews({ settings, model, addPage, t }) {
+export default function drawViews({ settings, model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { backPanelHorizontalThickness, roofAngle, space, ceilingDepthAt, backPanelInnerAt, cabinet, hasTop } = model;

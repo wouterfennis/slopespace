@@ -1,15 +1,19 @@
 import { THICKNESS, THICKNESS_9 } from './constants.ts';
+import type { Svg } from './svg.ts';
+import type { AddPage, Page, Translator } from './types.ts';
 // ================= page frame =================
 const PAGE_WIDTH = 1485;
 const PAGE_HEIGHT = 1050;
 // Register of sheets: every sheet module calls addPage; the order of the calls is the order in the book.
 function makeRegister() {
-  const pages = [];
-  const addPage = (title, scale, draw) => pages.push({ title, scale, draw });
+  const pages: Page[] = [];
+  const addPage: AddPage = (title, scale, draw) => {
+    pages.push({ title, scale, draw });
+  };
   return { pages, addPage };
 }
 // Border and title block of a drawing sheet.
-function frame(svg, title, scale, pageNumber, total, date, t) {
+function frame(svg: Svg, title: string, scale: string, pageNumber: number, total: number, date: string, t: Translator) {
   svg.rect(12, 12, PAGE_WIDTH - 24, PAGE_HEIGHT - 24, { strokeWidth: 1.5 });
   const blockWidth = 440;
   const blockHeight = 66;

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.ts';
-import { makeRegister } from '../src/page.js';
+import { makeRegister } from '../src/page.ts';
 import makeSheetLayout from '../src/sheet-layout.ts';
 import { area } from '../src/util.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';

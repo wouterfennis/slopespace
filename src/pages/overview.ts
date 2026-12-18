@@ -1,12 +1,14 @@
-import { fitIsometric, rectangleYZ, prism, explodedView } from '../svg.js';
+import { fitIsometric, rectangleYZ, prism, explodedView } from '../svg.ts';
+import type { ExplodedItem } from '../svg.ts';
 import { THICKNESS, THICKNESS_9, FRONT_THICKNESS, HANDLE_SPACING, HANDLE_LENGTH, GAP } from '../constants.ts';
-import { COLORS } from '../page.js';
+import { COLORS } from '../page.ts';
+import type { PageContext } from '../types.ts';
 
 const HANDLE_COLOR = '#8d949b';
 const HANDLE_BAR_DEPTH = 10; // drawn thickness of the handle bar and its posts
 const HANDLE_POST_LENGTH = 18; // drawn distance between the handle bar and the front panel
 
-export default function drawOverview({ settings, model, addPage, t }) {
+export default function drawOverview({ settings, model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, cabinet, sideWallProfile, hasTop } = model;
@@ -49,7 +51,7 @@ export default function drawOverview({ settings, model, addPage, t }) {
                   [0, cabinet.height],
                 ],
                 color: COLORS.back,
-              },
+              } satisfies ExplodedItem,
             ]
           : []),
         {

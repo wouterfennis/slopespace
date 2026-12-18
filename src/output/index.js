@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Svg } from '../svg.js';
-import { PAGE_WIDTH, PAGE_HEIGHT, frame } from '../page.js';
+import { Svg } from '../svg.ts';
+import { PAGE_WIDTH, PAGE_HEIGHT, frame } from '../page.ts';
 import { cutListRows, sheetLayoutRows, sawCutRows, writeCsv } from './csv.js';
 import { weights, weightTable } from './weight.js';
 import { makePartsList } from './parts-list.js';

@@ -1,4 +1,4 @@
-import { COLORS } from '../page.js';
+import { COLORS } from '../page.ts';
 import {
   THICKNESS,
   THICKNESS_9,
@@ -10,10 +10,12 @@ import {
   SIDE_CLEARANCE,
   BATTEN_HEIGHT,
 } from '../constants.ts';
+import type { TextOptions } from '../svg.ts';
+import type { PageContext } from '../types.ts';
 
 const SLIDE_COLOR = '#c0392b';
 
-export default function drawSection({ settings, model, addPage, t }) {
+export default function drawSection({ settings, model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, cabinet, drawerSideProfile, hasTop } = model;
@@ -196,7 +198,7 @@ export default function drawSection({ settings, model, addPage, t }) {
       t('section.dim.sideTop', { sideDepthUpper: Math.round(backPanelInnerAt(cabinet.height)) }),
     );
     // drawer back heights
-    const backLabel = { size: 11, anchor: 'start', halo: false };
+    const backLabel: TextOptions = { size: 11, anchor: 'start', halo: false };
     svg.text(
       toY(upperDrawer.depth + 24),
       toZ(upperDrawer.bottom + upperDrawer.backHeight + 14),

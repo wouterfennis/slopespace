@@ -1,7 +1,48 @@
 import { createTranslator } from './i18n/index.ts';
+import type { Model, PartId, Point, Polygon, Translator } from './types.ts';
+
+/** A point in cabinet coordinates (x, y, z). */
+type Point3 = [number, number, number];
+/** Projects a point in cabinet coordinates onto the drawing. */
+type Projection = (x: number, y: number, z: number) => Point;
+
+interface DrawOptions {
+  stroke?: string;
+  strokeWidth?: number;
+  fill?: string;
+  dash?: string;
+}
+interface TextOptions extends DrawOptions {
+  size?: number;
+  anchor?: 'start' | 'middle' | 'end';
+  weight?: string;
+  rotation?: number;
+  /** White outline behind the text; default on. */
+  halo?: boolean;
+}
+interface DimensionOptions {
+  arrow?: number; // arrow size
+  size?: number; // font size
+}
+/** A solid in an exploded view: a (y, z) outline extruded from x[0] to x[1], moved out by offset. */
+interface ExplodedItem {
+  number?: number; // part number for the callout; only needed with callouts
+  x: [number, number];
+  outline: Polygon;
+  offset?: Point3;
+  color: string;
+}
+interface PreparedItem extends ExplodedItem {
+  x0: number;
+  x1: number;
+  centre: Point3;
+  order: number;
+}
+/** Positions along x, drawn at y; or positions along y, drawn at x. */
+type ChainAxis = { toX: (position: number) => number; y: number } | { toY: (position: number) => number; x: number };
 
 // ================= svg helpers =================
-const escapeXml = (text) =>
+const escapeXml = (text: unknown) =>
   String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const DIMENSION_COLOR = '#1a4fa0';
 
@@ -9,43 +50,47 @@ const DIMENSION_COLOR = '#1a4fa0';
 // halo (white outline behind the text, default on).
 class Svg {
   static count = 0;
-  elements = [];
-  constructor(width, height, formatNumber = createTranslator().formatNumber) {
+  elements: string[] = [];
+  formatNumber: Translator['formatNumber'];
+  width: number;
+  height: number;
+  id: number;
+  constructor(width: number, height: number, formatNumber = createTranslator().formatNumber) {
     this.formatNumber = formatNumber;
     this.width = width;
     this.height = height;
     this.id = ++Svg.count;
   }
-  raw(markup) {
+  raw(markup: string) {
     this.elements.push(markup);
   }
-  strokeAttributes(options) {
+  strokeAttributes(options: DrawOptions) {
     const stroke = options.stroke === undefined ? '#111' : options.stroke;
     return `stroke="${stroke}" stroke-width="${options.strokeWidth || 1}" fill="${options.fill || 'none'}"${
       options.dash ? ` stroke-dasharray="${options.dash}"` : ''
     } stroke-linejoin="round"`;
   }
-  line(x1, y1, x2, y2, options = {}) {
+  line(x1: number, y1: number, x2: number, y2: number, options: DrawOptions = {}) {
     this.raw(
       `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" ${this.strokeAttributes(options)}/>`,
     );
   }
-  rect(x, y, width, height, options = {}) {
+  rect(x: number, y: number, width: number, height: number, options: DrawOptions = {}) {
     this.raw(
       `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${width.toFixed(2)}" height="${height.toFixed(2)}" ${this.strokeAttributes(options)}/>`,
     );
   }
-  polygon(points, options = {}) {
+  polygon(points: Polygon, options: DrawOptions = {}) {
     this.raw(
       `<polygon points="${points.map((point) => `${point[0].toFixed(2)},${point[1].toFixed(2)}`).join(' ')}" ${this.strokeAttributes(options)}/>`,
     );
   }
-  circle(x, y, radius, options = {}) {
+  circle(x: number, y: number, radius: number, options: DrawOptions = {}) {
     this.raw(
       `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${radius.toFixed(2)}" ${this.strokeAttributes(options)}/>`,
     );
   }
-  text(x, y, text, options = {}) {
+  text(x: number, y: number, text: string | number, options: TextOptions = {}) {
     this.raw(
       `<text transform="translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${options.rotation || 0})" font-size="${options.size || 13}" text-anchor="${options.anchor || 'middle'}" fill="${options.fill || '#111'}" font-weight="${options.weight || 'normal'}"${
         options.halo === false ? '' : ' stroke="#fff" stroke-width="3.5" paint-order="stroke"'
@@ -53,7 +98,15 @@ class Svg {
     );
   }
   // Dimension line between two points, `offset` px beside them, with a label. options: arrow (size), size (font).
-  dimension(x1, y1, x2, y2, offset, label, options = {}) {
+  dimension(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    offset: number,
+    label: string,
+    options: DimensionOptions = {},
+  ) {
     const deltaX = x2 - x1;
     const deltaY = y2 - y1;
     const length = Math.hypot(deltaX, deltaY);
@@ -120,7 +173,7 @@ class Svg {
 }
 
 // Arrow head with its tip at (tipX, tipY), pointing against the unit direction (directionX, directionY).
-function arrow(svg, tipX, tipY, directionX, directionY, size) {
+function arrow(svg: Svg, tipX: number, tipY: number, directionX: number, directionY: number, size: number) {
   const perpendicularX = -directionY;
   const perpendicularY = directionX;
   svg.polygon(
@@ -135,12 +188,18 @@ function arrow(svg, tipX, tipY, directionX, directionY, size) {
 
 // Chain of dimensions between consecutive positions. axis: { toX, y } for positions along x (drawn at y), or
 // { toY, x } for positions along y (drawn at x).
-function dimensionChain(svg, positions, offset, axis, options = {}) {
+function dimensionChain(
+  svg: Svg,
+  positions: number[],
+  offset: number,
+  axis: ChainAxis,
+  options: DimensionOptions = {},
+) {
   for (let i = 0; i < positions.length - 1; i++) {
     const from = positions[i];
     const to = positions[i + 1];
     const label = svg.formatNumber(to - from);
-    if (axis.toX) {
+    if ('toX' in axis) {
       svg.dimension(axis.toX(from), axis.y, axis.toX(to), axis.y, offset, label, options);
     } else {
       svg.dimension(axis.x, axis.toY(from), axis.x, axis.toY(to), offset, label, options);
@@ -150,12 +209,11 @@ function dimensionChain(svg, positions, offset, axis, options = {}) {
 
 // ================= isometric projection =================
 const COS_30 = Math.cos(Math.PI / 6);
-const makeIsometric = (scale, originX, originY) => (x, y, z) => [
-  originX + (x + y) * COS_30 * scale,
-  originY + ((x - y) * 0.5 - z) * scale,
-];
+const makeIsometric =
+  (scale: number, originX: number, originY: number): Projection =>
+  (x, y, z) => [originX + (x + y) * COS_30 * scale, originY + ((x - y) * 0.5 - z) * scale];
 // Projection that fits the box spanned by `points` into the rectangle (left, top, width, height), centred.
-function fitIsometric(points, left, top, width, height) {
+function fitIsometric(points: Point3[], left: number, top: number, width: number, height: number): Projection {
   const unitProjection = makeIsometric(1, 0, 0);
   const projected = points.map((point) => unitProjection(...point));
   const minX = Math.min(...projected.map((point) => point[0]));
@@ -170,23 +228,31 @@ function fitIsometric(points, left, top, width, height) {
   );
 }
 // Colour (#rrggbb) made lighter (factor > 1) or darker (factor < 1).
-function shade(hex, factor) {
+function shade(hex: string, factor: number): string {
   const value = Number.parseInt(hex.slice(1), 16);
   const red = (value >> 16) & 255;
   const green = (value >> 8) & 255;
   const blue = value & 255;
-  const channel = (level) => Math.max(0, Math.min(255, Math.round(level * factor)));
+  const channel = (level: number) => Math.max(0, Math.min(255, Math.round(level * factor)));
   return `#${[channel(red), channel(green), channel(blue)].map((level) => level.toString(16).padStart(2, '0')).join('')}`;
 }
 // Rectangle in the (y, z) plane.
-const rectangleYZ = (y0, z0, y1, z1) => [
+const rectangleYZ = (y0: number, z0: number, y1: number, z1: number): Polygon => [
   [y0, z0],
   [y1, z0],
   [y1, z1],
   [y0, z1],
 ];
 // Solid made by extruding a (y, z) outline from x0 to x1; only faces turned towards the viewer are drawn.
-function prism(svg, project, x0, x1, outline, color, options = {}) {
+function prism(
+  svg: Svg,
+  project: Projection,
+  x0: number,
+  x1: number,
+  outline: Polygon,
+  color: string,
+  options: { strokeWidth?: number } = {},
+) {
   const count = outline.length;
   const lineWidth = options.strokeWidth || 0.9;
   // The outward normal of an edge depends on the direction the outline runs; works for both directions.
@@ -203,7 +269,7 @@ function prism(svg, project, x0, x1, outline, color, options = {}) {
     const normalY = deltaZ * orientation;
     const normalZ = -deltaY * orientation;
     if (-normalY + normalZ > 1e-6) {
-      const face = [
+      const face: Polygon = [
         project(x0, from[0], from[1]),
         project(x1, from[0], from[1]),
         project(x1, to[0], to[1]),
@@ -221,15 +287,15 @@ function prism(svg, project, x0, x1, outline, color, options = {}) {
   );
 }
 // Part number in a circle.
-function callout(svg, point, number) {
+function callout(svg: Svg, point: Point, number: number) {
   svg.circle(point[0], point[1], 10, { fill: '#fff', stroke: '#c0392b', strokeWidth: 1.4 });
   svg.text(point[0], point[1] + 4.3, number, { size: 12, weight: 'bold', fill: '#c0392b', halo: false });
 }
 // Exploded view. items: { number, x: [x0, x1], outline (y, z), offset: [x, y, z] (moved out), color }.
 // Is solid a in front of solid b for the viewer (who looks from +x, -y and +z)? 1 = yes, -1 = no, 0 = unknown.
 // Decided by the first axis along which the two bounding boxes do not overlap.
-function inFront(a, b) {
-  const box = (item) => {
+function inFront(a: PreparedItem, b: PreparedItem) {
+  const box = (item: PreparedItem) => {
     const depths = item.outline.map((point) => point[0]);
     const heights = item.outline.map((point) => point[1]);
     return {
@@ -263,9 +329,9 @@ function inFront(a, b) {
 
 // Painter's order: an item is drawn only after every item it is in front of. The centre-based order decides
 // between items whose boxes overlap (and breaks any cycle).
-function backToFront(items) {
+function backToFront(items: PreparedItem[]) {
   const remaining = [...items].sort((a, b) => a.order - b.order);
-  const ordered = [];
+  const ordered: PreparedItem[] = [];
   while (remaining.length) {
     const next =
       remaining.find((item) => remaining.every((other) => other === item || inFront(other, item) !== -1)) ??
@@ -276,10 +342,10 @@ function backToFront(items) {
   return ordered;
 }
 
-function explodedView(svg, project, items, withCallouts = true) {
-  const prepared = items.map((item) => {
+function explodedView(svg: Svg, project: Projection, items: ExplodedItem[], withCallouts = true) {
+  const prepared = items.map((item): PreparedItem => {
     const offset = item.offset || [0, 0, 0];
-    const outline = item.outline.map((point) => [point[0] + offset[1], point[1] + offset[2]]);
+    const outline = item.outline.map((point): Point => [point[0] + offset[1], point[1] + offset[2]]);
     const centreY = outline.reduce((sum, point) => sum + point[0], 0) / outline.length;
     const centreZ = outline.reduce((sum, point) => sum + point[1], 0) / outline.length;
     const x0 = item.x[0] + offset[0];
@@ -313,7 +379,7 @@ function explodedView(svg, project, items, withCallouts = true) {
       const maxY = Math.max(...depths);
       const minZ = Math.min(...heights);
       const maxZ = Math.max(...heights);
-      let point;
+      let point: Point;
       if (maxZ - minZ <= 60 && item.x1 - item.x0 > 100) {
         point = project((item.x0 + item.x1) / 2, (minY + maxY) / 2, maxZ);
       } else if (item.x1 - item.x0 <= 20) {
@@ -327,7 +393,7 @@ function explodedView(svg, project, items, withCallouts = true) {
 }
 
 // ids: keys of the parts that appear in the legend
-const legend = (svg, x, y, ids, part, t) => {
+const legend = (svg: Svg, x: number, y: number, ids: PartId[], part: Model['part'], t: Translator) => {
   svg.text(x, y, t('legend.heading'), { anchor: 'start', size: 15, weight: 'bold', halo: false });
   ids.forEach((id, index) => {
     const shown = part(id);
@@ -341,6 +407,7 @@ const legend = (svg, x, y, ids, part, t) => {
   });
 };
 
+export type { Point3, Projection, DrawOptions, TextOptions, ExplodedItem };
 export {
   DIMENSION_COLOR,
   escapeXml,

@@ -1,12 +1,14 @@
-import { fitIsometric, explodedView, legend } from '../svg.js';
-import { COLORS } from '../page.js';
+import { fitIsometric, explodedView, legend } from '../svg.ts';
+import type { ExplodedItem } from '../svg.ts';
+import { COLORS } from '../page.ts';
 import { THICKNESS, SCREW_PITCH } from '../constants.ts';
 import { hardwareParams } from '../hardware.ts';
+import type { PageContext, PartId, Point, Polygon } from '../types.ts';
 
 const EXPLODE_DISTANCE = 200; // how far the panels are moved out
 const BACK_PANEL_DISTANCE = 260;
 
-export default function drawExplodedCabinet({ model, addPage, t }) {
+export default function drawExplodedCabinet({ model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const hardware = hardwareParams(formatNumber);
   const {
@@ -35,20 +37,20 @@ export default function drawExplodedCabinet({ model, addPage, t }) {
       800,
     );
     // Direction perpendicular to the back panel (outwards), in (y, z).
-    const backPanelNormal = [1 / Math.hypot(1, slope), slope / Math.hypot(1, slope)];
-    const shelf = (bottom, top) => [
+    const backPanelNormal: Point = [1 / Math.hypot(1, slope), slope / Math.hypot(1, slope)];
+    const shelf = (bottom: number, top: number): Polygon => [
       [0, bottom],
       [backPanelInnerAt(bottom), bottom],
       [backPanelInnerAt(top), top],
       [0, top],
     ];
-    const backPanelOutline = [
+    const backPanelOutline: Polygon = [
       [backPanelInnerAt(0), 0],
       [backPanelOuterAt(0), 0],
       [backPanelOuterAt(cabinet.height), cabinet.height],
       [backPanelInnerAt(cabinet.height), cabinet.height],
     ];
-    const betweenSides = [THICKNESS, cabinet.width - THICKNESS];
+    const betweenSides: [number, number] = [THICKNESS, cabinet.width - THICKNESS];
     explodedView(svg, project, [
       {
         number: numberOf('sideWall'),
@@ -79,7 +81,7 @@ export default function drawExplodedCabinet({ model, addPage, t }) {
               outline: shelf(cabinet.height - THICKNESS, cabinet.height),
               offset: [0, 0, EXPLODE_DISTANCE],
               color: COLORS.plywoodDark,
-            },
+            } satisfies ExplodedItem,
           ]
         : []),
       {
@@ -98,7 +100,8 @@ export default function drawExplodedCabinet({ model, addPage, t }) {
       }),
       { anchor: 'start', size: 14, halo: false },
     );
-    legend(svg, 960, 180, ['sideWall', ...(hasTop ? ['top'] : []), 'base', 'backPanel'], part, t);
+    const legendIds: PartId[] = ['sideWall', ...(hasTop ? (['top'] as const) : []), 'base', 'backPanel'];
+    legend(svg, 960, 180, legendIds, part, t);
     // Screws per corner: base and (if any) top, e.g. "5 and 2".
     const screwCounts = jointHeights.map((height) => jointScrewsAt(height).length);
     const screwCountsText =

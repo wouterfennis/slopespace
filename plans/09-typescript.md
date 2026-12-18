@@ -194,3 +194,7 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   `@ts-expect-error` any more.
   Layer 4 done: `nesting.ts`, `sheet-layout.ts`. `SheetLayout.order` and `SheetEntry.percent` are now required: `pack`
   returns new sheets with the winning order, and each sheet entry is created with its percentage.
+  Layer 5 done: `svg.ts`, `page.ts`, `pages/*.ts`. Drawing-only types (`DrawOptions`, `TextOptions`, `Projection`,
+  `ExplodedItem`) live in `svg.ts`, the part drawing types (`PartDrawing`, `Hole`, ...) in `pages/parts.ts`. Object
+  literals inside a conditional spread get no contextual type, so they use `satisfies`. `ExplodedItem.number` is
+  optional: the overview draws without callouts. Inner helpers of the pages are still untyped until `strict`.

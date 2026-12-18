@@ -1,4 +1,4 @@
-import { escapeXml } from '../svg.js';
+import { escapeXml } from '../svg.ts';
 import { cutListRow } from './csv.js';
 import { sheetCountParams } from './sheet-count.js';
 import { DENSITY, ASSUMED_CONTENTS_KG } from '../constants.ts';

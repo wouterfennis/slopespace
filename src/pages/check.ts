@@ -1,12 +1,13 @@
 // Sheet with the check measurements for the installation space: where to measure before sawing and what to find.
-import { DIMENSION_COLOR } from '../svg.js';
-import { COLORS } from '../page.js';
+import { DIMENSION_COLOR } from '../svg.ts';
+import { COLORS } from '../page.ts';
 import { SIDE_CLEARANCE } from '../constants.ts';
 import { checkMeasurements } from '../model/check.ts';
+import type { PageContext } from '../types.ts';
 
 const ROW_HEIGHT = 21;
 
-export default function drawCheckPage({ settings, model, addPage, t }) {
+export default function drawCheckPage({ settings, model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
   const { cabinet } = model;

@@ -4,7 +4,7 @@
 // Coordinates (see model/geometry.ts): x along the width, y = depth from the front of the cabinet, z = height from
 // the bottom of the cabinet. On the sheet layout: x along the sheet length, y across the width, from the top left.
 import type en from './i18n/en.ts';
-import type { Svg } from './svg.js';
+import type { Svg } from './svg.ts';
 
 // ================= geometry primitives =================
 /** A 2D point [x, y]; what x and y mean depends on the outline (see the field that holds it). */

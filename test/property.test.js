@@ -5,18 +5,18 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { validate, makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.ts';
-import { makeRegister, PAGE_WIDTH, PAGE_HEIGHT } from '../src/page.js';
+import { makeRegister, PAGE_WIDTH, PAGE_HEIGHT } from '../src/page.ts';
 import makeSheetLayout from '../src/sheet-layout.ts';
-import { Svg } from '../src/svg.js';
+import { Svg } from '../src/svg.ts';
 import { createTranslator } from '../src/i18n/index.ts';
 import { dimensions } from './helpers.js';
-import drawOverview from '../src/pages/overview.js';
-import drawCheckPage from '../src/pages/check.js';
-import drawViews from '../src/pages/views.js';
-import drawSection from '../src/pages/section.js';
-import drawExplodedCabinet from '../src/pages/exploded-cabinet.js';
-import drawExplodedDrawers from '../src/pages/exploded-drawers.js';
-import drawPartsPages from '../src/pages/parts.js';
+import drawOverview from '../src/pages/overview.ts';
+import drawCheckPage from '../src/pages/check.ts';
+import drawViews from '../src/pages/views.ts';
+import drawSection from '../src/pages/section.ts';
+import drawExplodedCabinet from '../src/pages/exploded-cabinet.ts';
+import drawExplodedDrawers from '../src/pages/exploded-drawers.ts';
+import drawPartsPages from '../src/pages/parts.ts';
 
 const CASES = 2000;
 const DRAW_EVERY = 8; // drawing all pages is slower; draw every 8th accepted case

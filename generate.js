@@ -3,19 +3,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadConfig, makeSettings } from './src/config.ts';
 import { buildModel } from './src/model/index.ts';
-import { makeRegister } from './src/page.js';
+import { makeRegister } from './src/page.ts';
 import sheetLayout from './src/sheet-layout.ts';
 import { writeOutput } from './src/output/index.js';
 import { createTranslator } from './src/i18n/index.ts';
 import { renderPdf } from './src/output/pdf.js';
 import { bookFile, pdfFileName } from './src/output/files.js';
-import drawOverview from './src/pages/overview.js';
-import drawCheckPage from './src/pages/check.js';
-import drawViews from './src/pages/views.js';
-import drawSection from './src/pages/section.js';
-import drawExplodedCabinet from './src/pages/exploded-cabinet.js';
-import drawExplodedDrawers from './src/pages/exploded-drawers.js';
-import drawPartsPages from './src/pages/parts.js';
+import drawOverview from './src/pages/overview.ts';
+import drawCheckPage from './src/pages/check.ts';
+import drawViews from './src/pages/views.ts';
+import drawSection from './src/pages/section.ts';
+import drawExplodedCabinet from './src/pages/exploded-cabinet.ts';
+import drawExplodedDrawers from './src/pages/exploded-drawers.ts';
+import drawPartsPages from './src/pages/parts.ts';
 
 // Language of the generated output when --lang is not given.
 const DEFAULT_LOCALE = 'en';

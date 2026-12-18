@@ -6,18 +6,18 @@ import path from 'node:path';
 import * as constants from '../src/constants.ts';
 import { loadConfig, validate, makeSettings } from '../src/config.ts';
 import { buildModel } from '../src/model/index.ts';
-import { makeRegister } from '../src/page.js';
+import { makeRegister } from '../src/page.ts';
 import makeSheetLayout from '../src/sheet-layout.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.js';
 import os from 'node:os';
 import { makePartsList } from '../src/output/parts-list.js';
-import { prism, fitIsometric, explodedView } from '../src/svg.js';
+import { prism, fitIsometric, explodedView } from '../src/svg.ts';
 import { hardwareParams } from '../src/hardware.ts';
-import drawSection from '../src/pages/section.js';
-import drawViews from '../src/pages/views.js';
-import drawExplodedCabinet from '../src/pages/exploded-cabinet.js';
-import drawExplodedDrawers from '../src/pages/exploded-drawers.js';
+import drawSection from '../src/pages/section.ts';
+import drawViews from '../src/pages/views.ts';
+import drawExplodedCabinet from '../src/pages/exploded-cabinet.ts';
+import drawExplodedDrawers from '../src/pages/exploded-drawers.ts';
 
 const t = createTranslator('en');
 

@@ -5,7 +5,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { dimensions, generate, files } from './helpers.js';
-import { PAGE_WIDTH } from '../src/page.js';
+import { PAGE_WIDTH } from '../src/page.ts';
 
 const CHAR_WIDTH = 0.5;
 const MARGIN = 12; // the sheet frame
