@@ -6,7 +6,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { renderPdf, findChromium, buildArgs } from '../src/output/pdf.ts';
 import { createTranslator } from '../src/i18n/index.ts';
-import { dimensions, generate } from './helpers.js';
+import { dimensions, generate } from './helpers.ts';
+
+// The tests replace execFile with a fake that only calls back.
+type ExecFile = NonNullable<Parameters<typeof renderPdf>[0]['execFile']>;
+type FakeExecFile = (
+  command: string,
+  args: string[],
+  options: object,
+  callback: (error: Error | null) => void,
+) => unknown;
 
 const t = createTranslator('en');
 
@@ -43,7 +52,8 @@ test('buildArgs: fixed flags, file URL of our own HTML, no user input in flags',
 test('renderPdf: clear errors without Chromium, on failure, on timeout and when no file appears', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-pdf-'));
   const pdfFile = path.join(dir, 'b.pdf');
-  const run = (chromium, execFile) => renderPdf({ htmlFile: path.join(dir, 'b.html'), pdfFile, t, chromium, execFile });
+  const run = (chromium: string | null, execFile?: FakeExecFile) =>
+    renderPdf({ htmlFile: path.join(dir, 'b.html'), pdfFile, t, chromium, execFile: execFile as ExecFile | undefined });
   try {
     await assert.rejects(run(null), /No Chromium found/);
     await assert.rejects(

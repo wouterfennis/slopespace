@@ -1,7 +1,7 @@
 // Updates the snapshots with the current output for the default dimensions.
 import fs from 'node:fs';
 import path from 'node:path';
-import { dimensions, generate } from '../test/helpers.js';
+import { dimensions, generate } from '../test/helpers.ts';
 
 const run = generate(dimensions());
 if (run.status !== 0) {

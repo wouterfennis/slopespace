@@ -2,10 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { createServer, fromAcceptLanguage } from '../site/server.ts';
-import { dimensions } from './helpers.js';
+import { dimensions } from './helpers.ts';
 import fs from 'node:fs';
 import * as constants from '../src/constants.ts';
 import { minFlatDepth, compartmentRange } from '../src/limits.ts';
+import type { AddressInfo } from 'node:net';
+
+interface Client {
+  get: (path: string, headers?: Record<string, string>) => Promise<Response>;
+  post: (path: string, body: string, headers?: Record<string, string>) => Promise<Response>;
+}
 
 // Form body for the default dimensions, with optional changes: formBody(['slides.lengthUpper', 500]).
 function formBody(...changes) {
@@ -26,12 +32,12 @@ function formBody(...changes) {
   return new URLSearchParams(fields).toString();
 }
 
-async function withServer(fn, options) {
+async function withServer(fn: (client: Client) => Promise<void>, options?: Parameters<typeof createServer>[0]) {
   const server = createServer(options);
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const base = `http://127.0.0.1:${server.address().port}`;
-  const get = (path, headers = {}) => fetch(base + path, { redirect: 'manual', headers });
-  const post = (path, body, headers = {}) =>
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const get: Client['get'] = (path, headers = {}) => fetch(base + path, { redirect: 'manual', headers });
+  const post: Client['post'] = (path, body, headers = {}) =>
     fetch(base + path, {
       method: 'POST',
       redirect: 'manual',

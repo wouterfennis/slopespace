@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { dimensions, generate, files } from './helpers.js';
+import { dimensions, generate, files } from './helpers.ts';
 import * as constants from '../src/constants.ts';
 import { escapeXml } from '../src/svg.ts';
 

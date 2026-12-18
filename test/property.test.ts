@@ -9,7 +9,7 @@ import { makeRegister, PAGE_WIDTH, PAGE_HEIGHT } from '../src/page.ts';
 import makeSheetLayout from '../src/sheet-layout.ts';
 import { Svg } from '../src/svg.ts';
 import { createTranslator } from '../src/i18n/index.ts';
-import { dimensions } from './helpers.js';
+import { dimensions } from './helpers.ts';
 import drawOverview from '../src/pages/overview.ts';
 import drawCheckPage from '../src/pages/check.ts';
 import drawViews from '../src/pages/views.ts';

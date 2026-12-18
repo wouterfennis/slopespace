@@ -6,7 +6,7 @@ import { buildModel } from '../src/model/index.ts';
 import { checkMeasurements } from '../src/model/check.ts';
 import { createTranslator } from '../src/i18n/index.ts';
 import { FRONT_THICKNESS, CHECK_MAX_STATIONS } from '../src/constants.ts';
-import { dimensions } from './helpers.js';
+import { dimensions } from './helpers.ts';
 
 const t = createTranslator('en');
 

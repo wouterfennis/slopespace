@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { dimensions, generate } from './helpers.js';
+import { dimensions, generate } from './helpers.ts';
 
 for (const file of ['cut-list.csv', 'parts-list.csv', 'sheet-layout.csv', 'saw-cuts.csv']) {
   test(`snapshot ${file}`, () => {

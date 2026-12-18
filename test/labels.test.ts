@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { dimensions, generate, files } from './helpers.js';
+import { dimensions, generate, files } from './helpers.ts';
 import { PAGE_WIDTH } from '../src/page.ts';
 
 const CHAR_WIDTH = 0.5;

@@ -9,7 +9,7 @@ import { buildModel } from '../src/model/index.ts';
 import { makeRegister } from '../src/page.ts';
 import makeSheetLayout from '../src/sheet-layout.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';
-import { dimensions, generate } from './helpers.js';
+import { dimensions, generate } from './helpers.ts';
 import os from 'node:os';
 import { makePartsList } from '../src/output/parts-list.ts';
 import { prism, fitIsometric, explodedView } from '../src/svg.ts';
@@ -18,6 +18,10 @@ import drawSection from '../src/pages/section.ts';
 import drawViews from '../src/pages/views.ts';
 import drawExplodedCabinet from '../src/pages/exploded-cabinet.ts';
 import drawExplodedDrawers from '../src/pages/exploded-drawers.ts';
+import type { ExplodedItem, Svg } from '../src/svg.ts';
+
+// A stand-in for Svg that only records the calls a test looks at.
+const fakeSvg = (methods: Partial<Svg>) => methods as Svg;
 
 const t = createTranslator('en');
 
@@ -97,7 +101,7 @@ test('a pair of parts that does not fit on the sheet gives a clear error, not "D
   const config = dimensions(['sheet.length', 600], ['sheet.width', 700]);
   assert.throws(
     () => buildAll(config),
-    (error) => {
+    (error: Error) => {
       assert.match(error.message, /^dimensions\.json: part \d+ \(.*\(2×, pair\)/);
       return true;
     },
@@ -122,14 +126,15 @@ test('the back panel is one piece over the full cabinet width, screwed along eve
   const expected =
     model.jointHeights.length * screwsAlong(model.cabinet.width) + 2 * screwsAlong(model.backPanelLength);
   const row = rows.find((cells) => String(cells[0]).includes('(back panel)'));
-  assert.match(row[2], new RegExp(`^${expected} needed`));
+  assert.match(String(row[2]), new RegExp(`^${expected} needed`));
 });
 
 test('there is no divider: the upper drawer and the gap between the fronts follow the boundary between the drawers', () => {
   for (const flatDepth of [70, 0]) {
     const { model } = buildAll(dimensions(['ceiling.flatDepth', flatDepth], ['layout.lowerCompartmentHeight', 200]));
     const { cabinet } = model;
-    assert.ok(!model.parts.some((part) => part.id === 'divider'), 'no divider part');
+    // The types already rule out a 'divider' id; this guards the parts the code really builds.
+    assert.ok(!model.parts.some((part) => (part.id as string) === 'divider'), 'no divider part');
     assert.strictEqual(cabinet.drawerBoundary, constants.THICKNESS + cabinet.lowerCompartment);
     assert.strictEqual(cabinet.upperDrawer.bottom, cabinet.drawerBoundary + constants.DRAWER_CLEARANCE_BOTTOM);
     // Base, both compartments and (if any) the top fill the cabinet height exactly.
@@ -249,7 +254,14 @@ test('prism draws the same visible faces whichever way the outline runs', () => 
   );
   const faces = (outline) => {
     const drawn = [];
-    prism({ polygon: (points) => drawn.push(JSON.stringify(points)) }, project, 0, 18, outline, '#e6cf9f');
+    prism(
+      fakeSvg({ polygon: (points) => void drawn.push(JSON.stringify(points)) }),
+      project,
+      0,
+      18,
+      outline,
+      '#e6cf9f',
+    );
     return drawn.sort();
   };
   // A side wall: deep at the bottom, shallow at the top (like the cabinet side walls).
@@ -280,7 +292,7 @@ test('exploded views draw panels that are in front later: the front panel covers
   );
   const width = 1056;
   // Right side wall (deep, behind the front panel) and the overlay front panel over the full width, as in the overview.
-  const sideWall = {
+  const sideWall: ExplodedItem = {
     x: [width - 18, width],
     outline: [
       [0, 0],
@@ -290,7 +302,7 @@ test('exploded views draw panels that are in front later: the front panel covers
     ],
     color: '#aaaaaa',
   };
-  const frontPanel = {
+  const frontPanel: ExplodedItem = {
     x: [0, width],
     outline: [
       [-9, 0],
@@ -305,7 +317,12 @@ test('exploded views draw panels that are in front later: the front panel covers
     [frontPanel, sideWall],
   ]) {
     const fills = [];
-    explodedView({ polygon: (points, options) => fills.push(options.fill), line: () => {} }, project, items, false);
+    explodedView(
+      fakeSvg({ polygon: (points, options) => void fills.push(options.fill), line: () => {} }),
+      project,
+      items,
+      false,
+    );
     const lastSideWall = Math.max(...['#aaaaaa', '#b8b8b8', '#8b8b8b'].map((fill) => fills.lastIndexOf(fill)));
     const firstFrontPanel = Math.min(
       ...['#cccccc', '#dcdcdc', '#a7a7a7'].map((fill) => fills.indexOf(fill)).filter((index) => index >= 0),
@@ -377,7 +394,7 @@ test('no fixed design numbers left in the catalogue texts that come from constan
 test('no screw, bolt or drill sizes left in the catalogue texts', () => {
   // Screw sizes (4.5×50), hole diameters (Ø3.5), bolt threads (M4) and slide ratings come from src/constants.ts.
   const hardwareLiteral = /\d+(?:[.,]\d+)?×\d+|Ø\s?\d|\bM\d|≥ ?\d+ kg/;
-  for (const locale of ['en', 'nl']) {
+  for (const locale of ['en', 'nl'] as const) {
     const catalog = catalogs[locale];
     const offenders = Object.entries(catalog).filter(([, text]) => hardwareLiteral.test(text));
     assert.deepStrictEqual(offenders, [], locale);

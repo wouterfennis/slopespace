@@ -4,7 +4,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createTranslator, LOCALES, catalogs } from '../src/i18n/index.ts';
-import { dimensions, generate, files } from './helpers.js';
+import { dimensions, generate, files } from './helpers.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
@@ -27,8 +27,8 @@ function sourceFiles(dir = ROOT, out = []) {
 
 // Keys called directly as t('key'), and every quoted string in the source (keys can also be kept in tables).
 const usedKeys = () => {
-  const called = new Set();
-  const quoted = new Set();
+  const called = new Set<string>();
+  const quoted = new Set<string>();
   for (const file of sourceFiles()) {
     const text = fs.readFileSync(file, 'utf8');
     for (const match of text.matchAll(/\bt\(\s*'([\w.]+)'/g)) {
@@ -81,6 +81,7 @@ test('every key used in the source exists, and every key in the catalogue is use
 test('translator: fills parameters, rejects missing keys, parameters and unknown languages', () => {
   const t = createTranslator('en');
   assert.strictEqual(t('cli.open', { file: 'a.html' }), 'Open a.html');
+  // @ts-expect-error deliberately a key that does not exist
   assert.throws(() => t('does.not.exist'), /Missing translation key/);
   assert.throws(() => t('cli.open', {}), /Missing parameter "file"/);
   assert.throws(() => createTranslator('xx'), /Unknown language/);

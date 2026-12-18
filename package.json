@@ -16,8 +16,8 @@
     "format:check": "prettier --check generate.ts site src test scripts eslint.config.js tsconfig.json",
     "lint": "eslint .",
     "typecheck": "tsc -p .",
-    "test": "node --test \"test/*.test.js\" \"test/*.test.ts\"",
-    "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/*.test.js\" \"test/*.test.ts\"",
+    "test": "node --test \"test/*.test.ts\"",
+    "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/*.test.ts\"",
     "test:update": "node scripts/update-snapshots.ts",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
   },

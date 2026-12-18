@@ -7,7 +7,8 @@ import { makeRegister } from '../src/page.ts';
 import makeSheetLayout from '../src/sheet-layout.ts';
 import { area } from '../src/util.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';
-import { dimensions, generate } from './helpers.js';
+import { dimensions, generate } from './helpers.ts';
+import type { Polygon } from '../src/types.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as constants from '../src/constants.ts';
@@ -86,6 +87,7 @@ test('parts: unique keys, consecutive numbers, part() and numberOf()', () => {
     assert.strictEqual(model.numberOf(part.id), index + 1);
     assert.strictEqual(model.part(part.id), part);
   });
+  // @ts-expect-error deliberately an id that does not exist
   assert.throws(() => model.part('does-not-exist'), /Unknown part/);
 });
 
@@ -141,7 +143,7 @@ test('modules write nothing when loaded: the model can be recomputed with other 
 });
 
 test('pair: both shapes within the box and together not larger than the box', () => {
-  const triangle = [
+  const triangle: Polygon = [
     [0, 0],
     [100, 0],
     [0, 60],

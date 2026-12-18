@@ -209,3 +209,6 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   (README, CLAUDE.md, SECURITY.md, Dockerfile, `package.json`, `generate.cmd`, `dimensions.json`, SonarQube, agents)
   follow. Checked: the container image builds and serves `/health` and a generated result. Still to do by the user:
   the allow rule `Bash(node generate.js:*)` in `.claude/settings.json` should become `node generate.ts`.
+- Layer 8 done: `test/*.ts`; `npm test` runs `test/*.test.ts`. Tests that pass an invalid key or part id on purpose
+  mark it with `@ts-expect-error`, so they still check that the runtime refuses it; fake `Svg` and `execFile`
+  objects are typed as fakes. Only `eslint.config.js` is still JavaScript.

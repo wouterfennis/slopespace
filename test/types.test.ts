@@ -10,7 +10,7 @@ import { checkMeasurements } from '../src/model/check.ts';
 import { makeRegister } from '../src/page.ts';
 import makeSheetLayout from '../src/sheet-layout.ts';
 import { createTranslator } from '../src/i18n/index.ts';
-import { dimensions } from './helpers.js';
+import { dimensions } from './helpers.ts';
 import type {
   Cabinet,
   CheckMeasurements,
