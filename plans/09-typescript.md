@@ -172,3 +172,12 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   and coverage globs include `.ts`. SonarQube needs no change (it analyses `.ts` in the same folders). Rule 6 in
   CLAUDE.md, CONTRIBUTING, README and the dependency-maintenance agent are updated, and `npm run typecheck` is on
   the allow list in `.claude/settings.json`.
+- **9.3 done**: `src/types.ts` with the types of the input (`Dimensions`, `Settings`), translation (`Translator`,
+  `MessageKey = keyof typeof en`), model (`Geometry`, `Cabinet`, `Drawer`, `Part`, `Model`), check measurements, sheet
+  layout (`Item`, `PlacedItem`, `Cut`, `SheetLayout`, `Nesting`) and drawing sheets (`Page`, `PageContext`).
+  `test/types.test.ts` ties them to the code: tsc checks that the real objects fit the types, and the test checks that
+  the types list every key the objects have (default dimensions, battens, no flat ceiling). Two gaps are marked
+  `@ts-expect-error` until 9.4: the translator's `locale` and the outlines are inferred as `string` and `any[][]` from
+  JavaScript. Found while writing the types, for 9.4: `Part.grain`/`number` and `SheetEntry.percent` are added after
+  the object is created, and `SheetLayout.order` after packing, so the types mark `percent` and `order` optional for
+  now. Making `loadConfig`/`validate` go from `unknown` to `Dimensions` is part of 9.4 (`config.ts`).
