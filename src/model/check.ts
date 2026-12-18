@@ -4,22 +4,23 @@
 // Coordinates on the site: depth from the front of the opening (= front of the drawer front panels), height above the
 // floor. The cabinet stands on the floor, so its height above the floor is its height above its own underside.
 import { FRONT_THICKNESS, BACK_PANEL_CLEARANCE, DIMENSION_STEP, CHECK_STEP, CHECK_MAX_STATIONS } from '../constants.ts';
+import type { CheckMeasurements, Model, Settings } from '../types.ts';
 
-function checkMeasurements(settings, model) {
+function checkMeasurements(settings: Settings, model: Model): CheckMeasurements {
   const { installation } = settings;
   const { space, slope, backPanelOuterAt, cabinet } = model;
   // Cabinet coordinate y of a site depth.
-  const toY = (depth) => depth - FRONT_THICKNESS;
+  const toY = (depth: number) => depth - FRONT_THICKNESS;
 
   // Height of the roof above the floor at a site depth, as dimensions.json describes it.
-  const roofHeightAt = (depth) => {
+  const roofHeightAt = (depth: number) => {
     const y = toY(depth);
     const z = y <= space.depthAtCeiling ? space.ceiling : space.ceiling - (y - space.depthAtCeiling) / slope;
     return z - space.floor;
   };
   // Highest point of the cabinet at a site depth: the front panels and side walls up to the cabinet height, behind
   // that the outside of the sloped back panel. 0 = the cabinet does not reach this deep.
-  const cabinetHeightAt = (depth) => {
+  const cabinetHeightAt = (depth: number) => {
     const y = toY(depth);
     const underBackPanel = space.ceiling - (y + BACK_PANEL_CLEARANCE - space.depthAtCeiling) / slope;
     return Math.max(0, Math.min(cabinet.height, underBackPanel));
@@ -32,7 +33,7 @@ function checkMeasurements(settings, model) {
   // Height measuring points: every CHECK_STEP (or a multiple, so there are at most CHECK_MAX_STATIONS), plus the end
   // of the flat ceiling instead of the regular points closer than half a step to it; only where the cabinet is.
   const step = Math.max(CHECK_STEP, Math.ceil(installation.depth / CHECK_MAX_STATIONS / CHECK_STEP) * CHECK_STEP);
-  let depths = [];
+  let depths: number[] = [];
   for (let depth = 0; depth < cabinetFloorDepth; depth += step) {
     depths.push(depth);
   }

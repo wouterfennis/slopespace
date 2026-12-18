@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadConfig, makeSettings } from './src/config.ts';
-import { buildModel } from './src/model/index.js';
+import { buildModel } from './src/model/index.ts';
 import { makeRegister } from './src/page.js';
 import sheetLayout from './src/sheet-layout.js';
 import { writeOutput } from './src/output/index.js';

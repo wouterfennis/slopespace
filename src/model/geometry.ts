@@ -11,14 +11,15 @@ import {
   BACK_PANEL_CLEARANCE,
   DRAWER_SIDE_CLEARANCE,
 } from '../constants.ts';
+import type { Geometry, Installation, Space } from '../types.ts';
 
 // installation: { width, height, depth } of the installation space; flatDepth: flat part of the ceiling (0 = none).
-function makeGeometry(installation, flatDepth) {
+function makeGeometry(installation: Installation, flatDepth: number): Geometry {
   const slope = (installation.depth - flatDepth) / installation.height; // depth per mm of height of the sloped roof
   const roofAngle = (Math.atan(1 / slope) * 180) / Math.PI;
   const bevelAngle = 90 - roofAngle; // saw blade tilt for the bevelled back edges (base and top)
   // Edges of the installation space in cabinet coordinates.
-  const space = {
+  const space: Space = {
     left: -SIDE_CLEARANCE,
     right: installation.width - SIDE_CLEARANCE,
     floor: -HEIGHT_CLEARANCE / 2,
@@ -28,11 +29,11 @@ function makeGeometry(installation, flatDepth) {
   };
   // Horizontal thickness of the 9 mm sloped back panel.
   const backPanelHorizontalThickness = Math.round(THICKNESS_9 * Math.hypot(1, slope));
-  const ceilingDepthAt = (z) => space.depthAtCeiling + (space.ceiling - z) * slope;
-  const backPanelOuterAt = (z) => ceilingDepthAt(z) - BACK_PANEL_CLEARANCE;
-  const backPanelInnerAt = (z) => backPanelOuterAt(z) - backPanelHorizontalThickness;
+  const ceilingDepthAt = (z: number) => space.depthAtCeiling + (space.ceiling - z) * slope;
+  const backPanelOuterAt = (z: number) => ceilingDepthAt(z) - BACK_PANEL_CLEARANCE;
+  const backPanelInnerAt = (z: number) => backPanelOuterAt(z) - backPanelHorizontalThickness;
   // Highest point a drawer side may reach at the given depth (it keeps DRAWER_SIDE_CLEARANCE from the back panel).
-  const highestDrawerSideAt = (depth) =>
+  const highestDrawerSideAt = (depth: number) =>
     space.ceiling - (depth + DRAWER_SIDE_CLEARANCE - backPanelInnerAt(space.ceiling)) / slope;
 
   // flatDepth 0 = no flat ceiling: the roof slopes all the way to the front, so the cabinet has no top panel and is
@@ -60,13 +61,13 @@ function makeGeometry(installation, flatDepth) {
 }
 
 // Does a cabinet with a top panel get side walls that do not end in front of the front edge?
-function topFits(installation, flatDepth) {
+function topFits(installation: Installation, flatDepth: number): boolean {
   const geometry = makeGeometry(installation, flatDepth);
   return geometry.backPanelInnerAt(geometry.cabinetHeight) >= 0;
 }
 
 // Smallest whole flatDepth (mm) for which a top panel fits; 0 itself is always allowed (no flat ceiling, no top).
-function minFlatDepth(installation) {
+function minFlatDepth(installation: Installation): number {
   for (let flatDepth = 1; flatDepth < installation.depth; flatDepth++) {
     if (topFits(installation, flatDepth)) {
       return flatDepth;

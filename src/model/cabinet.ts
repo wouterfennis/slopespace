@@ -10,12 +10,23 @@ import {
   DIMENSION_STEP,
   BATTEN_TWO_FROM_DEPTH,
 } from '../constants.ts';
-import { minFlatDepth } from './geometry.js';
+import { minFlatDepth } from './geometry.ts';
+import type {
+  Cabinet,
+  Drawer,
+  DrawerPosition,
+  FrontPanel,
+  Geometry,
+  Point,
+  Polygon,
+  Settings,
+  Translator,
+} from '../types.ts';
 
-const roundToStep = (value) => Math.round(value / DIMENSION_STEP) * DIMENSION_STEP;
-const floorToStep = (value) => Math.floor(value / DIMENSION_STEP) * DIMENSION_STEP;
+const roundToStep = (value: number) => Math.round(value / DIMENSION_STEP) * DIMENSION_STEP;
+const floorToStep = (value: number) => Math.floor(value / DIMENSION_STEP) * DIMENSION_STEP;
 
-function buildCabinet(settings, geometry, t) {
+function buildCabinet(settings: Settings, geometry: Geometry, t: Translator): Cabinet {
   const { installation, flatDepth, slideLengthLower, slideLengthUpper, slideClearance, battens } = settings;
   const { slope, space, backPanelInnerAt, highestDrawerSideAt, hasTop, cabinetHeight } = geometry;
 
@@ -41,13 +52,13 @@ function buildCabinet(settings, geometry, t) {
   }
 
   // Longest slide (mm) for which the back of a drawer with its bottom at drawerBottom is still SLIDE_HEIGHT high.
-  const maxSlideLength = (drawerBottom) =>
+  const maxSlideLength = (drawerBottom: number) =>
     Math.floor(
       (space.ceiling - drawerBottom - SLIDE_HEIGHT) * slope - DRAWER_SIDE_CLEARANCE + backPanelInnerAt(space.ceiling),
     );
 
   // depth = slide length = depth of the drawer box; bottom = underside of the box = underside of the slide.
-  function buildDrawer(depth, bottom, compartment, position) {
+  function buildDrawer(depth: number, bottom: number, compartment: number, position: DrawerPosition): Drawer {
     const configField = position === 'lower' ? 'slides.lengthLower' : 'slides.lengthUpper';
     const drawerName = position === 'lower' ? t('model.drawerLower') : t('model.drawerUpper');
     // The box needs room for its drawer front and back panel.
@@ -88,7 +99,7 @@ function buildCabinet(settings, geometry, t) {
         t('model.error.invalidShape', { drawer: drawerName, overshoot: (-slopeStart).toFixed(1), configField }),
       );
     }
-    let battenPositions = [];
+    let battenPositions: number[] = [];
     if (battens) {
       const count = depth > BATTEN_TWO_FROM_DEPTH ? 2 : 1;
       battenPositions = Array.from({ length: count }, (_, i) =>
@@ -118,8 +129,11 @@ function buildCabinet(settings, geometry, t) {
 
   // Drawer front panels: the gap between them is at the boundary between the drawers.
   const lowerFrontHeight = Math.round(drawerBoundary - GAP / 2 + 0.5);
-  const lowerFrontPanel = { bottom: 0, height: lowerFrontHeight };
-  const upperFrontPanel = { bottom: lowerFrontHeight + GAP, height: cabinetHeight - lowerFrontHeight - GAP };
+  const lowerFrontPanel: FrontPanel = { bottom: 0, height: lowerFrontHeight };
+  const upperFrontPanel: FrontPanel = {
+    bottom: lowerFrontHeight + GAP,
+    height: cabinetHeight - lowerFrontHeight - GAP,
+  };
 
   return {
     width,
@@ -142,13 +156,14 @@ function buildCabinet(settings, geometry, t) {
 
 // Side of a drawer as (depth, height above the underside of the box). Rectangle, or a pentagon when the roof
 // cuts off the top back corner.
-function drawerSideProfile(drawer) {
+function drawerSideProfile(drawer: Drawer): Polygon {
   const { depth, height, backHeight, slopeStart } = drawer;
-  return [[0, 0], [depth, 0], [depth, backHeight], ...(drawer.isSloped ? [[slopeStart, height]] : []), [0, height]];
+  const slopeCorner: Polygon = drawer.isSloped ? [[slopeStart, height]] : [];
+  return [[0, 0], [depth, 0], [depth, backHeight], ...slopeCorner, [0, height]];
 }
 
 // The same side as it is drawn on a part drawing: (depth, distance from the top edge).
-const drawerSideOutline = (drawer) =>
-  drawerSideProfile(drawer).map(([depth, height]) => [depth, drawer.height - height]);
+const drawerSideOutline = (drawer: Drawer): Polygon =>
+  drawerSideProfile(drawer).map(([depth, height]): Point => [depth, drawer.height - height]);
 
 export { buildCabinet, drawerSideProfile, drawerSideOutline };

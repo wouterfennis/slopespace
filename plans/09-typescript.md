@@ -189,3 +189,6 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   to `Locale`; `t` only accepts a `MessageKey`. `nl.ts` `satisfies Record<MessageKey, string>`, so tsc refuses a
   missing or extra Dutch key. The `locale` workarounds in `limits.ts` and `test/types.test.ts` are gone. Typing the
   translator found a bug, fixed in its own commit: `--lang constructor` crashed instead of "Unknown language".
+  Layer 3 done: `src/model/*.ts`. Parts are built as `NewPart` and get `grain` and `number` in one `map` instead of
+  being changed afterwards; outlines are `Polygon` (`[number, number][]`). `test/types.test.ts` needs no
+  `@ts-expect-error` any more.

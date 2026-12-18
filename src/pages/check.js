@@ -2,7 +2,7 @@
 import { DIMENSION_COLOR } from '../svg.js';
 import { COLORS } from '../page.js';
 import { SIDE_CLEARANCE } from '../constants.ts';
-import { checkMeasurements } from '../model/check.js';
+import { checkMeasurements } from '../model/check.ts';
 
 const ROW_HEIGHT = 21;
 

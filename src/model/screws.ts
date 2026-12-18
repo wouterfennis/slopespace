@@ -10,16 +10,17 @@ import {
 } from '../constants.ts';
 
 // `count` positions evenly spread over `span`, starting at `first` (both ends included).
-const spread = (first, span, count) => Array.from({ length: count }, (_, i) => first + (i * span) / (count - 1));
+const spread = (first: number, span: number, count: number): number[] =>
+  Array.from({ length: count }, (_, i) => first + (i * span) / (count - 1));
 
 // Cabinet joint: screws from the side wall into a panel of the given depth, positions measured from the front.
-function jointScrewPositions(panelDepth) {
+function jointScrewPositions(panelDepth: number): number[] {
   const [, count, margin] = JOINT_SCREW_ROWS.find(([fromDepth]) => panelDepth > fromDepth) ?? JOINT_SCREW_ROWS.at(-1);
   return spread(margin, panelDepth - 2 * margin, count);
 }
 
 // Drawer corner: screws through the side into a panel of the given height; always at least 2.
-function cornerScrewPositions(panelHeight) {
+function cornerScrewPositions(panelHeight: number): number[] {
   if (panelHeight <= CORNER_SCREW_SMALL_PANEL) {
     return [Math.round(panelHeight * 0.25), Math.round(panelHeight * 0.75)];
   }
@@ -29,7 +30,7 @@ function cornerScrewPositions(panelHeight) {
 
 // Screws through the drawer front into the front panel, along the drawer front of the given length.
 // Returns null when the drawer front is too short for them.
-function frontPanelScrewPositions(drawerFrontLength) {
+function frontPanelScrewPositions(drawerFrontLength: number): number[] | null {
   const pitch = Math.min(
     FRONT_PANEL_SCREW_MAX_PITCH,
     (drawerFrontLength - 2 * FRONT_PANEL_SCREW_END_MARGIN) / (FRONT_PANEL_SCREWS - 1),

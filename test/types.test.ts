@@ -5,8 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { makeSettings } from '../src/config.ts';
-import { buildModel } from '../src/model/index.js';
-import { checkMeasurements } from '../src/model/check.js';
+import { buildModel } from '../src/model/index.ts';
+import { checkMeasurements } from '../src/model/check.ts';
 import { makeRegister } from '../src/page.js';
 import makeSheetLayout from '../src/sheet-layout.js';
 import { createTranslator } from '../src/i18n/index.ts';
@@ -154,12 +154,9 @@ function assertKnownKeys(objects: object[], list: object, name: string) {
 }
 
 // Builds everything for one set of dimensions, with the declared types.
-// The two @ts-expect-error lines are gaps in what tsc can infer from JavaScript; they go when i18n and model become
-// TypeScript (plan 09, phase 9.4), and tsc then reports the unused directive so they cannot be forgotten.
 function build(config: Dimensions) {
   const t: Translator = createTranslator('en');
   const settings: Settings = makeSettings(config);
-  // @ts-expect-error JavaScript infers outlines as any[][], not [number, number][].
   const model: Model = buildModel(settings, t);
   const register = makeRegister();
   const pages: Page[] = register.pages;

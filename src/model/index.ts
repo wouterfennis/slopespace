@@ -1,11 +1,12 @@
 // All derived dimensions and parts for the given settings (see config.ts: makeSettings).
 import { THICKNESS } from '../constants.ts';
-import { makeGeometry } from './geometry.js';
-import { buildCabinet, drawerSideProfile } from './cabinet.js';
-import { buildParts } from './parts.js';
-import { jointScrewPositions, cornerScrewPositions, frontPanelScrewPositions } from './screws.js';
+import { makeGeometry } from './geometry.ts';
+import { buildCabinet, drawerSideProfile } from './cabinet.ts';
+import { buildParts } from './parts.ts';
+import { jointScrewPositions, cornerScrewPositions, frontPanelScrewPositions } from './screws.ts';
+import type { Model, PartId, Point, Settings, Translator } from '../types.ts';
 
-function buildModel(settings, t) {
+function buildModel(settings: Settings, t: Translator): Model {
   const geometry = makeGeometry(settings.installation, settings.flatDepth);
   const cabinet = buildCabinet(settings, geometry, t);
   const frontPanelScrews = frontPanelScrewPositions(cabinet.boxInnerWidth);
@@ -14,22 +15,22 @@ function buildModel(settings, t) {
   }
   const { parts, sideWallOutline, backPanelLength } = buildParts({ geometry, cabinet, battens: settings.battens, t });
 
-  const part = (id) => {
+  const part = (id: PartId) => {
     const found = parts.find((candidate) => candidate.id === id);
     if (!found) {
       throw new Error(`Unknown part: ${id}`);
     } // programming error, not a user error
     return found;
   };
-  const numberOf = (id) => part(id).number;
+  const numberOf = (id: PartId) => part(id).number;
 
   // The side wall as (depth, height above the bottom of the cabinet), for views in cabinet coordinates.
-  const sideWallProfile = sideWallOutline.map(([depth, fromTop]) => [depth, cabinet.height - fromTop]);
+  const sideWallProfile = sideWallOutline.map(([depth, fromTop]): Point => [depth, cabinet.height - fromTop]);
 
   // Heights (middle of the panel) of the cabinet joints: base and (if any) top.
   const jointHeights = [THICKNESS / 2, ...(geometry.hasTop ? [cabinet.height - THICKNESS / 2] : [])];
   // Screws of the cabinet joint at a height, measured from the front.
-  const jointScrewsAt = (height) => jointScrewPositions(geometry.backPanelInnerAt(height));
+  const jointScrewsAt = (height: number) => jointScrewPositions(geometry.backPanelInnerAt(height));
 
   return {
     ...geometry,

@@ -1,7 +1,7 @@
 // Domain types: the shapes the generator works with, from dimensions.json to the sheet layout. Types only: Node
 // strips this file to nothing. All lengths are in mm, angles in degrees.
 //
-// Coordinates (see model/geometry.js): x along the width, y = depth from the front of the cabinet, z = height from
+// Coordinates (see model/geometry.ts): x along the width, y = depth from the front of the cabinet, z = height from
 // the bottom of the cabinet. On the sheet layout: x along the sheet length, y across the width, from the top left.
 import type en from './i18n/en.ts';
 import type { Svg } from './svg.js';

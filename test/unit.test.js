@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { makeSettings } from '../src/config.ts';
-import { buildModel } from '../src/model/index.js';
+import { buildModel } from '../src/model/index.ts';
 import { makeRegister } from '../src/page.js';
 import makeSheetLayout from '../src/sheet-layout.js';
 import { area } from '../src/util.ts';

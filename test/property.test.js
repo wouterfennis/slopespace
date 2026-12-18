@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { validate, makeSettings } from '../src/config.ts';
-import { buildModel } from '../src/model/index.js';
+import { buildModel } from '../src/model/index.ts';
 import { makeRegister, PAGE_WIDTH, PAGE_HEIGHT } from '../src/page.js';
 import makeSheetLayout from '../src/sheet-layout.js';
 import { Svg } from '../src/svg.js';
