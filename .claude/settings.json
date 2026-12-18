@@ -10,7 +10,7 @@
       "Bash(npm run example)",
       "Bash(npm outdated)",
       "Bash(npm audit)",
-      "Bash(node generate.js:*)",
+      "Bash(node generate.ts)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)"
