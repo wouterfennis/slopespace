@@ -161,7 +161,7 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   so the `engines` field does not change.
 
 ## Status
-- **9.1 done** (not committed yet): `"type": "module"`, all `require`/`module.exports` are `import`/`export`, the
+- **9.1 done:** `"type": "module"`, all `require`/`module.exports` are `import`/`export`, the
   inline and dynamic `require` calls in the tests are static imports (`catalogs[locale]` for the catalogues), and
   `__dirname`/`require.main` are `import.meta.dirname`/`import.meta.main`. Output is byte-identical (both languages),
   `npm run example` and `npm run logo` give no diff, and the site starts and answers `/health`.
@@ -220,3 +220,7 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   four tests); they now read `model.geometry`. `test/types.test.ts` checks `Geometry` separately. The other 13
   top-level fields (cabinet, screws, side wall, parts lookup) each have one clear meaning, so they are not grouped
   further. Output is byte-identical.
+- **9.6 skipped** (decision 5): no `Mm` brand; no unit mix-up has caused a bug.
+- **9.7 done.** The docs were updated along with each layer (README, CONTRIBUTING, CLAUDE.md, SECURITY.md, Dockerfile,
+  `generate.cmd`, `.claude/` agents and commands). `notes.md` records why there is no build step and the
+  erasable-syntax rule. **Plan 09 is done**, except the PDF bug in issue #7, which is separate from the migration.
