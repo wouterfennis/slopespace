@@ -64,7 +64,7 @@ Proposed `tsconfig.json`:
     "types": ["node"],
     "skipLibCheck": true
   },
-  "include": ["generate.ts", "src", "site", "scripts", "test", "eslint.config.ts"]
+  "include": ["generate.ts", "eslint.config.js", "src", "site", "scripts", "test"]
 }
 ```
 
@@ -111,7 +111,8 @@ Rename and type one layer per commit, so a mistake is easy to find:
 4. `src/nesting`, `src/sheet-layout`
 5. `src/svg`, `src/page`, `src/pages/*`
 6. `src/output/*`
-7. `site/*`, `scripts/*`, `generate` (decision 3), `eslint.config`
+7. `site/*`, `scripts/*`, `generate` (decision 3). `eslint.config.js` stays JavaScript: ESLint only loads a
+   TypeScript config with an extra loader package or an experimental flag.
 8. `test/*`
 
 When everything is `.ts`, remove `allowJs` and turn on `strict` (decision 4). Avoid `any`: if a value really is
@@ -164,4 +165,10 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   inline and dynamic `require` calls in the tests are static imports (`catalogs[locale]` for the catalogues), and
   `__dirname`/`require.main` are `import.meta.dirname`/`import.meta.main`. Output is byte-identical (both languages),
   `npm run example` and `npm run logo` give no diff, and the site starts and answers `/health`.
-- 9.2 onwards waits for decisions 1-5.
+- **Decisions** (2026-12-18): 1 yes, 2 real `.ts` files, 3 rename to `generate.ts`, 4 `strict` at the end of 9.4,
+  5 skip `Mm` (9.6) unless unit mix-ups cause bugs.
+- **9.2 done**: `typescript` 6, `@types/node` 26 and `typescript-eslint` 8; `tsconfig.json` (`allowJs`, `strict: false` for
+  now); `npm run typecheck` is part of `npm run check`; ESLint applies `typescript-eslint` to `*.ts`; Prettier, test
+  and coverage globs include `.ts`. SonarQube needs no change (it analyses `.ts` in the same folders). Rule 6 in
+  CLAUDE.md, CONTRIBUTING, README and the dependency-maintenance agent are updated. Not done: adding
+  `Bash(npm run typecheck)` to the allow list in `.claude/settings.json` (the user can add it).

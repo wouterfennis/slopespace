@@ -12,8 +12,9 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 (default `en`; CSV files are always English; see [plan 07](plans/07-english-and-bilingual.md) for what is left). Old commit messages stay Dutch.
 
 ## Commands
-- `npm run check` – Prettier check, ESLint and tests. Must be green before every commit (also runs in CI on the latest Node LTS, after `npm audit --audit-level=high`).
+- `npm run check` – Prettier check, ESLint, type check (`tsc`) and tests. Must be green before every commit (also runs in CI on the latest Node LTS, after `npm audit --audit-level=high`).
 - `npm run format` – apply Prettier.
+- `npm run typecheck` – type check with `tsc` (no output files: Node runs the source directly, see [plan 09](plans/09-typescript.md)).
 - `npm test` / `npm run test:update` – run tests / deliberately update snapshots.
 - `npm run test:coverage` – tests with an lcov report in `coverage/`; SonarQube Cloud (`.github/workflows/sonarqube.yml`, `sonar-project.properties`) uses it.
 - `npm run example` – regenerate `example/nl` and `example/en` with the default dimensions.
@@ -35,7 +36,7 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 3. **Change snapshots deliberately only.** A differing snapshot is a suspected bug first. Only after verifying, run `npm run test:update` and explain what changes and why.
 4. **If output for the default dimensions changes, run `npm run example` and commit `example/` in the same commit.** The README images point to it.
 5. **Changes to construction, drawer slides or load capacity** (see `notes.md`): the drawings have not been physically tested. State the assumption/source and ask the user when in doubt.
-6. No new runtime dependencies; devDependencies are only ESLint and Prettier.
+6. No new runtime dependencies; devDependencies are only ESLint, Prettier and the TypeScript tooling (`typescript`, `@types/node`, `typescript-eslint`).
 7. Small and focused: one topic per commit.
 
 ## Git

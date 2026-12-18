@@ -5,13 +5,13 @@ Thanks for wanting to help. This project is small; an issue or pull request is a
 ## Before you start
 
 - Check whether there is already an [issue](https://github.com/wouterfennis/slopespace/issues) about it. For a larger change (for example a different design, such as a middle divider with four drawers) open an issue first to agree on the direction.
-- There is no build step. You need [Node.js](https://nodejs.org) 26 or newer.
+- There is no build step: Node runs the source directly, and TypeScript (`npm run typecheck`) only checks it. You need [Node.js](https://nodejs.org) 26 or newer.
 
 ## Getting started
 
 ```
 npm install
-npm run check      # formatting, lint and tests
+npm run check      # formatting, lint, type check and tests
 npm run example    # generates example/nl and example/en with the default dimensions
 ```
 

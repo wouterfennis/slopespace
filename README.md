@@ -168,7 +168,8 @@ Background, decisions and open points are in [notes.md](notes.md).
 
 ```bash
 npm install
-npm run check        # formatting, lint and tests
+npm run check        # formatting, lint, type check and tests
+npm run typecheck    # type check only (tsc)
 npm test             # tests only
 npm run test:coverage  # tests with an lcov coverage report in coverage/ (used by SonarQube Cloud)
 npm run format       # Prettier
