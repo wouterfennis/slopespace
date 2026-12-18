@@ -22,7 +22,12 @@ const getAtPath = (object: unknown, keyPath: string): unknown =>
 function setAtPath(object: object, keyPath: string, value: unknown): void {
   const keys = keyPath.split('.');
   const last = keys.pop() as string;
-  keys.reduce((level, key) => (level[key] ??= {}) as Tree, object as Tree)[last] = value;
+  let level = object as Tree;
+  for (const key of keys) {
+    level[key] ??= {};
+    level = level[key] as Tree;
+  }
+  level[last] = value;
 }
 
 export type { Tree };
