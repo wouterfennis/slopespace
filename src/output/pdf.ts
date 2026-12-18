@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFile as nodeExecFile } from 'node:child_process';
-import type { ChildProcess, ExecFileOptions } from 'node:child_process';
+import type { ChildProcess, ExecFileException, ExecFileOptions } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import type { Translator } from '../types.ts';
 
@@ -121,7 +121,9 @@ async function renderPdf({
     detached: process.platform !== 'win32',
   };
   try {
-    await new Promise<void>((resolve, reject) => {
+    // The promise settles with the error (or null) and the catch below handles it, together with an error that
+    // execFile throws straight away.
+    const failure = await new Promise<ExecFileException | null>((resolve) => {
       // Declared before the call: the callback reads child and may run before execFile returns (as in the tests).
       let child: ChildProcess;
       // eslint-disable-next-line prefer-const
@@ -129,13 +131,12 @@ async function renderPdf({
         if (error?.killed) {
           killGroup(child);
         }
-        if (error) {
-          reject(error);
-        } else {
-          resolve();
-        }
+        resolve(error);
       });
     });
+    if (failure) {
+      throw failure;
+    }
   } catch (caught) {
     // killed: execFile stopped the browser at the timeout.
     const error = caught as Error & { killed?: boolean };

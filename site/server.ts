@@ -506,7 +506,7 @@ function createServer({
       return html(404, expiredPage);
     }
     if (requestedLocale === undefined) {
-      const files = fs.readdirSync(ensureGenerated(id, locale)).sort();
+      const files = fs.readdirSync(ensureGenerated(id, locale)).sort((a, b) => a.localeCompare(b));
       const bookName = createTranslator(locale)('book.file');
       return html(200, (t, nonce) => resultPage(t, nonce, id, files, bookName, Boolean(chromium)));
     }
