@@ -39,7 +39,10 @@ test('check measurements: a roof without flat ceiling gives the roof height and 
   for (const point of check.heights) {
     assert.ok(Math.abs(point.expectedRaw - 590 * (1 - point.depth / 925)) < 1e-9);
   }
-  assert.deepStrictEqual(check.floorDepth, { expected: 925, minimum: Math.ceil(model.backPanelOuterAt(0) + 9) });
+  assert.deepStrictEqual(check.floorDepth, {
+    expected: 925,
+    minimum: Math.ceil(model.geometry.backPanelOuterAt(0) + 9),
+  });
   for (const width of check.widths) {
     assert.strictEqual(width.expected, 1060);
     assert.strictEqual(width.minimum, model.cabinet.width);
@@ -49,7 +52,7 @@ test('check measurements: a roof without flat ceiling gives the roof height and 
 test('check measurements: the minimum under the slope is where the outside of the back panel is', () => {
   const { model, check } = build(noFlatCeiling);
   for (const point of check.heights.filter((candidate) => candidate.minimumRaw < model.cabinet.height)) {
-    assert.ok(Math.abs(model.backPanelOuterAt(point.minimumRaw) - (point.depth - FRONT_THICKNESS)) < 1e-9);
+    assert.ok(Math.abs(model.geometry.backPanelOuterAt(point.minimumRaw) - (point.depth - FRONT_THICKNESS)) < 1e-9);
   }
   const margin = check.smallestMargin;
   assert.ok(margin !== null && margin > 0 && margin < 5, `margin ${margin}`);

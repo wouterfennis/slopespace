@@ -18,7 +18,8 @@ const SLIDE_COLOR = '#c0392b';
 export default function drawSection({ settings, model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
-  const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, cabinet, drawerSideProfile, hasTop } = model;
+  const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, hasTop } = model.geometry;
+  const { cabinet, drawerSideProfile } = model;
   const { lowerDrawer, upperDrawer, lowerFrontPanel, upperFrontPanel, slideClearance } = cabinet;
 
   // ================= PAGE 3: side section =================

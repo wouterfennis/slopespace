@@ -8,7 +8,8 @@ import type { CheckMeasurements, Model, Settings } from '../types.ts';
 
 function checkMeasurements(settings: Settings, model: Model): CheckMeasurements {
   const { installation } = settings;
-  const { space, slope, backPanelOuterAt, cabinet } = model;
+  const { space, slope, backPanelOuterAt } = model.geometry;
+  const { cabinet } = model;
   // Cabinet coordinate y of a site depth.
   const toY = (depth: number) => depth - FRONT_THICKNESS;
 

@@ -200,7 +200,7 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   optional: the overview draws without callouts. Inner helpers of the pages are still untyped until `strict`.
   Layer 6 done: `src/output/*.ts`. Output-only types stay in their module (`DrawerWeights`/`WeightTable` in `weight.ts`,
   `Row` in `csv.ts`, `Assembly`, `PageSvg`).
-- **Bug found, not fixed yet (needs its own commit with a test):** `renderPdf` passes `detached` to `execFile`, but
+- **Bug found, not fixed yet (needs its own commit with a test; [issue #7](https://github.com/wouterfennis/slopespace/issues/7)):** `renderPdf` passes `detached` to `execFile`, but
   `execFile` does not pass it on to `spawn` (checked in the Node 26 source), so Chromium never gets its own process
   group. On a timeout, `killGroup`'s `process.kill(-pid)` fails silently and Chromium's helper processes can keep
   running (Linux and the container; not Windows). Fix: start Chromium with `spawn` and `detached`, with a test that
@@ -215,3 +215,8 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   Last step: `strict: true`, `allowJs` removed. No `any` in the code. Nine non-null assertions (`!`) in the source,
   each with the reason it holds (e.g. `ORDERS` is not empty, a part with `pairEdge` has an outline); the tests use
   `!` for response headers and lookups they are about to check. Output is byte-identical.
+- **9.5 done.** `buildModel` returns `geometry` as its own field instead of spreading it, and `Model` no longer
+  extends `Geometry`. `tsc` listed every place that read a geometry field from the top level (nine source files,
+  four tests); they now read `model.geometry`. `test/types.test.ts` checks `Geometry` separately. The other 13
+  top-level fields (cabinet, screws, side wall, parts lookup) each have one clear meaning, so they are not grouped
+  further. Output is byte-identical.

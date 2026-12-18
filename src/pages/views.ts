@@ -17,7 +17,8 @@ const HANDLE_DRAWN_HEIGHT = 12;
 export default function drawViews({ settings, model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
-  const { backPanelHorizontalThickness, roofAngle, space, ceilingDepthAt, backPanelInnerAt, cabinet, hasTop } = model;
+  const { backPanelHorizontalThickness, roofAngle, space, ceilingDepthAt, backPanelInnerAt, hasTop } = model.geometry;
+  const { cabinet } = model;
   const { lowerFrontPanel, upperFrontPanel, handleCentres } = cabinet;
 
   // ================= PAGE 2: front + plan =================

@@ -11,7 +11,8 @@ const HANDLE_POST_LENGTH = 18; // drawn distance between the handle bar and the 
 export default function drawOverview({ settings, model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const { installation, flatDepth } = settings;
-  const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, cabinet, sideWallProfile, hasTop } = model;
+  const { roofAngle, space, backPanelOuterAt, backPanelInnerAt, hasTop } = model.geometry;
+  const { cabinet, sideWallProfile } = model;
 
   // ================= PAGE 1: overview =================
   addPage(t('overview.title'), t('scale.isometric7'), (svg) => {

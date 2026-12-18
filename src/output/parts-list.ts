@@ -58,7 +58,7 @@ function makePartsList({
   const handles = DRAWERS * HANDLES_PER_DRAWER;
   const boltLength = Math.ceil((FRONT_THICKNESS + THICKNESS + BOLT_EXTRA_LENGTH) / DIMENSION_STEP) * DIMENSION_STEP;
   // The top (if any) is placed on a spacer block as high as the inside of the cabinet.
-  const hasTop = model.hasTop;
+  const hasTop = model.geometry.hasTop;
   const withSpare = (needed: number, spare: number): Row => [needed + spare, t('partsList.needPlusSpare', { needed })];
   return [
     [t('partsList.col.item'), t('csv.col.quantity'), t('csv.col.remark')],

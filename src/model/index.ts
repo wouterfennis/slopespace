@@ -33,7 +33,7 @@ function buildModel(settings: Settings, t: Translator): Model {
   const jointScrewsAt = (height: number) => jointScrewPositions(geometry.backPanelInnerAt(height));
 
   return {
-    ...geometry,
+    geometry,
     hasBattens: settings.battens,
     cabinet,
     frontPanelScrews,

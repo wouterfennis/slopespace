@@ -35,7 +35,8 @@ function makeAssembly({
   const { formatNumber } = t;
   const hardware = hardwareParams(formatNumber);
   const { installation, flatDepth } = settings;
-  const { roofAngle, bevelAngle, cabinet, jointScrewsAt, numberOf, hasTop, hasBattens } = model;
+  const { roofAngle, bevelAngle, hasTop } = model.geometry;
+  const { cabinet, jointScrewsAt, numberOf, hasBattens } = model;
   const { lowerDrawer, upperDrawer } = cabinet;
   const { lowerDrawerWeight, upperDrawerWeight } = weight;
   const frontDiagonal = Math.hypot(cabinet.width, cabinet.height);

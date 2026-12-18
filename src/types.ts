@@ -177,11 +177,10 @@ export interface Part {
 }
 
 // ================= model =================
-/**
- * Everything derived from the settings (`buildModel`). For now the geometry fields are spread into the top level;
- * plan 09 phase 9.5 moves them to `model.geometry`.
- */
-export interface Model extends Geometry {
+/** Everything derived from the settings (`buildModel`). */
+export interface Model {
+  /** The installation space, the sloped roof and the sloped back panel. */
+  geometry: Geometry;
   hasBattens: boolean;
   cabinet: Cabinet;
   /** Screw positions along the drawer front, into the front panel. */

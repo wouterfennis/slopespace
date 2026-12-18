@@ -59,7 +59,7 @@ const GEOMETRY_KEYS: KeyList<Geometry> = {
   cabinetHeight: true,
 };
 const MODEL_KEYS: KeyList<Model> = {
-  ...GEOMETRY_KEYS,
+  geometry: true,
   hasBattens: true,
   cabinet: true,
   frontPanelScrews: true,
@@ -176,6 +176,7 @@ test('the domain types list every key of the real objects', () => {
     const { cabinet } = model;
     assertKnownKeys([settings], SETTINGS_KEYS, 'Settings');
     assertKnownKeys([model], MODEL_KEYS, 'Model');
+    assertKnownKeys([model.geometry], GEOMETRY_KEYS, 'Geometry');
     assertKnownKeys([cabinet], CABINET_KEYS, 'Cabinet');
     assertKnownKeys([cabinet.lowerDrawer, cabinet.upperDrawer], DRAWER_KEYS, 'Drawer');
     assertKnownKeys(model.parts, PART_KEYS, 'Part');

@@ -11,19 +11,8 @@ const BACK_PANEL_DISTANCE = 260;
 export default function drawExplodedCabinet({ model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const hardware = hardwareParams(formatNumber);
-  const {
-    bevelAngle,
-    slope,
-    backPanelOuterAt,
-    backPanelInnerAt,
-    cabinet,
-    sideWallProfile,
-    jointHeights,
-    jointScrewsAt,
-    numberOf,
-    part,
-    hasTop,
-  } = model;
+  const { bevelAngle, slope, backPanelOuterAt, backPanelInnerAt, hasTop } = model.geometry;
+  const { cabinet, sideWallProfile, jointHeights, jointScrewsAt, numberOf, part } = model;
 
   addPage(t('explodedCabinet.title'), t('scale.isometric3'), (svg) => {
     const project = fitIsometric(

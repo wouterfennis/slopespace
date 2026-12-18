@@ -72,7 +72,7 @@ test('cornerScrewPositions: always at least 2 positions within the part, without
 test('jointScrewsAt: holes lie within the depth of the side wall', () => {
   const { model } = build();
   for (const height of [9, 300, model.cabinet.height - 9]) {
-    const depth = model.backPanelInnerAt(height);
+    const depth = model.geometry.backPanelInnerAt(height);
     model
       .jointScrewsAt(height)
       .forEach((position) => assert.ok(position > 0 && position < depth, `${height}: ${position}`));

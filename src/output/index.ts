@@ -77,7 +77,8 @@ function writeOutput({
     console.log(t('cli.open', { file: path.join(outDir, bookFile(t)) }));
   }
   if (verbose) {
-    const { cabinet, roofAngle } = model;
+    const { cabinet } = model;
+    const { roofAngle } = model.geometry;
     console.log(
       'weight lower/upper drawer (kg)',
       weight.lowerDrawerWeight.toFixed(1),

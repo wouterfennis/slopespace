@@ -75,10 +75,8 @@ const PARTS_PER_PAGE = 3;
 export default function drawPartsPages({ model, addPage, t }: PageContext) {
   const { formatNumber } = t;
   const hardware = hardwareParams(formatNumber);
+  const { bevelAngle, slope, backPanelInnerAt, hasTop } = model.geometry;
   const {
-    bevelAngle,
-    slope,
-    backPanelInnerAt,
     cabinet,
     frontPanelScrews,
     jointHeights,
@@ -87,7 +85,6 @@ export default function drawPartsPages({ model, addPage, t }: PageContext) {
     backPanelLength,
     part,
     parts,
-    hasTop,
     hasBattens,
   } = model;
 

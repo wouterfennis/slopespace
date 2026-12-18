@@ -141,7 +141,7 @@ test('there is no divider: the upper drawer and the gap between the fronts follo
     assert.strictEqual(cabinet.drawerBoundary, constants.THICKNESS + cabinet.lowerCompartment);
     assert.strictEqual(cabinet.upperDrawer.bottom, cabinet.drawerBoundary + constants.DRAWER_CLEARANCE_BOTTOM);
     // Base, both compartments and (if any) the top fill the cabinet height exactly.
-    const top = model.hasTop ? constants.THICKNESS : 0;
+    const top = model.geometry.hasTop ? constants.THICKNESS : 0;
     assert.strictEqual(constants.THICKNESS + cabinet.lowerCompartment + cabinet.upperCompartment + top, cabinet.height);
     const gapMiddle = cabinet.lowerFrontPanel.height + constants.GAP / 2;
     assert.ok(
@@ -149,7 +149,7 @@ test('there is no divider: the upper drawer and the gap between the fronts follo
       `gap at ${gapMiddle}, boundary ${cabinet.drawerBoundary}`,
     );
     // Joints only at the base and the top.
-    assert.strictEqual(model.jointHeights.length, model.hasTop ? 2 : 1);
+    assert.strictEqual(model.jointHeights.length, model.geometry.hasTop ? 2 : 1);
   }
 });
 
@@ -235,7 +235,7 @@ test('a slide shorter than the drawer front and back panel together gives a clea
 test('the exploded cabinet shows the side walls the right way up (deep at the bottom)', () => {
   const { model, calls } = recordPage(drawExplodedCabinet, dimensions());
   assert.deepStrictEqual(model.sideWallProfile[0], [0, model.cabinet.height]);
-  const bottomDepth = model.backPanelInnerAt(0);
+  const bottomDepth = model.geometry.backPanelInnerAt(0);
   // The side wall profile is the outline the exploded view extrudes; at height 0 it must be as deep as the base.
   const atBottom = model.sideWallProfile.filter(([, height]) => height === 0).map(([depth]) => depth);
   assert.ok(
