@@ -1,8 +1,9 @@
 import { makeItems, checkItemsFit, pack } from './nesting.ts';
+import { addFinishingPage, needsFinishing, sheetCutLines, CUT_COLOR } from './pages/finishing.ts';
 import { CSV_FILES } from './output/files.ts';
 import { THICKNESS, THICKNESS_9 } from './constants.ts';
-import type { Svg } from './svg.ts';
-import type { Nesting, PageContext, SheetEntry, SheetLayout } from './types.ts';
+import type { Svg, TextOptions } from './svg.ts';
+import type { Nesting, PageContext, Point, SheetEntry, SheetLayout } from './types.ts';
 
 // Fill colours of the parts on the sheet layout, by part number.
 const PALETTE = [
@@ -23,17 +24,19 @@ const PALETTE = [
   '#e3b8c8',
   '#b8c8e3',
 ];
+const LABEL_LINE = 16;
 
 // Distributes the parts over sheets and registers the drawing sheets. Returns { sheets18, sheets9, allSheets }.
-export default function makeSheetLayout({ settings, model, addPage, t }: PageContext): Nesting {
+export default function makeSheetLayout(context: PageContext): Nesting {
+  const { settings, model, addPage, t } = context;
   const { sheetLength, sheetWidth, kerf } = settings;
   const { parts } = model;
   const freeParts = parts
     .filter((part) => part.grain === 'free')
     .map((part) => part.number)
     .join(', ');
-  const pairParts = parts
-    .filter((part) => part.pairEdge)
+  const finishingParts = parts
+    .filter(needsFinishing)
     .map((part) => part.number)
     .join(', ');
 
@@ -61,6 +64,8 @@ export default function makeSheetLayout({ settings, model, addPage, t }: PageCon
       (svg) => drawSheet(svg, entry, index),
     );
   });
+  // After the sheets: how to finish the pairs and the sloped parts. The sheets point to it by page number.
+  const finishingPage = addFinishingPage(context, allSheets);
 
   function drawSheet(svg: Svg, entry: SheetEntry, index: number) {
     const scale = Math.min(0.55, 1360 / sheetLength, 700 / sheetWidth);
@@ -83,31 +88,53 @@ export default function makeSheetLayout({ settings, model, addPage, t }: PageCon
     svg.rect(originX, originY, sheetLength * scale, sheetWidth * scale, { fill: '#f1f1f1', strokeWidth: 1.5 });
     entry.layout.placed.forEach((placed) => {
       const color = PALETTE[(placed.number - 1) % PALETTE.length];
-      if (placed.shapes) {
-        placed.shapes.forEach((shape) =>
-          svg.polygon(
-            shape.map((point) => [originX + (placed.x + point[0]) * scale, originY + (placed.y + point[1]) * scale]),
-            { fill: color, strokeWidth: 1.1 },
-          ),
+      const part = parts.find((candidate) => candidate.number === placed.number)!;
+      const toSheet = ([u, v]: Point): Point => [originX + (placed.x + u) * scale, originY + (placed.y + v) * scale];
+      const [left, top] = toSheet([0, 0]);
+      const [width, height] = [placed.placedWidth * scale, placed.placedHeight * scale];
+      const cutLines = sheetCutLines(part, placed, kerf);
+      if (cutLines.length > 0) {
+        // The rectangle to saw, hatched where it is waste, with the finished pieces on top and the sloped cut in red.
+        svg.rect(left, top, width, height, { fill: 'url(#hatch)', strokeWidth: 1.1 });
+        (placed.shapes ?? [part.outline!]).forEach((shape) =>
+          svg.polygon(shape.map(toSheet), { fill: color, strokeWidth: 1.1 }),
         );
+        cutLines.forEach(([a, b]) => {
+          const [[x1, y1], [x2, y2]] = [toSheet(a), toSheet(b)];
+          svg.line(x1, y1, x2, y2, { stroke: CUT_COLOR, strokeWidth: 2.5 });
+        });
       } else {
-        svg.rect(
-          originX + placed.x * scale,
-          originY + placed.y * scale,
-          placed.placedWidth * scale,
-          placed.placedHeight * scale,
-          { fill: color, strokeWidth: 1.1 },
-        );
+        svg.rect(left, top, width, height, { fill: color, strokeWidth: 1.1 });
       }
-      const centreX = originX + (placed.x + placed.placedWidth / 2) * scale;
-      const centreY = originY + (placed.y + placed.placedHeight / 2) * scale;
-      if (placed.placedHeight * scale > 34) {
-        svg.text(centreX, centreY - 6, `${placed.number} · ${placed.name}`, { size: 12 });
-        const rotated = placed.rotated ? t('sheetLayout.rotated') : '';
-        svg.text(centreX, centreY + 12, `${placed.placedWidth} × ${placed.placedHeight}${rotated}`, { size: 12 });
+      // The label: the size to saw here in bold; for a part that needs more cuts, what it becomes and on which page.
+      const size = `${placed.placedWidth} × ${placed.placedHeight}${placed.rotated ? t('sheetLayout.rotated') : ''}`;
+      const lines: [string, TextOptions][] = [
+        [`${placed.number} · ${placed.name}`, { size: 12 }],
+        [size, { size: 13, weight: 'bold' }],
+      ];
+      if (finishingPage && needsFinishing(part)) {
+        if (placed.shapes) {
+          const finished = t('finishing.finished', {
+            count: placed.shapes.length,
+            length: part.length,
+            width: part.width,
+          });
+          lines.push([t('sheetLayout.becomes', { finished }), { size: 11 }]);
+        }
+        lines.push([t('sheetLayout.finish', { page: finishingPage }), { size: 12, weight: 'bold', fill: CUT_COLOR }]);
+      }
+      if (height > lines.length * LABEL_LINE + 12) {
+        drawLabel(svg, lines, toSheet, placed.placedWidth, placed.placedHeight, cutLines[0]);
+      } else if (height > 34) {
+        const [centreX, centreY] = toSheet([placed.placedWidth / 2, placed.placedHeight / 2]);
+        lines
+          .slice(0, 2)
+          .forEach(([text, options], index) => svg.text(centreX, centreY - 6 + index * 18, text, options));
       } else {
+        const [centreX, centreY] = toSheet([placed.placedWidth / 2, placed.placedHeight / 2]);
         svg.text(centreX, centreY + 4, `${placed.number} · ${placed.placedWidth} × ${placed.placedHeight}`, {
           size: 10,
+          weight: 'bold',
         });
       }
     });
@@ -116,9 +143,53 @@ export default function makeSheetLayout({ settings, model, addPage, t }: PageCon
     svg.dimension(sheetRight, originY, sheetRight, sheetBottom, -24, String(sheetWidth));
     const note = (offset: number, text: string) =>
       svg.text(originX, sheetBottom + offset, text, { anchor: 'start', size: 13, halo: false });
-    note(70, t('sheetLayout.note.numbers', { file: CSV_FILES.sheetLayout }));
-    note(92, t('sheetLayout.note.grain', { sheetLength, freeParts, pairParts }));
-    note(114, t('sheetLayout.note.sawOrder', { file: CSV_FILES.sawCuts }));
+    note(56, t('sheetLayout.note.numbers', { file: CSV_FILES.sheetLayout }));
+    note(76, t('sheetLayout.note.grain', { sheetLength, freeParts }));
+    note(96, t('sheetLayout.note.sawOrder', { file: CSV_FILES.sawCuts }));
+    const hasFinishing = entry.layout.placed.some((placed) =>
+      needsFinishing(parts.find((part) => part.number === placed.number)!),
+    );
+    if (finishingPage && hasFinishing) {
+      note(116, t('sheetLayout.note.finishing', { parts: finishingParts, page: finishingPage }));
+    }
+  }
+
+  // A label of several lines in a piece: centred, or with a sloped cut in the corner furthest from it (anchored to
+  // that corner), so the cut stays visible. In the piece's coordinates (width × height).
+  function drawLabel(
+    svg: Svg,
+    lines: [string, TextOptions][],
+    toSheet: (point: Point) => Point,
+    width: number,
+    height: number,
+    cut?: [Point, Point],
+  ) {
+    if (!cut) {
+      const [centreX, centreY] = toSheet([width / 2, height / 2]);
+      const firstLine = centreY - ((lines.length - 1) * LABEL_LINE) / 2 + 4;
+      lines.forEach(([text, options], index) => svg.text(centreX, firstLine + index * LABEL_LINE, text, options));
+      return;
+    }
+    const [[startU, startV], [endU, endV]] = cut;
+    const distance = ([u, v]: Point) =>
+      Math.abs((endU - startU) * (startV - v) - (startU - u) * (endV - startV)) /
+      Math.hypot(endU - startU, endV - startV);
+    // On a tie, the top right first: the parts to the left are often narrow strips whose label runs over.
+    const corners: Point[] = [
+      [width, 0],
+      [0, height],
+      [0, 0],
+      [width, height],
+    ];
+    const corner = corners.reduce((best, candidate) => (distance(candidate) > distance(best) + 1 ? candidate : best));
+    const [cornerX, cornerY] = toSheet(corner);
+    const atLeft = corner[0] === 0;
+    const anchor = atLeft ? 'start' : 'end';
+    const labelX = cornerX + (atLeft ? 6 : -6);
+    const firstLine = corner[1] === 0 ? cornerY + 18 : cornerY - 8 - (lines.length - 1) * LABEL_LINE;
+    lines.forEach(([text, options], index) =>
+      svg.text(labelX, firstLine + index * LABEL_LINE, text, { ...options, anchor }),
+    );
   }
 
   return { sheets18, sheets9, allSheets };

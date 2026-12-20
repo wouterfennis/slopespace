@@ -310,7 +310,8 @@ export interface Page {
   draw(svg: Svg): void;
 }
 
-export type AddPage = (title: string, scale: string, draw: (svg: Svg) => void) => void;
+/** Registers a page; returns its page number. */
+export type AddPage = (title: string, scale: string, draw: (svg: Svg) => void) => number;
 
 /** What every drawing sheet module receives. */
 export interface PageContext {

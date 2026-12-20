@@ -18,14 +18,14 @@ No dependencies to run it: only [Node.js](https://nodejs.org) (version 26 or new
 
 ## What you get
 
-| Output                                             | Contents                                                                                                                                                          |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `drawing-book.html` (Dutch: `tekeningenboek.html`) | The whole book in one file, printable on A3 landscape: cut and parts list, assembly steps, weight and load capacity, all drawings                                                           |
-| `*.svg` (17 sheets, names follow the language)     | Isometric overview, check measurements for the installation space, front and side views, sections, exploded views, parts with holes and dimensions, sheet layouts |
-| `cut-list.csv`                                     | All parts with dimensions, quantity, material and grain                                                                                                           |
-| `sheet-layout.csv`                                 | Position of every part on every sheet                                                                                                                             |
-| `saw-cuts.csv`                                     | Saw cuts per sheet in executable order                                                                                                                            |
-| `parts-list.csv`                                   | Sheets, slides, screws and other hardware                                                                                                                         |
+| Output                                             | Contents                                                                                                                                                                                      |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drawing-book.html` (Dutch: `tekeningenboek.html`) | The whole book in one file, printable on A3 landscape: cut and parts list, assembly steps, weight and load capacity, all drawings                                                             |
+| `*.svg` (18 sheets, names follow the language)     | Isometric overview, check measurements for the installation space, front and side views, sections, exploded views, parts with holes and dimensions, sheet layouts, finishing the sloped parts |
+| `cut-list.csv`                                     | All parts with dimensions, quantity, material and grain                                                                                                                                       |
+| `sheet-layout.csv`                                 | Position of every part on every sheet                                                                                                                                                         |
+| `saw-cuts.csv`                                     | Saw cuts per sheet in executable order                                                                                                                                                        |
+| `parts-list.csv`                                   | Sheets, slides, screws and other hardware                                                                                                                                                     |
 
 The drawings, the book and the messages are available in English and Dutch (`--lang en` / `--lang nl`, default
 English). The CSV files are always English (comma separated, decimal point), so they work the same in every language.

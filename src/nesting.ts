@@ -42,6 +42,48 @@ function pair(polygon: Polygon, from: number, to: number, kerf: number) {
   return { width: Math.ceil(width), height: Math.ceil(height), shapes };
 }
 
+/** An edge of a shape: [start, end]. */
+type Edge = [Point, Point];
+
+// How a pair is finished after the block is cut out of the sheet (shapes as returned by `pair`, inside a block of
+// width × height): the diagonal saw line, extended to the edges of the block, and per piece the edges that still have
+// waste beyond them: vertical edges are cuts to length, horizontal edges cuts to height. Waste no wider than the
+// kerf (plus half a millimetre for rounding the block up) is no extra cut.
+function pairCuts(shapes: [Polygon, Polygon], from: number, to: number, width: number, height: number, kerf: number) {
+  const [first, second] = shapes;
+  // The rotated piece has the same edge between its points `to` and `from`, a kerf away: the saw runs in between.
+  const middle = (a: Point, b: Point): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const start = middle(first[from], second[to]);
+  const end = middle(first[to], second[from]);
+  const direction = [end[0] - start[0], end[1] - start[1]];
+  let lowest = -Infinity;
+  let highest = Infinity;
+  [width, height].forEach((size, axis) => {
+    if (Math.abs(direction[axis]) > 1e-9) {
+      const [a, b] = [-start[axis] / direction[axis], (size - start[axis]) / direction[axis]];
+      lowest = Math.max(lowest, Math.min(a, b));
+      highest = Math.min(highest, Math.max(a, b));
+    }
+  });
+  const along = (factor: number): Point => [start[0] + direction[0] * factor, start[1] + direction[1] * factor];
+  const diagonal: Edge = [along(lowest), along(highest)];
+  const minimumWaste = kerf + 0.5;
+  const pieces = shapes.map((shape) => {
+    const toLength: Edge[] = [];
+    const toHeight: Edge[] = [];
+    shape.forEach((point, index) => {
+      const next = shape[(index + 1) % shape.length];
+      if (Math.abs(point[0] - next[0]) < 1e-6 && Math.min(point[0], width - point[0]) > minimumWaste) {
+        toLength.push([point, next]);
+      } else if (Math.abs(point[1] - next[1]) < 1e-6 && Math.min(point[1], height - point[1]) > minimumWaste) {
+        toHeight.push([point, next]);
+      }
+    });
+    return { toLength, toHeight };
+  });
+  return { diagonal, pieces };
+}
+
 // Pieces to place for one sheet thickness. Grain 'length' (default) may not be rotated, 'free' may.
 function makeItems(parts: Part[], thickness: number, kerf: number, t: Translator): Item[] {
   const items: Item[] = [];
@@ -237,4 +279,5 @@ function sawCuts(sheet: { cuts: Cut[] }): Cut[] {
   );
 }
 
-export { pair, makeItems, checkItemsFit, pack, packWith, sawCuts, ORDERS };
+export type { Edge };
+export { pair, pairCuts, makeItems, checkItemsFit, pack, packWith, sawCuts, ORDERS };
