@@ -153,44 +153,46 @@ export default function makeSheetLayout(context: PageContext): Nesting {
       note(116, t('sheetLayout.note.finishing', { parts: finishingParts, page: finishingPage }));
     }
   }
-
-  // A label of several lines in a piece: centred, or with a sloped cut in the corner furthest from it (anchored to
-  // that corner), so the cut stays visible. In the piece's coordinates (width × height).
-  function drawLabel(
-    svg: Svg,
-    lines: [string, TextOptions][],
-    toSheet: (point: Point) => Point,
-    width: number,
-    height: number,
-    cut?: [Point, Point],
-  ) {
-    if (!cut) {
-      const [centreX, centreY] = toSheet([width / 2, height / 2]);
-      const firstLine = centreY - ((lines.length - 1) * LABEL_LINE) / 2 + 4;
-      lines.forEach(([text, options], index) => svg.text(centreX, firstLine + index * LABEL_LINE, text, options));
-      return;
-    }
-    const [[startU, startV], [endU, endV]] = cut;
-    const distance = ([u, v]: Point) =>
-      Math.abs((endU - startU) * (startV - v) - (startU - u) * (endV - startV)) /
-      Math.hypot(endU - startU, endV - startV);
-    // On a tie, the top right first: the parts to the left are often narrow strips whose label runs over.
-    const corners: Point[] = [
-      [width, 0],
-      [0, height],
-      [0, 0],
-      [width, height],
-    ];
-    const corner = corners.reduce((best, candidate) => (distance(candidate) > distance(best) + 1 ? candidate : best));
-    const [cornerX, cornerY] = toSheet(corner);
-    const atLeft = corner[0] === 0;
-    const anchor = atLeft ? 'start' : 'end';
-    const labelX = cornerX + (atLeft ? 6 : -6);
-    const firstLine = corner[1] === 0 ? cornerY + 18 : cornerY - 8 - (lines.length - 1) * LABEL_LINE;
-    lines.forEach(([text, options], index) =>
-      svg.text(labelX, firstLine + index * LABEL_LINE, text, { ...options, anchor }),
-    );
-  }
-
   return { sheets18, sheets9, allSheets };
+}
+
+// A label of several lines in a piece: centred, or with a sloped cut in the corner furthest from it (anchored to
+// that corner), so the cut stays visible. In the piece's coordinates (width × height).
+function drawLabel(
+  svg: Svg,
+  lines: [string, TextOptions][],
+  toSheet: (point: Point) => Point,
+  width: number,
+  height: number,
+  cut?: [Point, Point],
+) {
+  if (!cut) {
+    const [centreX, centreY] = toSheet([width / 2, height / 2]);
+    const firstLine = centreY - ((lines.length - 1) * LABEL_LINE) / 2 + 4;
+    lines.forEach(([text, options], index) => svg.text(centreX, firstLine + index * LABEL_LINE, text, options));
+    return;
+  }
+  const [[startU, startV], [endU, endV]] = cut;
+  const distance = ([u, v]: Point) =>
+    Math.abs((endU - startU) * (startV - v) - (startU - u) * (endV - startV)) /
+    Math.hypot(endU - startU, endV - startV);
+  // On a tie, the top right first: the parts to the left are often narrow strips whose label runs over.
+  const corners: Point[] = [
+    [width, 0],
+    [0, height],
+    [0, 0],
+    [width, height],
+  ];
+  const corner = corners.reduce(
+    (best, candidate) => (distance(candidate) > distance(best) + 1 ? candidate : best),
+    corners[0],
+  );
+  const [cornerX, cornerY] = toSheet(corner);
+  const atLeft = corner[0] === 0;
+  const anchor = atLeft ? 'start' : 'end';
+  const labelX = cornerX + (atLeft ? 6 : -6);
+  const firstLine = corner[1] === 0 ? cornerY + 18 : cornerY - 8 - (lines.length - 1) * LABEL_LINE;
+  lines.forEach(([text, options], index) =>
+    svg.text(labelX, firstLine + index * LABEL_LINE, text, { ...options, anchor }),
+  );
 }
