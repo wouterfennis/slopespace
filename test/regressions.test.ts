@@ -20,6 +20,7 @@ import drawSection from '../src/pages/section.ts';
 import drawViews from '../src/pages/views.ts';
 import drawExplodedCabinet from '../src/pages/exploded-cabinet.ts';
 import drawExplodedDrawers from '../src/pages/exploded-drawers.ts';
+import drawPartsPages from '../src/pages/parts.ts';
 import type { ExplodedItem, Svg } from '../src/svg.ts';
 
 // A stand-in for Svg that only records the calls a test looks at.
@@ -426,4 +427,47 @@ test('a dimensions file with a byte order mark is read', () => {
   } finally {
     fs.rmSync(file, { force: true });
   }
+});
+
+// Issue #10: on a sloped drawer side, the overall height and the back-edge height were drawn on one line, so they read
+// as a chain to add up (248 + 65) instead of two heights from the bottom edge.
+test('no two dimension lines on a parts sheet lie on top of each other', () => {
+  const settings = makeSettings(dimensions());
+  const model = buildModel(settings, t);
+  const pages: { title: string; draw: (svg: Svg) => void }[] = [];
+  const problems: string[] = [];
+  drawPartsPages({ settings, model, addPage: (title, scale, draw) => void pages.push({ title, draw }), t });
+  for (const page of pages) {
+    // Each dimension as the line it is drawn on: the edge points moved along the normal by the offset (as in Svg).
+    const lines: { label: string; across: number; from: number; to: number; vertical: boolean }[] = [];
+    const svg = new Proxy({ formatNumber: t.formatNumber } as Record<string | symbol, unknown>, {
+      get: (target, name) =>
+        target[name] ??
+        ((...args: unknown[]) => {
+          if (name !== 'dimension') {
+            return;
+          }
+          const [x1, y1, x2, y2, offset, label] = args as [number, number, number, number, number, string];
+          const length = Math.hypot(x2 - x1, y2 - y1);
+          const vertical = Math.abs(x2 - x1) < 1e-6;
+          const across = vertical ? x1 - ((y2 - y1) / length) * offset : y1 + ((x2 - x1) / length) * offset;
+          const [from, to] = vertical ? [Math.min(y1, y2), Math.max(y1, y2)] : [Math.min(x1, x2), Math.max(x1, x2)];
+          lines.push({ label, across, from, to, vertical });
+        }),
+    }) as unknown as Svg;
+    page.draw(svg);
+    const overlaps = lines.flatMap((a, index) =>
+      lines
+        .slice(index + 1)
+        .filter(
+          (b) =>
+            a.vertical === b.vertical &&
+            Math.abs(a.across - b.across) < 1 &&
+            Math.min(a.to, b.to) - Math.max(a.from, b.from) > 1,
+        )
+        .map((b) => `${page.title}: ${a.label} and ${b.label}`),
+    );
+    problems.push(...overlaps);
+  }
+  assert.deepStrictEqual(problems, []);
 });
