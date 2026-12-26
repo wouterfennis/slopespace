@@ -1,6 +1,6 @@
 {
   "name": "slopespace",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Drawers that fit under your roof: working drawings generator for a drawer unit under a knee wall",
