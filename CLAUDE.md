@@ -40,7 +40,8 @@ parameters, and keep both catalogues in sync (a test checks keys and parameters)
 7. Small and focused: one topic per commit.
 
 ## Git
-Only commit or push when asked.
+Only commit or push when asked. Commit messages and PR titles follow Conventional Commits (`feat:`, `fix:`, `docs:`, ...):
+Release Please (last job of `.github/workflows/ci.yml`, after a merge to `main`) derives the version and `CHANGELOG.md` from them.
 
 ## Tools in `.claude/`
 - Commands: `/check`, `/update-example`, `/maintenance`, `/new-dimension`
