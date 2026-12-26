@@ -24,6 +24,7 @@ npm run example    # generates example/nl and example/en with the default dimens
 - **Example:** if the output for the default dimensions changes, run `npm run example` and include `example/` in the same commit.
 - **Dimensions from `dimensions.json` do not belong hardcoded in texts or drawings.** Derive them from the model (see `src/model/`); fixed design choices are in `src/constants.ts`.
 - **Small and focused:** one topic per pull request.
+- **Commit messages:** [Conventional Commits](https://www.conventionalcommits.org) (`feat: ...`, `fix: ...`, `docs: ...`, `feat!: ...` for a breaking change). [Release Please](.github/workflows/ci.yml) reads them after every merge to `main` to pick the next version and write `CHANGELOG.md`; merging its release pull request publishes the release. A squash merge uses the pull request title, so give that the same form.
 
 ## Security
 

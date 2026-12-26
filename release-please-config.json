@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "84a9c843a26f5d6eca3cedfb0e741282eff5d8e3",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "slopespace",
+      "include-component-in-tag": false
+    }
+  }
+}

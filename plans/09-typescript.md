@@ -200,17 +200,17 @@ Do this after 9.4, so `tsc` lists every place that has to change.
   optional: the overview draws without callouts. Inner helpers of the pages are still untyped until `strict`.
   Layer 6 done: `src/output/*.ts`. Output-only types stay in their module (`DrawerWeights`/`WeightTable` in `weight.ts`,
   `Row` in `csv.ts`, `Assembly`, `PageSvg`).
-- **Bug found, not fixed yet (needs its own commit with a test; [issue #7](https://github.com/wouterfennis/slopespace/issues/7)):** `renderPdf` passes `detached` to `execFile`, but
-  `execFile` does not pass it on to `spawn` (checked in the Node 26 source), so Chromium never gets its own process
-  group. On a timeout, `killGroup`'s `process.kill(-pid)` fails silently and Chromium's helper processes can keep
-  running (Linux and the container; not Windows). Fix: start Chromium with `spawn` and `detached`, with a test that
-  the timeout path kills the group.
+- **Bug found and fixed since ([issue #7](https://github.com/wouterfennis/slopespace/issues/7)):** `renderPdf` passed `detached` to `execFile`, but
+  `execFile` does not pass it on to `spawn` (checked in the Node 26 source), so Chromium never got its own process
+  group and a timeout could leave its helper processes running (Linux and the container; not Windows). `renderPdf`
+  now starts Chromium with `spawn` and `detached` and handles the timeout itself by killing the whole group; a test
+  covers the timeout path.
 - Layer 7 done: `generate.ts`, `site/*.ts`, `scripts/*.ts`; the command is now `node generate.ts`. All references
   (README, CLAUDE.md, SECURITY.md, Dockerfile, `package.json`, `generate.cmd`, `dimensions.json`, SonarQube, agents)
   follow. Checked: the container image builds and serves `/health` and a generated result. The allow rule in
   `.claude/settings.json` is now `Bash(node generate.ts)`.
 - Layer 8 done: `test/*.ts`; `npm test` runs `test/*.test.ts`. Tests that pass an invalid key or part id on purpose
-  mark it with `@ts-expect-error`, so they still check that the runtime refuses it; fake `Svg` and `execFile`
+  mark it with `@ts-expect-error`, so they still check that the runtime refuses it; fake `Svg` and `spawn`
   objects are typed as fakes. Only `eslint.config.js` is still JavaScript.
   Last step: `strict: true`, `allowJs` removed. No `any` in the code. Nine non-null assertions (`!`) in the source,
   each with the reason it holds (e.g. `ORDERS` is not empty, a part with `pairEdge` has an outline); the tests use

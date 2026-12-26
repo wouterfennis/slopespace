@@ -335,6 +335,7 @@ export default {
   'partsList.spacerHeight': 'hoogte {innerHeight} mm, voor het plaatsen van het bovenblad',
   'partsList.usuallySupplied': 'meestal bijgeleverd',
   'partsList.withWashers': 'met ringetjes',
+  'pdf.error.exit': 'de browser stopte met afsluitcode {code}',
   'pdf.error.failed': 'De PDF kon niet worden gemaakt: {message}',
   'pdf.error.noChromium':
     'Geen Chromium gevonden voor de PDF. Installeer Chromium, Chrome of Edge, of zet CHROMIUM_PATH op het pad van een bestaand uitvoerbaar bestand.',

@@ -1,22 +1,43 @@
 // PDF output: finding the browser, command line arguments, errors, and (when a browser exists) a real PDF.
 import test from 'node:test';
 import assert from 'node:assert';
+import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { renderPdf, findChromium, buildArgs } from '../src/output/pdf.ts';
+import { renderPdf, findChromium, buildArgs, TIMEOUT_MS } from '../src/output/pdf.ts';
 import { createTranslator } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.ts';
 
-// The tests replace execFile with a fake that only calls back.
-type ExecFile = NonNullable<Parameters<typeof renderPdf>[0]['execFile']>;
-type FakeExecFile = (
-  command: string,
-  args: string[],
-  options: { timeout?: number },
-  callback: (error: Error | null) => void,
-) => unknown;
+// The tests replace spawn with a fake child process: run(child) decides when and how it exits.
+type Spawn = NonNullable<Parameters<typeof renderPdf>[0]['spawn']>;
+type FakeChild = EventEmitter & { pid: number; kill: (signal?: string) => boolean; killedWith?: string };
+interface SpawnCall {
+  command: string;
+  args: string[];
+  options: { detached?: boolean; windowsHide?: boolean };
+}
 
+function fakeSpawn(run: (child: FakeChild) => void, calls: SpawnCall[] = []): Spawn {
+  return ((command: string, args: string[], options: SpawnCall['options']) => {
+    calls.push({ command, args, options });
+    const child = Object.assign(new EventEmitter(), {
+      pid: 4242,
+      kill(this: FakeChild, signal?: string) {
+        this.killedWith = signal;
+        queueMicrotask(() => this.emit('exit', null, signal));
+        return true;
+      },
+    }) as FakeChild;
+    // After renderPdf has attached its listeners, as with a real process.
+    queueMicrotask(() => run(child));
+    return child;
+  }) as unknown as Spawn;
+}
+const exits =
+  (code: number | null, signal: string | null = null) =>
+  (child: FakeChild) =>
+    child.emit('exit', code, signal);
 const t = createTranslator('en');
 
 test('findChromium: CHROMIUM_PATH wins, then PATH, then well-known Windows locations', () => {
@@ -49,33 +70,90 @@ test('buildArgs: fixed flags, file URL of our own HTML, no user input in flags',
   assert.match(args.at(-1)!, /^file:\/\/.*a%20b\/book\.html$/);
 });
 
-test('renderPdf: clear errors without Chromium, on failure, on timeout and when no file appears', async () => {
+test('renderPdf: clear errors without Chromium, on failure, on a spawn error and when no file appears', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-pdf-'));
   const pdfFile = path.join(dir, 'b.pdf');
-  const run = (chromium: string | null, execFile?: FakeExecFile) =>
-    renderPdf({ htmlFile: path.join(dir, 'b.html'), pdfFile, t, chromium, execFile: execFile as ExecFile | undefined });
+  const run = (chromium: string | null, spawn?: Spawn) =>
+    renderPdf({ htmlFile: path.join(dir, 'b.html'), pdfFile, t, chromium, spawn });
   try {
     await assert.rejects(run(null), /No Chromium found/);
+    await assert.rejects(run('x', fakeSpawn(exits(1))), /Could not create the PDF: .*exit code 1$/);
+    await assert.rejects(run('x', fakeSpawn(exits(null, 'SIGSEGV'))), /exit code SIGSEGV$/);
     await assert.rejects(
-      run('x', (command, args, options, callback) => callback(new Error('exit 1\nstack'))),
-      /Could not create the PDF: exit 1$/,
+      run(
+        'x',
+        fakeSpawn((child) => child.emit('error', new Error('spawn x ENOENT\nmore'))),
+      ),
+      /Could not create the PDF: spawn x ENOENT$/,
     );
-    await assert.rejects(
-      run('x', (command, args, options, callback) => callback(Object.assign(new Error('x'), { killed: true }))),
-      /timed out/,
-    );
-    await assert.rejects(
-      run('x', (command, args, options, callback) => callback(null)),
-      /did not write a file/,
-    );
-    let seen: { command: string; options: { timeout?: number } } | undefined;
-    await run('x', (command, args, options, callback) => {
-      seen = { command, options };
-      fs.writeFileSync(pdfFile, '%PDF');
-      callback(null);
+    await assert.rejects(run('x', fakeSpawn(exits(0))), /did not write a file/);
+    const calls: SpawnCall[] = [];
+    await renderPdf({
+      htmlFile: path.join(dir, 'b.html'),
+      pdfFile,
+      t,
+      chromium: 'x',
+      platform: 'linux',
+      spawn: fakeSpawn((child) => {
+        fs.writeFileSync(pdfFile, '%PDF');
+        exits(0)(child);
+      }, calls),
     });
-    assert.strictEqual(seen?.command, 'x');
-    assert.strictEqual(seen?.options.timeout, 60000);
+    assert.strictEqual(calls[0]?.command, 'x');
+    // Its own process group, so a timeout can stop the helper processes (issue #7).
+    assert.strictEqual(calls[0]?.options.detached, true);
+    assert.strictEqual(calls[0]?.options.windowsHide, true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('renderPdf: a timeout kills the whole process group, removes a partial file and says it timed out', async (context) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-pdf-'));
+  const pdfFile = path.join(dir, 'b.pdf');
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    for (const platform of ['linux', 'win32'] as const) {
+      let child: FakeChild | undefined;
+      const calls: SpawnCall[] = [];
+      const killed: [pid: number, signal: unknown][] = [];
+      const kill = context.mock.method(process, 'kill', (pid: number, signal: unknown) => {
+        killed.push([pid, signal]);
+        // The group is gone, and with it the main process.
+        queueMicrotask(() => child!.emit('exit', null, 'SIGKILL'));
+        return true;
+      });
+      const result = renderPdf({
+        htmlFile: path.join(dir, 'b.html'),
+        pdfFile,
+        t,
+        chromium: 'x',
+        platform,
+        // Writes part of a file and then hangs.
+        spawn: fakeSpawn((started) => {
+          child = started;
+          fs.writeFileSync(pdfFile, '%PDF partial');
+        }, calls),
+      });
+      await new Promise((resolve) => setImmediate(resolve));
+      context.mock.timers.tick(TIMEOUT_MS - 1);
+      assert.strictEqual(child!.killedWith, undefined);
+      assert.deepStrictEqual(killed, []);
+      context.mock.timers.tick(1);
+      await assert.rejects(result, /Could not create the PDF: timed out$/);
+      assert.ok(!fs.existsSync(pdfFile));
+      if (platform === 'linux') {
+        assert.strictEqual(calls[0]!.options.detached, true);
+        assert.deepStrictEqual(killed, [[-4242, 'SIGKILL']]);
+        assert.strictEqual(child!.killedWith, undefined);
+      } else {
+        // No process groups on Windows: only the main process.
+        assert.strictEqual(calls[0]!.options.detached, false);
+        assert.deepStrictEqual(killed, []);
+        assert.strictEqual(child!.killedWith, 'SIGKILL');
+      }
+      kill.mock.restore();
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -84,21 +162,19 @@ test('renderPdf: clear errors without Chromium, on failure, on timeout and when 
 test('renderPdf: removes stale and partial files so they never pass for a result', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopespace-pdf-'));
   const pdfFile = path.join(dir, 'b.pdf');
-  const run = (execFile: FakeExecFile) =>
-    renderPdf({ htmlFile: path.join(dir, 'b.html'), pdfFile, t, chromium: 'x', execFile: execFile as ExecFile });
+  const run = (spawn: Spawn) => renderPdf({ htmlFile: path.join(dir, 'b.html'), pdfFile, t, chromium: 'x', spawn });
   try {
     fs.writeFileSync(pdfFile, 'stale');
-    await assert.rejects(
-      run((command, args, options, callback) => callback(null)),
-      /did not write a file/,
-    );
+    await assert.rejects(run(fakeSpawn(exits(0))), /did not write a file/);
     assert.ok(!fs.existsSync(pdfFile));
     await assert.rejects(
-      run((command, args, options, callback) => {
-        fs.writeFileSync(pdfFile, '%PDF partial');
-        callback(Object.assign(new Error('x'), { killed: true }));
-      }),
-      /timed out/,
+      run(
+        fakeSpawn((child) => {
+          fs.writeFileSync(pdfFile, '%PDF partial');
+          exits(1)(child);
+        }),
+      ),
+      /exit code 1$/,
     );
     assert.ok(!fs.existsSync(pdfFile));
   } finally {

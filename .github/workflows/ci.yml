@@ -21,3 +21,27 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high # fail on known high or critical vulnerabilities in dependencies
       - run: npm run check
+
+  # After a merge to main, and only when the checks above pass: keeps the release pull request up to date (version in
+  # package.json and CHANGELOG.md, from the Conventional Commit messages). Merging that pull request tags the release
+  # and creates a GitHub release. Settings: release-please-config.json and .release-please-manifest.json.
+  release-please:
+    name: Release Please
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Only this job writes: the release pull request, its labels, the tag and the GitHub release.
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - name: Run Release Please
+        id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

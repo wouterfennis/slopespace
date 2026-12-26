@@ -333,6 +333,7 @@ export default {
   'partsList.spacerHeight': 'height {innerHeight} mm, for placing the top',
   'partsList.usuallySupplied': 'usually supplied',
   'partsList.withWashers': 'with washers',
+  'pdf.error.exit': 'the browser stopped with exit code {code}',
   'pdf.error.failed': 'Could not create the PDF: {message}',
   'pdf.error.noChromium':
     'No Chromium found for the PDF. Install Chromium, Chrome or Edge, or set CHROMIUM_PATH to the path of an existing executable.',
