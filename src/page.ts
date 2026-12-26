@@ -11,7 +11,8 @@ const PAGE_HEIGHT = 1050;
 function makeRegister() {
   const pages: Page[] = [];
   const addPage: AddPage = (title, scale, draw) => {
-    return pages.push({ title, scale, draw });
+    pages.push({ title, scale, draw });
+    return pages.length;
   };
   return { pages, addPage };
 }

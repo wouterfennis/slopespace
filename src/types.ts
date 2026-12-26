@@ -11,6 +11,8 @@ import type { Svg } from './svg.ts';
 export type Point = [number, number];
 /** A closed outline: the last point connects to the first. */
 export type Polygon = Point[];
+/** A straight edge or cut: [start, end]. */
+export type Edge = [Point, Point];
 
 // ================= input =================
 /** dimensions.json after `validate`: every number is finite and in range, optional sections are objects. */

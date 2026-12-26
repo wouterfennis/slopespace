@@ -11,7 +11,7 @@ import makeSheetLayout from '../src/sheet-layout.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.ts';
 import type { Change } from './helpers.ts';
-import type { Dimensions, PageContext, Point, Polygon } from '../src/types.ts';
+import type { Dimensions, Edge, PageContext, Polygon } from '../src/types.ts';
 import os from 'node:os';
 import { makePartsList } from '../src/output/parts-list.ts';
 import { prism, fitIsometric, explodedView } from '../src/svg.ts';
@@ -41,16 +41,21 @@ function buildAll(config: unknown) {
   return { settings, model, nesting, pages: register.pages };
 }
 
-// Draws one page module into a recording svg and returns the recorded calls.
-function recordPage(pageModule: (context: PageContext) => void, config: Dimensions) {
-  const settings = makeSettings(config);
-  const model = buildModel(settings, t);
+// An Svg whose methods only record their calls; formatNumber is the real one.
+function recordingSvg() {
   const calls: { name: string | symbol; args: unknown[] }[] = [];
-  // Every Svg method records its call; formatNumber is the real one.
   const target: Record<string | symbol, unknown> = { formatNumber: t.formatNumber };
   const svg = new Proxy(target, {
     get: (target, name) => target[name] ?? ((...args: unknown[]) => calls.push({ name, args })),
   }) as unknown as Svg;
+  return { svg, calls };
+}
+
+// Draws one page module into a recording svg and returns the recorded calls.
+function recordPage(pageModule: (context: PageContext) => void, config: Dimensions) {
+  const settings = makeSettings(config);
+  const model = buildModel(settings, t);
+  const { svg, calls } = recordingSvg();
   const pages: ((svg: Svg) => void)[] = [];
   pageModule({ settings, model, addPage: (title, scale, draw) => pages.push(draw), t });
   pages.forEach((draw) => draw(svg));
@@ -445,24 +450,19 @@ test('no two dimension lines on a parts sheet or the pairs page lie on top of ea
     }
   }
   for (const page of pages) {
-    // Each dimension as the line it is drawn on: the edge points moved along the normal by the offset (as in Svg).
-    const lines: { label: string; across: number; from: number; to: number; vertical: boolean }[] = [];
-    const svg = new Proxy({ formatNumber: t.formatNumber } as Record<string | symbol, unknown>, {
-      get: (target, name) =>
-        target[name] ??
-        ((...args: unknown[]) => {
-          if (name !== 'dimension') {
-            return;
-          }
-          const [x1, y1, x2, y2, offset, label] = args as [number, number, number, number, number, string];
-          const length = Math.hypot(x2 - x1, y2 - y1);
-          const vertical = Math.abs(x2 - x1) < 1e-6;
-          const across = vertical ? x1 - ((y2 - y1) / length) * offset : y1 + ((x2 - x1) / length) * offset;
-          const [from, to] = vertical ? [Math.min(y1, y2), Math.max(y1, y2)] : [Math.min(x1, x2), Math.max(x1, x2)];
-          lines.push({ label, across, from, to, vertical });
-        }),
-    }) as unknown as Svg;
+    const { svg, calls } = recordingSvg();
     page.draw(svg);
+    // Each dimension as the line it is drawn on: the edge points moved along the normal by the offset (as in Svg).
+    const lines = calls
+      .filter((call) => call.name === 'dimension')
+      .map((call) => {
+        const [x1, y1, x2, y2, offset, label] = call.args as [number, number, number, number, number, string];
+        const length = Math.hypot(x2 - x1, y2 - y1);
+        const vertical = Math.abs(x2 - x1) < 1e-6;
+        const across = vertical ? x1 - ((y2 - y1) / length) * offset : y1 + ((x2 - x1) / length) * offset;
+        const [from, to] = vertical ? [Math.min(y1, y2), Math.max(y1, y2)] : [Math.min(x1, x2), Math.max(x1, x2)];
+        return { label, across, from, to, vertical };
+      });
     const overlaps = lines.flatMap((a, index) =>
       lines
         .slice(index + 1)
@@ -489,7 +489,7 @@ for (const flatDepth of [70, 0]) {
       const part = model.part(id);
       assert.ok(part.pairEdge, `${id} is cut as a pair`);
       const block = pair(part.outline!, ...part.pairEdge, kerf);
-      const cuts = pairCuts(block.shapes, ...part.pairEdge, block.width, block.height, kerf);
+      const cuts = pairCuts(block, part.pairEdge, kerf);
       // The diagonal runs from edge to edge of the block.
       for (const [u, v] of cuts.diagonal) {
         const onEdge = [u, block.width - u, v, block.height - v].some((gap) => Math.abs(gap) < 1e-6);
@@ -503,7 +503,7 @@ for (const flatDepth of [70, 0]) {
         assert.ok(Math.abs(Math.max(...vs) - Math.min(...vs) - part.width) <= 0.5, `${id} piece ${index}: width`);
         // ... and every finishing cut lies on its outer edge, so cutting there leaves that size.
         const { toLength, toHeight } = cuts.pieces[index];
-        const onOuterEdge = (edges: [Point, Point][], axis: 0 | 1, values: number[]) =>
+        const onOuterEdge = (edges: Edge[], axis: 0 | 1, values: number[]) =>
           edges.every(([a]) => a[axis] === Math.min(...values) || a[axis] === Math.max(...values));
         assert.ok(onOuterEdge(toLength, 0, us), `${id} piece ${index}: cut to length`);
         assert.ok(onOuterEdge(toHeight, 1, vs), `${id} piece ${index}: cut to height`);

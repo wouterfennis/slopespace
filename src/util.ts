@@ -1,5 +1,8 @@
 import type { Polygon } from './types.ts';
 
+// Tolerance (mm) for comparing coordinates computed in floating point: closer than this counts as equal.
+const EPSILON = 1e-6;
+
 /** A plain object read from JSON or a form, before it is known what is in it. */
 type Tree = { [key: string]: unknown };
 
@@ -31,4 +34,4 @@ function setAtPath(object: object, keyPath: string, value: unknown): void {
 }
 
 export type { Tree };
-export { area, getAtPath, setAtPath };
+export { area, getAtPath, setAtPath, EPSILON };

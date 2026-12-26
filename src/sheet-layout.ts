@@ -3,7 +3,7 @@ import { addFinishingPage, needsFinishing, sheetCutLines, CUT_COLOR } from './pa
 import { CSV_FILES } from './output/files.ts';
 import { THICKNESS, THICKNESS_9 } from './constants.ts';
 import type { Svg, TextOptions } from './svg.ts';
-import type { Nesting, PageContext, Point, SheetEntry, SheetLayout } from './types.ts';
+import type { Nesting, PageContext, Part, PlacedItem, Point, SheetEntry, SheetLayout, Translator } from './types.ts';
 
 // Fill colours of the parts on the sheet layout, by part number.
 const PALETTE = [
@@ -31,6 +31,9 @@ export default function makeSheetLayout(context: PageContext): Nesting {
   const { settings, model, addPage, t } = context;
   const { sheetLength, sheetWidth, kerf } = settings;
   const { parts } = model;
+  const partByNumber = new Map(parts.map((part) => [part.number, part]));
+  // Every placed piece comes from a part of the model.
+  const partOf = (placed: PlacedItem) => partByNumber.get(placed.number)!;
   const freeParts = parts
     .filter((part) => part.grain === 'free')
     .map((part) => part.number)
@@ -88,7 +91,7 @@ export default function makeSheetLayout(context: PageContext): Nesting {
     svg.rect(originX, originY, sheetLength * scale, sheetWidth * scale, { fill: '#f1f1f1', strokeWidth: 1.5 });
     entry.layout.placed.forEach((placed) => {
       const color = PALETTE[(placed.number - 1) % PALETTE.length];
-      const part = parts.find((candidate) => candidate.number === placed.number)!;
+      const part = partOf(placed);
       const toSheet = ([u, v]: Point): Point => [originX + (placed.x + u) * scale, originY + (placed.y + v) * scale];
       const [left, top] = toSheet([0, 0]);
       const [width, height] = [placed.placedWidth * scale, placed.placedHeight * scale];
@@ -106,32 +109,15 @@ export default function makeSheetLayout(context: PageContext): Nesting {
       } else {
         svg.rect(left, top, width, height, { fill: color, strokeWidth: 1.1 });
       }
-      // The label: the size to saw here in bold; for a part that needs more cuts, what it becomes and on which page.
-      const size = `${placed.placedWidth} × ${placed.placedHeight}${placed.rotated ? t('sheetLayout.rotated') : ''}`;
-      const lines: [string, TextOptions][] = [
-        [`${placed.number} · ${placed.name}`, { size: 12 }],
-        [size, { size: 13, weight: 'bold' }],
-      ];
-      if (finishingPage && needsFinishing(part)) {
-        if (placed.shapes) {
-          const finished = t('finishing.finished', {
-            count: placed.shapes.length,
-            length: part.length,
-            width: part.width,
-          });
-          lines.push([t('sheetLayout.becomes', { finished }), { size: 11 }]);
-        }
-        lines.push([t('sheetLayout.finish', { page: finishingPage }), { size: 12, weight: 'bold', fill: CUT_COLOR }]);
-      }
+      const lines = labelLines(part, placed, finishingPage, t);
+      const [centreX, centreY] = toSheet([placed.placedWidth / 2, placed.placedHeight / 2]);
       if (height > lines.length * LABEL_LINE + 12) {
         drawLabel(svg, lines, toSheet, placed.placedWidth, placed.placedHeight, cutLines[0]);
       } else if (height > 34) {
-        const [centreX, centreY] = toSheet([placed.placedWidth / 2, placed.placedHeight / 2]);
         lines
           .slice(0, 2)
           .forEach(([text, options], index) => svg.text(centreX, centreY - 6 + index * 18, text, options));
       } else {
-        const [centreX, centreY] = toSheet([placed.placedWidth / 2, placed.placedHeight / 2]);
         svg.text(centreX, centreY + 4, `${placed.number} · ${placed.placedWidth} × ${placed.placedHeight}`, {
           size: 10,
           weight: 'bold',
@@ -146,14 +132,32 @@ export default function makeSheetLayout(context: PageContext): Nesting {
     note(56, t('sheetLayout.note.numbers', { file: CSV_FILES.sheetLayout }));
     note(76, t('sheetLayout.note.grain', { sheetLength, freeParts }));
     note(96, t('sheetLayout.note.sawOrder', { file: CSV_FILES.sawCuts }));
-    const hasFinishing = entry.layout.placed.some((placed) =>
-      needsFinishing(parts.find((part) => part.number === placed.number)!),
-    );
-    if (finishingPage && hasFinishing) {
+    const hasFinishing = entry.layout.placed.some((placed) => needsFinishing(partOf(placed)));
+    if (finishingPage !== null && hasFinishing) {
       note(116, t('sheetLayout.note.finishing', { parts: finishingParts, page: finishingPage }));
     }
   }
   return { sheets18, sheets9, allSheets };
+}
+
+// The label of a piece on the sheet: the size to saw here in bold; for a part that needs more cuts (when there is a
+// finishing page), what a pair becomes and on which page to finish it.
+function labelLines(part: Part, placed: PlacedItem, finishingPage: number | null, t: Translator) {
+  const size = `${placed.placedWidth} × ${placed.placedHeight}${placed.rotated ? t('sheetLayout.rotated') : ''}`;
+  const lines: [string, TextOptions][] = [
+    [`${placed.number} · ${placed.name}`, { size: 12 }],
+    [size, { size: 13, weight: 'bold' }],
+  ];
+  if (finishingPage === null || !needsFinishing(part)) {
+    return lines;
+  }
+  const pairShapes = placed.shapes; // only set for a pair
+  if (pairShapes) {
+    const finished = t('finishing.finished', { count: pairShapes.length, length: part.length, width: part.width });
+    lines.push([t('sheetLayout.becomes', { finished }), { size: 11 }]);
+  }
+  lines.push([t('sheetLayout.finish', { page: finishingPage }), { size: 12, weight: 'bold', fill: CUT_COLOR }]);
+  return lines;
 }
 
 // A label of several lines in a piece: centred, or with a sloped cut in the corner furthest from it (anchored to

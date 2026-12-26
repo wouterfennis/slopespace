@@ -1,7 +1,9 @@
 import { pairCuts } from '../nesting.ts';
-import type { Edge } from '../nesting.ts';
+import type { PairBlock } from '../nesting.ts';
+import { PAGE_WIDTH } from '../page.ts';
+import { EPSILON } from '../util.ts';
 import type { Svg } from '../svg.ts';
-import type { PageContext, Part, PlacedItem, Point, Polygon, SheetEntry } from '../types.ts';
+import type { Edge, PageContext, Part, PlacedItem, Point, Polygon, SheetEntry } from '../types.ts';
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
 /** A dimension along one edge of the rectangle that is cut from the sheet, from `from` to `to` along that edge. */
@@ -25,6 +27,8 @@ interface FinishingItem {
 // The sloped cuts and the step numbers that point to them, on the sheets and on the finishing page.
 const CUT_COLOR = '#c0392b';
 const MARKER_RADIUS = 12;
+// Left and right margin of the page (page units); the parts share the width in between as columns.
+const PAGE_MARGIN = 40;
 // Drawing area per part (page units): the rectangle with two levels of dimension lines around it.
 const DRAWING_TOP = 150;
 const DRAWING_HEIGHT = 480;
@@ -33,28 +37,34 @@ const INNER_OFFSET = 28;
 const OUTER_OFFSET = 60;
 const TEXT_SIZE = 16;
 const LINE_HEIGHT = 21;
-const EPSILON = 1e-6;
 
 // The edges of a single (not paired) part's outline that do not lie on its bounding rectangle: the cuts to make after
 // sawing the rectangle from the sheet. Empty for a rectangle or a part without an outline. In part coordinates.
 function slopeEdges(part: Part): Edge[] {
-  if (!part.outline || part.pairEdge) {
+  const { outline } = part;
+  if (!outline || part.pairEdge) {
     return [];
   }
   const onBorder = ([u, v]: Point, [u2, v2]: Point) =>
     (Math.abs(u - u2) < EPSILON && (Math.abs(u) < EPSILON || Math.abs(u - part.length) < EPSILON)) ||
     (Math.abs(v - v2) < EPSILON && (Math.abs(v) < EPSILON || Math.abs(v - part.width) < EPSILON));
-  return part.outline
-    .map((point, index): Edge => [point, part.outline![(index + 1) % part.outline!.length]])
+  return outline
+    .map((point, index): Edge => [point, outline[(index + 1) % outline.length]])
     .filter(([a, b]) => !onBorder(a, b));
 }
+
+// A placed pair as the block `pairCuts` works on: the rectangle as placed on the sheet, with both shapes in it.
+const pairBlock = (placed: PlacedItem, shapes: [Polygon, Polygon]): PairBlock => ({
+  width: placed.placedWidth,
+  height: placed.placedHeight,
+  shapes,
+});
 
 // The red lines on a sheet for a placed piece: the diagonal of a pair, or the slope of a single sloped part (in the
 // placed piece's coordinates; none for a rotated piece, whose outline would have to be turned).
 function sheetCutLines(part: Part, placed: PlacedItem, kerf: number): Edge[] {
   if (placed.shapes && part.pairEdge) {
-    const [from, to] = part.pairEdge;
-    return [pairCuts(placed.shapes, from, to, placed.placedWidth, placed.placedHeight, kerf).diagonal];
+    return [pairCuts(pairBlock(placed, placed.shapes), part.pairEdge, kerf).diagonal];
   }
   return placed.rotated ? [] : slopeEdges(part);
 }
@@ -65,10 +75,10 @@ const needsFinishing = (part: Part) => Boolean(part.pairEdge) || slopeEdges(part
 // Where a cut meets the edge of the rectangle, measured from the nearest corner: the marks to draw it. Nothing for an
 // end in a corner.
 function endMarks([a, b]: Edge, width: number, height: number, formatNumber: (value: number) => string): Mark[] {
+  const nearest = (position: number, size: number): [number, number] =>
+    position < size / 2 ? [0, position] : [position, size];
   const marks: Mark[] = [];
   for (const [u, v] of [a, b]) {
-    const nearest = (position: number, size: number): [number, number] =>
-      position < size / 2 ? [0, position] : [position, size];
     const atLeft = Math.abs(u) < EPSILON;
     const atRight = Math.abs(u - width) < EPSILON;
     const atTop = Math.abs(v) < EPSILON;
@@ -109,7 +119,7 @@ function wrap(text: string, width: number, size: number) {
 // to get from the rectangle cut from the sheet to the finished parts: a large drawing with the cuts in red, their step
 // numbers and the dimensions to mark them, and the numbered steps. Returns the page number, or null when no part
 // needs it.
-function addFinishingPage({ settings, model, addPage, t }: PageContext, allSheets: SheetEntry[]) {
+function addFinishingPage({ settings, model, addPage, t }: PageContext, allSheets: SheetEntry[]): number | null {
   const { kerf } = settings;
   const { formatNumber } = t;
   const placements = (part: Part) =>
@@ -122,38 +132,34 @@ function addFinishingPage({ settings, model, addPage, t }: PageContext, allSheet
   const finished = (part: Part) =>
     t('finishing.finished', { count: part.quantity, length: part.length, width: part.width });
 
-  function pairItem(part: Part): FinishingItem | null {
+  function pairItem(part: Part, pairEdge: [number, number]): FinishingItem | null {
     const placed = placements(part).find((found) => found.placed.shapes)?.placed;
-    if (!placed) {
+    const shapes = placed?.shapes;
+    if (!placed || !shapes) {
       return null;
     }
-    const [from, to] = part.pairEdge!;
     const { placedWidth: width, placedHeight: height } = placed;
-    const cuts = pairCuts(placed.shapes!, from, to, width, height, kerf);
+    const cuts = pairCuts(pairBlock(placed, shapes), pairEdge, kerf);
     const sheets = sheetsOf(part);
+    // The cuts after the diagonal, dashed; a kind of cut that no piece needs is left out.
+    const finishingSteps = [
+      {
+        text: t('finishing.step.toLength', { length: formatNumber(part.length) }),
+        edges: cuts.pieces.flatMap((piece) => piece.toLength),
+      },
+      {
+        text: t('finishing.step.toHeight', { width: formatNumber(part.width) }),
+        edges: cuts.pieces.flatMap((piece) => piece.toHeight),
+      },
+    ];
     const steps: FinishingItem['steps'] = [
       { text: t('finishing.step.block', { width, height, sheets }), edges: [], solid: true },
       { text: t('finishing.step.diagonal'), edges: [cuts.diagonal], solid: true },
+      ...finishingSteps.filter((step) => step.edges.length > 0).map((step) => ({ ...step, solid: false })),
     ];
-    const toLength = cuts.pieces.flatMap((piece) => piece.toLength);
-    const toHeight = cuts.pieces.flatMap((piece) => piece.toHeight);
-    if (toLength.length > 0) {
-      steps.push({
-        text: t('finishing.step.toLength', { length: formatNumber(part.length) }),
-        edges: toLength,
-        solid: false,
-      });
-    }
-    if (toHeight.length > 0) {
-      steps.push({
-        text: t('finishing.step.toHeight', { width: formatNumber(part.width) }),
-        edges: toHeight,
-        solid: false,
-      });
-    }
     // Each finishing cut, measured from the opposite outer edge of its piece: the finished length or height, along
     // the block edge the piece lies on.
-    const finishingMarks = placed.shapes!.flatMap((shape, index): Mark[] => {
+    const finishingMarks = shapes.flatMap((shape, index): Mark[] => {
       const us = shape.map((point) => point[0]);
       const vs = shape.map((point) => point[1]);
       const opposite = (value: number, values: number[]) =>
@@ -177,7 +183,7 @@ function addFinishingPage({ settings, model, addPage, t }: PageContext, allSheet
       part,
       width,
       height,
-      shapes: placed.shapes!,
+      shapes,
       subtitle: t('finishing.fromBlock', { width, height, sheets }),
       steps,
       marks: [...endMarks(cuts.diagonal, width, height, formatNumber), ...finishingMarks],
@@ -204,15 +210,15 @@ function addFinishingPage({ settings, model, addPage, t }: PageContext, allSheet
 
   const items = model.parts
     .filter(needsFinishing)
-    .map((part) => (part.pairEdge ? pairItem(part) : singleItem(part)))
+    .map((part) => (part.pairEdge ? pairItem(part, part.pairEdge) : singleItem(part)))
     .filter((item): item is FinishingItem => item !== null);
   if (items.length === 0) {
     return null;
   }
   return addPage(t('finishing.title'), t('parts.scale'), (svg) => {
-    const columnWidth = (1485 - 80) / items.length;
-    items.forEach((item, column) => drawItem(svg, item, 40 + column * columnWidth, columnWidth));
-    svg.text(40, 930, t('finishing.legend'), { anchor: 'start', size: 14, halo: false });
+    const columnWidth = (PAGE_WIDTH - 2 * PAGE_MARGIN) / items.length;
+    items.forEach((item, column) => drawItem(svg, item, PAGE_MARGIN + column * columnWidth, columnWidth));
+    svg.text(PAGE_MARGIN, 930, t('finishing.legend'), { anchor: 'start', size: 14, halo: false });
   });
 
   function drawItem(svg: Svg, item: FinishingItem, left: number, columnWidth: number) {
@@ -276,14 +282,15 @@ function addFinishingPage({ settings, model, addPage, t }: PageContext, allSheet
     let y = DRAWING_TOP + DRAWING_HEIGHT + 30;
     item.steps.forEach((step, stepIndex) => {
       stepMarker(svg, left + MARKER_RADIUS, y - 6, stepIndex + 1);
-      wrap(step.text, textWidth - 2 * MARKER_RADIUS - 12, TEXT_SIZE).forEach((line, index) =>
+      const lines = wrap(step.text, textWidth - 2 * MARKER_RADIUS - 12, TEXT_SIZE);
+      lines.forEach((line, index) =>
         svg.text(left + 2 * MARKER_RADIUS + 12, y + index * LINE_HEIGHT, line, {
           anchor: 'start',
           size: TEXT_SIZE,
           halo: false,
         }),
       );
-      y += wrap(step.text, textWidth - 2 * MARKER_RADIUS - 12, TEXT_SIZE).length * LINE_HEIGHT + 12;
+      y += lines.length * LINE_HEIGHT + 12;
     });
     svg.text(left, y + 6, t('finishing.result', { finished: finished(part) }), {
       anchor: 'start',
