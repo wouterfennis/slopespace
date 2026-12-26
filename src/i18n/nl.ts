@@ -183,6 +183,18 @@ export default {
   'frame.scale': 'Schaal {scale} · {date}',
   'frame.subtitle': 'Alle maten in mm · {thickness} mm en {thinThickness} mm multiplex · schroefverbindingen',
   'frame.title': 'Slopespace — {title}',
+  'finishing.finished': '{count}× {length} × {width}',
+  'finishing.fromBlock': 'Blok {width} × {height} uit plaat {sheets}, twee delen in één blok',
+  'finishing.fromRectangle': 'Rechthoek {width} × {height} uit plaat {sheets}',
+  'finishing.legend': 'Gearceerd = afval · rood = zaagsnede · rode cijfers = stappen hieronder · maten in mm',
+  'finishing.heading': '{number} · {name} → {finished}',
+  'finishing.result': 'Klaar: {finished}',
+  'finishing.step.block': 'Zaag het blok {width} × {height} uit plaat {sheets}',
+  'finishing.step.diagonal': 'Teken de rode schuine lijn af (maten bij de randen) en zaag erlangs',
+  'finishing.step.rectangle': 'Zaag {count}× de rechthoek {width} × {height} uit plaat {sheets}',
+  'finishing.step.toHeight': 'Elk stuk op {width} hoog zagen',
+  'finishing.step.toLength': 'Elk stuk inkorten tot {length} lang',
+  'finishing.title': 'Schuine delen afwerken',
   'legend.heading': 'ONDERDELEN',
   'material.plywood': 'multiplex {thickness}',
   'model.drawerLower': 'onderste',
@@ -361,10 +373,14 @@ export default {
   'section.note.clearance': 'Ruimte voor geleider: {clearance} mm per zijde.',
   'section.note.front': 'Voorkant geleider en ladebak liggen gelijk met voorkant kast.',
   'section.title': 'Zijdoorsnede (profiel)',
+  'sheetLayout.becomes': 'wordt {finished}',
+  'sheetLayout.finish': 'afwerken: blad {page}',
   'sheetLayout.heading':
     'Plaat {number}: multiplex {material} · {sheetLength} × {sheetWidth} mm · zaagbreedte {kerf} mm · benut {percent}%',
+  'sheetLayout.note.finishing':
+    'Schuine delen ({parts}): zaag eerst het blok of de rechthoek uit en werk af volgens blad {page} (gearceerd = afval, rood = schuine lijn).',
   'sheetLayout.note.grain':
-    'Nerf loopt langs de lengte ({sheetLength} mm) van de plaat. Alleen onderdelen met vrije nerf ({freeParts}) mogen gedraaid zijn. Paren ({pairParts}): eerst de schuine lijn zagen.',
+    'Nerf loopt langs de lengte ({sheetLength} mm) van de plaat. Alleen onderdelen met vrije nerf ({freeParts}) mogen gedraaid zijn.',
   'sheetLayout.note.numbers':
     'Nummers verwijzen naar de onderdelenlijst. Coordinaten linksboven per onderdeel staan in {file}.',
   'sheetLayout.note.sawOrder':

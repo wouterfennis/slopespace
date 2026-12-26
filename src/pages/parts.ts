@@ -459,7 +459,21 @@ export default function drawPartsPages({ model, addPage, t }: PageContext) {
     if (drawing.chainU) {
       dimensionChain(svg, drawing.chainU, 26, { toX, y: toY(shown.width) }, { size: 10 });
     }
-    svg.dimension(toX(shown.length), toY(0), toX(shown.length), toY(shown.width), -28, formatNumber(shown.width));
+    // An extra dimension along the right edge (the low back edge of a sloped drawer side) sits next to the part; the
+    // overall height then moves out to the second level, like the length under a chain, so the two do not read as one
+    // chain.
+    const heightOffset = 28;
+    const rightEdgeTaken = drawing.extraDimensions.some(
+      (extra) => extra.from[0] === shown.length && extra.to[0] === shown.length,
+    );
+    svg.dimension(
+      toX(shown.length),
+      toY(0),
+      toX(shown.length),
+      toY(shown.width),
+      -(rightEdgeTaken ? 2 * heightOffset : heightOffset),
+      formatNumber(shown.width),
+    );
     if (drawing.chainV) {
       if (drawing.chainVLeft) {
         dimensionChain(svg, drawing.chainV, 28, { toY, x: toX(0) }, { size: 10 });

@@ -6,11 +6,13 @@ import type { AddPage, Page, Translator } from './types.ts';
 // ================= page frame =================
 const PAGE_WIDTH = 1485;
 const PAGE_HEIGHT = 1050;
-// Register of sheets: every sheet module calls addPage; the order of the calls is the order in the book.
+// Register of sheets: every sheet module calls addPage; the order of the calls is the order in the book, and
+// addPage returns the page number, so a sheet can refer to another one.
 function makeRegister() {
   const pages: Page[] = [];
   const addPage: AddPage = (title, scale, draw) => {
     pages.push({ title, scale, draw });
+    return pages.length;
   };
   return { pages, addPage };
 }

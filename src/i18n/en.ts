@@ -181,6 +181,18 @@ export default {
   'frame.scale': 'Scale {scale} · {date}',
   'frame.subtitle': 'All dimensions in mm · {thickness} mm and {thinThickness} mm plywood · screwed joints',
   'frame.title': 'Slopespace — {title}',
+  'finishing.finished': '{count}× {length} × {width}',
+  'finishing.fromBlock': 'Block {width} × {height} from sheet {sheets}, two parts in one block',
+  'finishing.fromRectangle': 'Rectangle {width} × {height} from sheet {sheets}',
+  'finishing.legend': 'Hatched = waste · red = saw cut · red numbers = the steps below · dimensions in mm',
+  'finishing.heading': '{number} · {name} → {finished}',
+  'finishing.result': 'Done: {finished}',
+  'finishing.step.block': 'Cut the block {width} × {height} from sheet {sheets}',
+  'finishing.step.diagonal': 'Mark the red sloped line (dimensions at the edges) and cut along it',
+  'finishing.step.rectangle': 'Cut {count}× the rectangle {width} × {height} from sheet {sheets}',
+  'finishing.step.toHeight': 'Cut each piece to {width} high',
+  'finishing.step.toLength': 'Cut each piece to {length} long',
+  'finishing.title': 'Finishing the sloped parts',
   'legend.heading': 'PARTS',
   'material.plywood': 'plywood {thickness}',
   'model.drawerLower': 'lower',
@@ -359,10 +371,14 @@ export default {
   'section.note.clearance': 'Space for slide: {clearance} mm per side.',
   'section.note.front': 'Front of slide and drawer box are flush with the front of the cabinet.',
   'section.title': 'Side section (profile)',
+  'sheetLayout.becomes': 'becomes {finished}',
+  'sheetLayout.finish': 'finish: page {page}',
   'sheetLayout.heading':
     'Sheet {number}: plywood {material} · {sheetLength} × {sheetWidth} mm · kerf {kerf} mm · used {percent}%',
+  'sheetLayout.note.finishing':
+    'Sloped parts ({parts}): first cut the block or rectangle, then finish it as shown on page {page} (hatched = waste, red = sloped cut).',
   'sheetLayout.note.grain':
-    'Grain runs along the length ({sheetLength} mm) of the sheet. Only parts with free grain ({freeParts}) may be rotated. Pairs ({pairParts}): cut the diagonal line first.',
+    'Grain runs along the length ({sheetLength} mm) of the sheet. Only parts with free grain ({freeParts}) may be rotated.',
   'sheetLayout.note.numbers':
     'Numbers refer to the parts list. Coordinates of the top-left corner of each part are in {file}.',
   'sheetLayout.note.sawOrder':

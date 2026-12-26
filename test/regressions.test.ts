@@ -11,15 +11,18 @@ import makeSheetLayout from '../src/sheet-layout.ts';
 import { createTranslator, catalogs } from '../src/i18n/index.ts';
 import { dimensions, generate } from './helpers.ts';
 import type { Change } from './helpers.ts';
-import type { Dimensions, PageContext, Polygon } from '../src/types.ts';
+import type { Dimensions, Edge, PageContext, Polygon } from '../src/types.ts';
 import os from 'node:os';
 import { makePartsList } from '../src/output/parts-list.ts';
 import { prism, fitIsometric, explodedView } from '../src/svg.ts';
+import { pair, pairCuts } from '../src/nesting.ts';
+import { slopeEdges } from '../src/pages/finishing.ts';
 import { hardwareParams } from '../src/hardware.ts';
 import drawSection from '../src/pages/section.ts';
 import drawViews from '../src/pages/views.ts';
 import drawExplodedCabinet from '../src/pages/exploded-cabinet.ts';
 import drawExplodedDrawers from '../src/pages/exploded-drawers.ts';
+import drawPartsPages from '../src/pages/parts.ts';
 import type { ExplodedItem, Svg } from '../src/svg.ts';
 
 // A stand-in for Svg that only records the calls a test looks at.
@@ -38,18 +41,23 @@ function buildAll(config: unknown) {
   return { settings, model, nesting, pages: register.pages };
 }
 
-// Draws one page module into a recording svg and returns the recorded calls.
-function recordPage(pageModule: (context: PageContext) => void, config: Dimensions) {
-  const settings = makeSettings(config);
-  const model = buildModel(settings, t);
+// An Svg whose methods only record their calls; formatNumber is the real one.
+function recordingSvg() {
   const calls: { name: string | symbol; args: unknown[] }[] = [];
-  // Every Svg method records its call; formatNumber is the real one.
   const target: Record<string | symbol, unknown> = { formatNumber: t.formatNumber };
   const svg = new Proxy(target, {
     get: (target, name) => target[name] ?? ((...args: unknown[]) => calls.push({ name, args })),
   }) as unknown as Svg;
+  return { svg, calls };
+}
+
+// Draws one page module into a recording svg and returns the recorded calls.
+function recordPage(pageModule: (context: PageContext) => void, config: Dimensions) {
+  const settings = makeSettings(config);
+  const model = buildModel(settings, t);
+  const { svg, calls } = recordingSvg();
   const pages: ((svg: Svg) => void)[] = [];
-  pageModule({ settings, model, addPage: (title, scale, draw) => void pages.push(draw), t });
+  pageModule({ settings, model, addPage: (title, scale, draw) => pages.push(draw), t });
   pages.forEach((draw) => draw(svg));
   return { model, calls, texts: calls.filter((call) => call.name === 'text').map((call) => String(call.args[2])) };
 }
@@ -94,7 +102,7 @@ test('a part that only fits across the grain gives a clear, translated error', (
   const settings = makeSettings(config);
   const model = buildModel(settings, dutch);
   assert.throws(
-    () => makeSheetLayout({ settings, model, addPage: () => {}, t: dutch }),
+    () => makeSheetLayout({ settings, model, addPage: () => 0, t: dutch }),
     /onderdeel 3 .*dwars op de nerf/,
   );
 });
@@ -425,5 +433,136 @@ test('a dimensions file with a byte order mark is read', () => {
     assert.strictEqual(loadConfig(file, t).installation.width, dimensions().installation.width);
   } finally {
     fs.rmSync(file, { force: true });
+  }
+});
+
+// Issue #10: on a sloped drawer side, the overall height and the back-edge height were drawn on one line, so they read
+// as a chain to add up (248 + 65) instead of two heights from the bottom edge. The page that shows how to finish the
+// pairs has dimensions on all four sides of a block, so it is checked too (with and without a flat ceiling).
+test('no two dimension lines on a parts sheet or the pairs page lie on top of each other', () => {
+  const pages: { title: string; draw: (svg: Svg) => void }[] = [];
+  const problems: string[] = [];
+  for (const config of [dimensions(), dimensions(['ceiling.flatDepth', 0])]) {
+    const settings = makeSettings(config);
+    const model = buildModel(settings, t);
+    for (const pageModule of [drawPartsPages, makeSheetLayout]) {
+      pageModule({ settings, model, addPage: (title, scale, draw) => pages.push({ title, draw }), t });
+    }
+  }
+  for (const page of pages) {
+    const { svg, calls } = recordingSvg();
+    page.draw(svg);
+    // Each dimension as the line it is drawn on: the edge points moved along the normal by the offset (as in Svg).
+    const lines = calls
+      .filter((call) => call.name === 'dimension')
+      .map((call) => {
+        const [x1, y1, x2, y2, offset, label] = call.args as [number, number, number, number, number, string];
+        const length = Math.hypot(x2 - x1, y2 - y1);
+        const vertical = Math.abs(x2 - x1) < 1e-6;
+        const across = vertical ? x1 - ((y2 - y1) / length) * offset : y1 + ((x2 - x1) / length) * offset;
+        const [from, to] = vertical ? [Math.min(y1, y2), Math.max(y1, y2)] : [Math.min(x1, x2), Math.max(x1, x2)];
+        return { label, across, from, to, vertical };
+      });
+    const overlaps = lines.flatMap((a, index) =>
+      lines
+        .slice(index + 1)
+        .filter(
+          (b) =>
+            a.vertical === b.vertical &&
+            Math.abs(a.across - b.across) < 1 &&
+            Math.min(a.to, b.to) - Math.max(a.from, b.from) > 1,
+        )
+        .map((b) => `${page.title}: ${a.label} and ${b.label}`),
+    );
+    problems.push(...overlaps);
+  }
+  assert.deepStrictEqual(problems, []);
+});
+
+// Issue #10: the saw page only gave the size of a pair block (two parts nested along the diagonal), not what to do
+// with it, so the block size was taken for the size of a part.
+for (const flatDepth of [70, 0]) {
+  test(`a pair block (flat ceiling ${flatDepth}): the diagonal and the finishing cuts give the finished pieces`, () => {
+    const kerf = 3;
+    const { model } = buildAll(dimensions(['sheet.kerf', kerf], ['ceiling.flatDepth', flatDepth]));
+    for (const id of ['drawerSideUpper', 'sideWall'] as const) {
+      const part = model.part(id);
+      assert.ok(part.pairEdge, `${id} is cut as a pair`);
+      const block = pair(part.outline!, ...part.pairEdge, kerf);
+      const cuts = pairCuts(block, part.pairEdge, kerf);
+      // The diagonal runs from edge to edge of the block.
+      for (const [u, v] of cuts.diagonal) {
+        const onEdge = [u, block.width - u, v, block.height - v].some((gap) => Math.abs(gap) < 1e-6);
+        assert.ok(onEdge, `${id}: diagonal ends at (${u}; ${v})`);
+      }
+      block.shapes.forEach((shape, index) => {
+        const us = shape.map((point) => point[0]);
+        const vs = shape.map((point) => point[1]);
+        // The piece itself has the finished size (the parts list rounds to whole millimetres) ...
+        assert.ok(Math.abs(Math.max(...us) - Math.min(...us) - part.length) <= 0.5, `${id} piece ${index}: length`);
+        assert.ok(Math.abs(Math.max(...vs) - Math.min(...vs) - part.width) <= 0.5, `${id} piece ${index}: width`);
+        // ... and every finishing cut lies on its outer edge, so cutting there leaves that size.
+        const { toLength, toHeight } = cuts.pieces[index];
+        const onOuterEdge = (edges: Edge[], axis: 0 | 1, values: number[]) =>
+          edges.every(([a]) => a[axis] === Math.min(...values) || a[axis] === Math.max(...values));
+        assert.ok(onOuterEdge(toLength, 0, us), `${id} piece ${index}: cut to length`);
+        assert.ok(onOuterEdge(toHeight, 1, vs), `${id} piece ${index}: cut to height`);
+      });
+      if (id === 'drawerSideUpper') {
+        // Waste at the back (the drawer is shorter than the block) and above the flat top at the front.
+        assert.ok(cuts.pieces.every((piece) => piece.toLength.length === 1 && piece.toHeight.length === 1));
+      } else {
+        // The side walls end in a point on the diagonal and lose at most a sliver: no extra cuts.
+        assert.ok(cuts.pieces.every((piece) => piece.toLength.length === 0 && piece.toHeight.length === 0));
+      }
+    }
+  });
+}
+
+test('the saw page shows in bold the size to saw and points the sloped parts to the finishing page', () => {
+  const config = dimensions();
+  const { model, calls, texts } = recordPage(makeSheetLayout, config);
+  const titles: string[] = [];
+  makeSheetLayout({ settings: makeSettings(config), model, addPage: (title) => titles.push(title), t });
+  // The finishing page comes right after the sheets; the pages of this module are numbered from 1 here.
+  const finishingPage = titles.indexOf(t('finishing.title')) + 1;
+  assert.strictEqual(finishingPage, titles.length, 'the finishing page is the last page of the sheet layout');
+  const textCalls = calls.filter((call) => call.name === 'text');
+  const weightOf = (text: string) =>
+    textCalls
+      .filter((call) => call.args[2] === text)
+      .map((call) => (call.args[3] as { weight?: string } | undefined)?.weight ?? 'normal');
+
+  // Upper drawer sides: a pair block. Bold is the block to saw; the finished size is small, after "becomes".
+  const side = model.part('drawerSideUpper');
+  const block = pair(side.outline!, ...side.pairEdge!, config.sheet.kerf);
+  const blockSize = `${block.width} × ${block.height}`;
+  const finished = t('finishing.finished', { count: 2, length: side.length, width: side.width });
+  assert.deepStrictEqual(weightOf(blockSize), ['bold'], 'block size in bold on the sheet');
+  assert.ok(weightOf(t('sheetLayout.becomes', { finished })).every((weight) => weight !== 'bold'));
+  // Lower drawer sides: single sloped parts, sawn as a rectangle, finished with one sloped cut.
+  const lower = model.part('drawerSideLower');
+  const drawer = model.cabinet.lowerDrawer;
+  assert.ok(drawer.isSloped, 'the default lower drawer is sloped');
+  assert.deepStrictEqual(slopeEdges(lower).length, 1, 'one sloped cut on the lower drawer side');
+  assert.ok(weightOf(`${lower.length} × ${lower.width}`).every((weight) => weight === 'bold'));
+
+  for (const expected of [
+    t('sheetLayout.finish', { page: finishingPage }),
+    t('finishing.step.block', { width: block.width, height: block.height, sheets: '1' }),
+    t('finishing.step.toLength', { length: t.formatNumber(side.length) }),
+    t('finishing.step.toHeight', { width: t.formatNumber(side.width) }),
+    t('finishing.heading', {
+      number: lower.number,
+      name: lower.name,
+      finished: t('finishing.finished', { count: lower.quantity, length: lower.length, width: lower.width }),
+    }),
+  ]) {
+    assert.ok(texts.includes(expected), `missing: "${expected}"`);
+  }
+  // The marks to draw the sloped cut of the lower side: its back edge from the bottom and the slope from the back.
+  const labels = calls.filter((call) => call.name === 'dimension').map((call) => call.args[5]);
+  for (const mark of [drawer.backHeight, drawer.depth - drawer.slopeStart]) {
+    assert.ok(labels.includes(t.formatNumber(mark)), `mark ${mark} for the lower drawer side`);
   }
 });

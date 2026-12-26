@@ -11,6 +11,8 @@ import type { Svg } from './svg.ts';
 export type Point = [number, number];
 /** A closed outline: the last point connects to the first. */
 export type Polygon = Point[];
+/** A straight edge or cut: [start, end]. */
+export type Edge = [Point, Point];
 
 // ================= input =================
 /** dimensions.json after `validate`: every number is finite and in range, optional sections are objects. */
@@ -310,7 +312,8 @@ export interface Page {
   draw(svg: Svg): void;
 }
 
-export type AddPage = (title: string, scale: string, draw: (svg: Svg) => void) => void;
+/** Registers a page; returns its page number. */
+export type AddPage = (title: string, scale: string, draw: (svg: Svg) => void) => number;
 
 /** What every drawing sheet module receives. */
 export interface PageContext {

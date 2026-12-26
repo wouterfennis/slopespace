@@ -1,5 +1,16 @@
-import { area } from './util.ts';
-import type { Cut, FreeRectangle, Item, Part, Point, Polygon, SheetLayout, SheetSize, Translator } from './types.ts';
+import { area, EPSILON } from './util.ts';
+import type {
+  Cut,
+  Edge,
+  FreeRectangle,
+  Item,
+  Part,
+  Point,
+  Polygon,
+  SheetLayout,
+  SheetSize,
+  Translator,
+} from './types.ts';
 
 /** A sheet while it is being filled: the placement order that wins is only known afterwards. */
 type PackedSheet = Omit<SheetLayout, 'order'>;
@@ -12,7 +23,7 @@ type ItemOrder = (a: Item, b: Item) => number;
 
 // Two identical polygons (the second rotated 180°) against each other along the edge from point `from` to point
 // `to`, with a saw kerf between them. Returns the bounding box and both shapes inside it.
-function pair(polygon: Polygon, from: number, to: number, kerf: number) {
+function pair(polygon: Polygon, from: number, to: number, kerf: number): PairBlock {
   const sumX = polygon[from][0] + polygon[to][0];
   const sumY = polygon[from][1] + polygon[to][1];
   let rotated = polygon.map((point): Point => [sumX - point[0], sumY - point[1]]);
@@ -40,6 +51,52 @@ function pair(polygon: Polygon, from: number, to: number, kerf: number) {
   const height = Math.max(...all.map((point) => point[1])) - minY;
   const shapes: [Polygon, Polygon] = [shift(polygon), shift(rotated)];
   return { width: Math.ceil(width), height: Math.ceil(height), shapes };
+}
+
+/** A pair block as `pair` returns it: the rectangle to saw from the sheet and both shapes inside it. */
+interface PairBlock {
+  width: number;
+  height: number;
+  shapes: [Polygon, Polygon];
+}
+
+// How a pair is finished after the block is cut out of the sheet (`pairEdge` as the part's, the kerf as `pair` used):
+// the diagonal saw line, extended to the edges of the block, and per piece the edges that still have waste beyond
+// them: vertical edges are cuts to length, horizontal edges cuts to height. Waste no wider than the kerf (plus half
+// a millimetre for rounding the block up) is no extra cut.
+function pairCuts({ width, height, shapes }: PairBlock, [from, to]: [number, number], kerf: number) {
+  const [first, second] = shapes;
+  // The rotated piece has the same edge between its points `to` and `from`, a kerf away: the saw runs in between.
+  const middle = (a: Point, b: Point): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const start = middle(first[from], second[to]);
+  const end = middle(first[to], second[from]);
+  const direction = [end[0] - start[0], end[1] - start[1]];
+  let lowest = -Infinity;
+  let highest = Infinity;
+  [width, height].forEach((size, axis) => {
+    if (Math.abs(direction[axis]) > EPSILON) {
+      const [a, b] = [-start[axis] / direction[axis], (size - start[axis]) / direction[axis]];
+      lowest = Math.max(lowest, Math.min(a, b));
+      highest = Math.min(highest, Math.max(a, b));
+    }
+  });
+  const along = (factor: number): Point => [start[0] + direction[0] * factor, start[1] + direction[1] * factor];
+  const diagonal: Edge = [along(lowest), along(highest)];
+  const minimumWaste = kerf + 0.5;
+  const pieces = shapes.map((shape) => {
+    const toLength: Edge[] = [];
+    const toHeight: Edge[] = [];
+    shape.forEach((point, index) => {
+      const next = shape[(index + 1) % shape.length];
+      if (Math.abs(point[0] - next[0]) < EPSILON && Math.min(point[0], width - point[0]) > minimumWaste) {
+        toLength.push([point, next]);
+      } else if (Math.abs(point[1] - next[1]) < EPSILON && Math.min(point[1], height - point[1]) > minimumWaste) {
+        toHeight.push([point, next]);
+      }
+    });
+    return { toLength, toHeight };
+  });
+  return { diagonal, pieces };
 }
 
 // Pieces to place for one sheet thickness. Grain 'length' (default) may not be rotated, 'free' may.
@@ -237,4 +294,5 @@ function sawCuts(sheet: { cuts: Cut[] }): Cut[] {
   );
 }
 
-export { pair, makeItems, checkItemsFit, pack, packWith, sawCuts, ORDERS };
+export type { PairBlock };
+export { pair, pairCuts, makeItems, checkItemsFit, pack, packWith, sawCuts, ORDERS };
