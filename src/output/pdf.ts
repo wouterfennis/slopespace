@@ -3,8 +3,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFile as nodeExecFile } from 'node:child_process';
-import type { ChildProcess, ExecFileException, ExecFileOptions } from 'node:child_process';
+import { spawn as nodeSpawn } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import type { Translator } from '../types.ts';
 
@@ -19,7 +19,9 @@ interface RenderOptions {
   t: Translator;
   /** Path of the browser; null or false: none (the website passes false when PDFs are off). */
   chromium?: string | null | false;
-  execFile?: typeof nodeExecFile;
+  spawn?: typeof nodeSpawn;
+  /** Decides whether Chromium gets its own process group (not on Windows). */
+  platform?: NodeJS.Platform;
 }
 
 const TIMEOUT_MS = 60 * 1000;
@@ -84,26 +86,29 @@ function buildArgs({
   ];
 }
 
-// Stops the helper processes Chromium left behind after the main process was killed.
-function killGroup(child: ChildProcess | undefined) {
-  if (!child?.pid || process.platform === 'win32') {
-    return;
-  }
+// Stops Chromium with all its helper processes (renderer, GPU, zygote): they share the process group that detached
+// gave the main process. Windows has no process groups; there only the main process is stopped.
+function killChromium(child: ChildProcess, platform: NodeJS.Platform) {
   try {
-    process.kill(-child.pid, 'SIGKILL');
+    if (platform !== 'win32' && child.pid) {
+      process.kill(-child.pid, 'SIGKILL');
+    } else {
+      child.kill('SIGKILL');
+    }
   } catch {
     // Already gone.
   }
 }
 
 // Writes pdfFile from htmlFile. Rejects with an Error whose message is meant for the user.
-// execFile and chromium can be replaced (tests).
+// spawn, platform and chromium can be replaced (tests).
 async function renderPdf({
   htmlFile,
   pdfFile,
   t,
   chromium = findChromium(),
-  execFile = nodeExecFile,
+  spawn = nodeSpawn,
+  platform = process.platform,
 }: RenderOptions): Promise<void> {
   if (!chromium) {
     throw new Error(t('pdf.error.noChromium'));
@@ -112,38 +117,34 @@ async function renderPdf({
   const args = buildArgs({ htmlFile, pdfFile: path.resolve(pdfFile), profileDir });
   // A file from an earlier run (or a partial one from a failed run) must never pass for the result of this run.
   fs.rmSync(pdfFile, { force: true });
-  // Meant to give Chromium its own process group (not on Windows), so a timeout can stop its helper processes too.
-  // Known bug (plan 09): execFile does not pass detached on to spawn, so this has no effect and killGroup finds no
-  // group. @types/node rightly leaves detached out of ExecFileOptions; the wider type keeps today's behaviour.
-  const options: ExecFileOptions & { detached: boolean } = {
-    timeout: TIMEOUT_MS,
-    windowsHide: true,
-    detached: process.platform !== 'win32',
-  };
   try {
-    // The promise settles with the error (or null) and the catch below handles it, together with an error that
-    // execFile throws straight away.
-    const failure = await new Promise<ExecFileException | null>((resolve) => {
-      // Declared before the call: the callback reads child and may run before execFile returns (as in the tests).
-      let child: ChildProcess;
-      // eslint-disable-next-line prefer-const
-      child = execFile(chromium, args, options, (error) => {
-        if (error?.killed) {
-          killGroup(child);
+    await new Promise<void>((resolve, reject) => {
+      // spawn, not execFile: execFile does not pass detached on to spawn (issue #7). detached gives Chromium its own
+      // process group (not on Windows), so the timeout can stop its helper processes too. Its output is not read.
+      const child = spawn(chromium, args, { detached: platform !== 'win32', windowsHide: true, stdio: 'ignore' });
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        killChromium(child, platform);
+      }, TIMEOUT_MS);
+      child.once('error', (error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
+      child.once('exit', (code, signal) => {
+        clearTimeout(timer);
+        if (timedOut) {
+          reject(new Error(t('pdf.error.timeout')));
+        } else if (code === 0) {
+          resolve();
+        } else {
+          reject(new Error(t('pdf.error.exit', { code: code ?? signal ?? '' })));
         }
-        resolve(error);
       });
     });
-    if (failure) {
-      throw failure;
-    }
   } catch (error_) {
-    // killed: execFile stopped the browser at the timeout.
-    const error = error_ as Error & { killed?: boolean };
     fs.rmSync(pdfFile, { force: true });
-    throw new Error(
-      t('pdf.error.failed', { message: error.killed ? t('pdf.error.timeout') : error.message.split('\n')[0] }),
-    );
+    throw new Error(t('pdf.error.failed', { message: (error_ as Error).message.split('\n')[0] }));
   } finally {
     fs.rmSync(profileDir, { recursive: true, force: true });
   }
